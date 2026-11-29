@@ -115,8 +115,25 @@ window.compDev = {
 };
 
 // Offline support: the service worker keeps the app's own copy on the phone.
+// When a new version has been stored, the open page still runs the old one: offer a reload.
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline support not available:', e.message));
+  const hadController = !!navigator.serviceWorker.controller; // false on the very first visit: nothing to update then
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) showUpdateBar(); });
+  navigator.serviceWorker.register('sw.js')
+    .then(reg => {
+      // A home-screen app often resumes instead of reopening: look for a new version on every return too.
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    })
+    .catch(e => console.warn('Offline support not available:', e.message));
+}
+
+function showUpdateBar() {
+  if (document.querySelector('.update-bar')) return;
+  const bar = document.createElement('button');
+  bar.className = 'update-bar';
+  bar.textContent = 'New version ready: tap to update';
+  bar.onclick = () => location.reload();
+  document.body.appendChild(bar);
 }
 
 start();
