@@ -1,12 +1,12 @@
 // Service worker: keeps the COMP working offline from its own copy.
 // - The app's files are stored on first visit (the list below).
 // - Rules files: fresh from the network when online, the stored copy when offline.
-// - Demon and element pictures: stored the first time they load.
+// - Demon and element pictures: stored the first time they load, cleared with each new version.
 // - The mailbox (script.google.com) is never touched here.
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-11-29-1754';
+const VERSION = 'comp-2026-11-29-1755';
 // @version-end
 
 // @files-start
@@ -69,7 +69,8 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== VERSION && key !== PICTURES) await caches.delete(key);
+    // Stored pictures go too: a picture replaced in a new version is fetched fresh the next time it shows.
+    for (const key of await caches.keys()) if (key !== VERSION) await caches.delete(key);
     await self.clients.claim();
   })());
 });
