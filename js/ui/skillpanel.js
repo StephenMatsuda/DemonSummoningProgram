@@ -1,7 +1,7 @@
 // Skill panel: what to roll and against what, switches for things the app can't know, the target's
 // Defense stages, a Use button that takes the MP and rolls everything, and the breakdown of the result.
 
-import { html, raw, esc, toast } from './dom.js';
+import { html, raw, esc, toast, colorElements, skillName as nameWithIcon } from './dom.js';
 import { resolveSkill } from '../engine/resolve.js';
 import { rollDie } from '../engine/dice.js';
 import { innateEffects, passiveEffects } from '../engine/effects.js';
@@ -66,13 +66,13 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
 
   const header = html`
     <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><b class="mono">${skill.name}</b>
-        <div class="note">${[skill.basicAttack ? `${c.attackType || ''} basic attack` : skill.kind, skill.element, typeof skill.tier === 'number' ? `tier ${skill.tier}` : skill.unique ? 'unique' : '', skill.mp != null ? `${cost} MP` : '', skill.target].filter(Boolean).join(' · ')}</div></div>
+      <div><b class="mono">${raw(nameWithIcon(skill.basicAttack ? { ...skill, element: skill.element || c.attackType } : skill))}</b>
+        <div class="note">${raw(colorElements([skill.basicAttack ? `${c.attackType || ''} basic attack` : skill.kind, skill.element, typeof skill.tier === 'number' ? `tier ${skill.tier}` : skill.unique ? 'unique' : '', skill.mp != null ? `${cost} MP` : '', skill.target].filter(Boolean).join(' · ')))}</div></div>
       <button class="btn mini" data-close aria-label="Close">✕</button>
     </div>
-    ${skill.damageText || skill.damage ? raw(`<div class="mono">${esc(skill.damageText || skill.damage.text)}${skill.hits && skill.hits.text !== '1' ? ` · ${esc(skill.hits.text)} hits` : ''}</div>`) : ''}
-    ${skill.extra ? raw(`<div>${esc(skill.extra)}</div>`) : ''}
-    ${skill.effect && !skill.damage ? raw(`<div>${esc(skill.effect)}</div>`) : ''}`;
+    ${skill.damageText || skill.damage ? raw(`<div class="mono">${colorElements(skill.damageText || skill.damage.text)}${skill.hits && skill.hits.text !== '1' ? ` · ${esc(skill.hits.text)} hits` : ''}</div>`) : ''}
+    ${skill.extra ? raw(`<div>${colorElements(skill.extra)}</div>`) : ''}
+    ${skill.effect && !skill.damage ? raw(`<div>${colorElements(skill.effect)}</div>`) : ''}`;
 
   if (isPassive) {
     const pe = passiveEffects(skill);

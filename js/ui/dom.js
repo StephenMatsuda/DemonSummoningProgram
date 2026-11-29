@@ -68,6 +68,39 @@ export function placeholderPic(name, cls = 'pic') {
   return `<div class="${cls} ph" aria-hidden="true">${esc(initials)}</div>`;
 }
 
+// ---------- element icons and colours in skill names and texts ----------
+
+// Every damage type a text can name (and the words that mean the same), mapped to its element.
+const EL_ALIASES = { slash: 'Slash', thrust: 'Thrust', bludgeon: 'Bludgeon', fire: 'Fire', ice: 'Ice', elec: 'Elec', electric: 'Elec',
+  force: 'Force', light: 'Light', dark: 'Dark', almighty: 'Almighty', psy: 'Psy', psychic: 'Psy', nuclear: 'Nuclear', nuke: 'Nuclear' };
+const EL_RE = /\b(slash|thrust|bludgeon|fire|ice|elec|electric|force|light|dark|almighty|psy|psychic|nuclear|nuke)\b/gi;
+
+/** The element's icon, small, for in front of a name (removed if the picture is missing). */
+export function elIconInline(element) {
+  if (!element) return '';
+  return `<img class="el-inline" src="images/elements/${element.toLowerCase()}.png" alt="" onerror="this.remove()">`;
+}
+
+/** Escapes the text and colours every element word in it, in that element's colour. Returns HTML. */
+export function colorElements(text) {
+  return esc(text).replace(EL_RE, w => `<span class="el-word el-${EL_ALIASES[w.toLowerCase()].toLowerCase()}">${w}</span>`);
+}
+
+/** The element a skill belongs to: its damage type, else the first element its name mentions ("Null Ice"). */
+export function skillElement(skill) {
+  if (!skill) return null;
+  if (skill.element && EL_ALIASES[skill.element.toLowerCase()]) return EL_ALIASES[skill.element.toLowerCase()];
+  const m = new RegExp(EL_RE.source, 'i').exec(skill.name || '');
+  return m ? EL_ALIASES[m[1].toLowerCase()] : null;
+}
+
+/** A skill's name with its element's icon in front. `s` is a skill object, or a name looked up in data. Returns HTML. */
+export function skillName(s, data = null) {
+  const skill = typeof s === 'string' ? (data?.skills.get(s.toLowerCase()) || { name: s }) : s;
+  const name = typeof s === 'string' ? s : skill.name;
+  return `${elIconInline(skillElement(skill))}${esc(name)}`;
+}
+
 /** File name for a demon or element image: lowercase, spaces to hyphens (see Image-Files.md). */
 export const imageName = name => name.toLowerCase().replace(/\s+/g, '-');
 

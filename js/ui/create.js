@@ -3,7 +3,7 @@
 // 9 elements on the element bar; any innate that exists (the templates' and the demons'); any 2 skills of tier 1
 // or 2. Picking an origin fills in its template, and every part can still be changed.
 
-import { mount, html, raw, esc } from './dom.js';
+import { mount, html, raw, esc, colorElements, skillName } from './dom.js';
 import { STATS, BAR_ELEMENTS, ORIGINS } from '../rules/constants.js';
 import { getInnate } from '../rules/parse.js';
 import { summarize, searchText, innateElementWords } from '../summary.js';
@@ -101,21 +101,21 @@ export function showCreate({ name, data, onDone, onBack }) {
         return html`
           <div class="label">Innate (pick 1)</div>
           <div class="note">Your innate is always on and doesn't use a skill slot. It starts as your template's; you can pick any innate instead.</div>
-          ${chosen ? raw(`<div class="panel"><b class="mono">${esc(chosen.name)}</b><div class="small">${esc(chosen.effect)}</div></div>`) : ''}
+          ${chosen ? raw(`<div class="panel"><b class="mono">${esc(chosen.name)}</b><div class="small">${colorElements(chosen.effect)}</div></div>`) : ''}
           <input class="field" placeholder="Search innates, e.g. fire, crit, heal" value="${state.innateSearch}" data-in="innateSearch">
           <div class="list">${raw(list.map(i => `<button class="btn skill-option innate-option ${state.innate === i.name ? 'on' : ''}" data-act="innate" data-n="${esc(i.name)}">
-            <b>${esc(i.name)}</b><small>${esc(i.effect)}</small><small class="dim">${esc(i.from)}</small></button>`).join('') || '<div class="note">No innates match.</div>')}</div>`;
+            <b>${esc(i.name)}</b><small>${colorElements(i.effect)}</small><small class="dim">${esc(i.from)}</small></button>`).join('') || '<div class="note">No innates match.</div>')}</div>`;
       }
       case 5: {
         const q = words(state.search);
         const list = pickable.filter(s => (q.length ? q.every(w => searchIndex.get(s.name).includes(w)) : s.kind === state.kind));
         return html`
           <div class="row" style="justify-content:space-between"><div class="label">Starting skills: any 2 of tier 1 or 2</div><div class="mono">${state.skills.length}/2</div></div>
-          <div class="chips" style="margin:8px 0">${raw(state.skills.map(n => `<button class="chip on" data-act="skill" data-n="${esc(n)}">${esc(n)} ✕</button>`).join(''))}</div>
+          <div class="chips" style="margin:8px 0">${raw(state.skills.map(n => `<button class="chip on" data-act="skill" data-n="${esc(n)}">${skillName(n, data)} ✕</button>`).join(''))}</div>
           <input class="field" placeholder="Search skills, e.g. fire, poison, heal" value="${state.search}" data-in="search" style="margin-bottom:8px">
           ${q.length ? '' : raw(`<div class="chips" style="margin-bottom:8px">${KINDS.map(([k, l]) => `<button class="chip ${state.kind === k ? 'on' : ''}" data-act="kind" data-k="${k}">${l}</button>`).join('')}</div>`)}
           <div class="list">${raw(list.map(s => `<button class="btn skill-option ${state.skills.includes(s.name) ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
-            <span>${esc(s.name)}<br><small>${esc(summarize(s, data))}</small></span><small class="mono">T${s.tier}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></button>`).join('')) || raw('<div class="note">No skills match.</div>')}</div>`;
+            <span>${skillName(s)}<br><small>${colorElements(summarize(s, data))}</small></span><small class="mono">T${s.tier}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></button>`).join('')) || raw('<div class="note">No skills match.</div>')}</div>`;
       }
     }
   };

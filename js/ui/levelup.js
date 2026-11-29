@@ -4,7 +4,7 @@
 // which can't be undone, and the offers stay the same when going back, so nothing can be rerolled.
 // Progress is saved after every step, so closing the app keeps it too.
 
-import { mount, html, raw, esc } from './dom.js';
+import { mount, html, raw, esc, colorElements, skillName } from './dom.js';
 import { STATS } from '../rules/constants.js';
 import { slotsFor, maxHp, maxMp, LOOP } from '../model.js';
 import { buildOffers, learnSkill, levelUpCharacter, levelUpDemon, demonsToLevel, tierCap } from '../levelup.js';
@@ -26,9 +26,9 @@ export function showLevelUp({ account, data, save, onDone }) {
   const skillCard = (s, key, extra = '') => {
     const more = moreOpen.has(key);
     return `<div class="panel col offer-card">
-      <div class="row" style="justify-content:space-between"><b class="offer-name">${esc(s.name)}</b><small class="mono">${kindLabel(s)}${typeof s.tier === 'number' ? ` · T${s.tier}` : ''}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></div>
-      <div>${esc(summarize(s, data))}</div>
-      ${more ? `<div class="note full-text">${esc(fullText(s))}</div>` : ''}
+      <div class="row" style="justify-content:space-between"><b class="offer-name">${skillName(s)}</b><small class="mono">${kindLabel(s)}${typeof s.tier === 'number' ? ` · T${s.tier}` : ''}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></div>
+      <div>${colorElements(summarize(s, data))}</div>
+      ${more ? `<div class="note full-text">${colorElements(fullText(s))}</div>` : ''}
       <div class="row"><button class="btn ghost" data-act="more" data-k="${esc(key)}">${more ? 'Less' : 'More'}</button>${extra}</div>
     </div>`;
   };

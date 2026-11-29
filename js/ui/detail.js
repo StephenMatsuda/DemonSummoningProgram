@@ -2,7 +2,7 @@
 // Top to bottom: back + rest, name and level, HP/MP, picture + stats, element bar, innate, skills,
 // then the condition grid. Tapping a skill swaps the grid for the skill panel; tapping a stat opens a check.
 
-import { mount, html, raw, esc, demonPic, characterPic, dialog, toast } from './dom.js';
+import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName } from './dom.js';
 import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
 import { STATS, BAR_ELEMENTS, AILMENTS } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
@@ -58,16 +58,16 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
 
         <div class="panel innate">
           <div class="label">Innate</div>
-          <div><b>${innate ? innate.name : '–'}</b>${innate?.effect ? raw(`: ${esc(innate.effect)}`) : ''}</div>
+          <div><b>${innate ? innate.name : '–'}</b>${innate?.effect ? raw(`: ${colorElements(innate.effect)}`) : ''}</div>
           ${endTurn ? raw(`<button class="btn" data-act="endTurn" style="margin-top:8px">End of turn, no damage: +${endTurn.stages} ${endTurn.kind === 'Accuracy' ? 'Acc/Eva' : endTurn.kind} stage</button>`) : ''}
         </div>
 
         <div class="label" style="margin:14px 0 6px">Skills ${skills.length}/${slots}</div>
         <div class="skill-list">
           <button class="skill-row ${view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''}" data-act="skill" data-n="Attack">
-            <span>Attack</span><small>${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · 1d4 + St</small></button>
+            <span>${raw(elIconInline(c.attackType))}Attack</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · 1d4 + St`))}</small></button>
           ${raw(skills.map(s => `<button class="skill-row ${view.mode === 'skill' && view.skill === s.name ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
-            <span>${esc(s.name)}</span><small>${esc(tag(s))}</small></button>`).join(''))}
+            <span>${skillName(s)}</span><small>${colorElements(tag(s))}</small></button>`).join(''))}
           ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}
         </div>
 
