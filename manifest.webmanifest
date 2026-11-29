@@ -1,6 +1,6 @@
 {
-  "name": "COMP – Devil Summoning Program",
-  "short_name": "COMP",
+  "name": "Demon Summoning Program",
+  "short_name": "DSP",
   "description": "Demon summoning program for the SMT V tabletop game.",
   "start_url": "./",
   "scope": "./",

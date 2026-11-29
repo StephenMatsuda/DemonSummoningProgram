@@ -1,4 +1,4 @@
-// COMP – Devil Summoning Program. Starts the app and moves between screens.
+// Demon Summoning Program (DSP). Starts the app and moves between screens.
 
 import { loadRules } from './rules/parse.js';
 import { listAccounts, loadAccount, saveAccount, hasBooted, markBooted } from './store.js';
@@ -25,13 +25,13 @@ async function fetchText(path) {
 }
 
 async function start() {
-  mount('<div class="screen login"><div class="mono dim" style="text-align:center">COMP starting…</div></div>');
+  mount('<div class="screen login"><div class="mono dim" style="text-align:center">Demon Summoning Program starting…</div></div>');
   try {
     app.data = await loadRules(fetchText);
     app.rulesText = await fetchText('rules/skills.md');
     app.data.rulesText = app.rulesText;
   } catch (e) {
-    mount(`<div class="screen"><h1 class="mono">COMP can't read its rules</h1><pre class="note">${esc(e.message)}</pre></div>`);
+    mount(`<div class="screen"><h1 class="mono">Demon Summoning Program can't read its rules</h1><pre class="note">${esc(e.message)}</pre></div>`);
     return;
   }
   if (!hasBooted() && !listAccounts().length) {
@@ -78,7 +78,7 @@ function enter() {
 }
 
 async function onSync({ popups }) {
-  for (const p of popups) await dialog({ title: 'COMP', body: `<p>${esc(p)}</p>` });
+  for (const p of popups) await dialog({ title: 'Demon Summoning Program', body: `<p>${esc(p)}</p>` });
   if (app.screen === 'party') party();
   else if (popups.length === 0) toast('Updated by the GM.');
 }

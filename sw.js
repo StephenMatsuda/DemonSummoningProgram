@@ -1,4 +1,4 @@
-// Service worker: keeps the COMP working offline from its own copy.
+// Service worker: keeps the Demon Summoning Program working offline from its own copy.
 // - The app's files are stored on first visit (the list below).
 // - Rules files: fresh from the network when online, the stored copy when offline.
 // - Demon and element pictures: stored the first time they load, cleared with each new version.
@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-11-29-1755';
+const VERSION = 'comp-2026-11-29-1800';
 // @version-end
 
 // @files-start

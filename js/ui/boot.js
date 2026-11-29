@@ -9,7 +9,7 @@ const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 
 function consoleLines(rosterCount, returning) {
   const L = [
-    ['COMP BIOS rev.666 :: cold start'],
+    ['DSP BIOS rev.666 :: cold start'],
     ['> checking memory ................ 8192 MB ', 'OK'],
     ['> mounting /dev/akasha ........... ', 'OK'],
     ['> loading magatsuhi driver ....... ', 'OK'],
