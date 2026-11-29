@@ -1,0 +1,121 @@
+# SMT V Tabletop – GM Notes
+
+Nov 25, 2026 · @Hen Man
+
+GM only. Keep this doc away from players: it holds the hidden Psychic and Nuclear elements, the Madness ailment, the campaign version of Hastur and the Psy version of Shiki-Ouji.
+
+## Psychic
+
+Psychic (Psy) is back as a hidden 11th element. Players don't know it exists, so it appears on no player sheet and in no player-facing doc.
+
+- **How it plays:** Psy is a magic element. It deals dice + Ma, never crits, and uses the normal affinity and Press Turn rules.
+- **Affinities:** everyone is neutral to Psy unless the GM gives a card a Psy affinity. Essences don't grant Psy skills or Psy affinities to players for now.
+- **AoE shape:** all-foes Psy skills are a circle: a ball centred on any field the caster can see, radius 1, 2 or 3 by tier.
+- **Passives:** Psy Pleroma and High Psy Pleroma, plus Resist, Null, Repel and Drain Psy, work like their versions for the other elements, at the same tiers: Resist 1, Pleroma and Null 2, High Pleroma and Repel 3, Drain 4.
+
+## Psychic skills
+
+The basic Psy spells use the same dice and MP as Fire, Ice, Elec and Force. SMT has no Psy, so the names come from Persona 5.
+
+| Tier | 1 foe (Ranged) | Damage | MP | All foes (circle) | Damage | MP |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Psi | 1d8 + Ma | 3 | Mapsi, radius 1 | 1d6 + Ma | 4 |
+| 2 | Psio | 2d8 + Ma | 6 | Mapsio, radius 2 | 2d6 + Ma | 8 |
+| 3 | Psiodyne | 4d8 + Ma | 12 | Mapsiodyne, radius 3 | 4d6 + Ma | 15 |
+| 4 | Psycho Force | 6d8 + Ma | 20 | – | – | – |
+
+Persona has no severe all-foes Psy spell, so tier 4 has only the single-target version, the same way Light and Dark skip tier 3.
+
+## Nuclear
+
+Nuclear joins as a hidden element, the same way Psychic is: GM only, kept out of player docs, player data and the player app.
+
+- **How it plays:** a magic element. Dice + Ma, never crits on its own, normal affinity and Press Turn rules. Everyone is neutral unless the GM gives a card a Nuclear affinity.
+- **AoE shape:** radius, centred on the caster, 1 to 4 by tier.
+- **Extra damage:** Nuclear hits deal the extra damage on Burning, Shock and Frozen targets, on top of the attacks the Core Rules list (Force on Burning, physical on Shock and Frozen).
+- **Passives:** Nuclear Pleroma and High Nuclear Pleroma, plus Resist, Null, Repel and Drain Nuclear. They work like the versions for the other elements, at the same tiers: Resist 1, Pleroma and Null 2, High Pleroma and Repel 3, Drain 4.
+
+**Spells** (names from Persona 5 Royal and SMT IV; same dice and MP as Fire, Ice, Elec and Force):
+
+| Tier | 1 foe (Ranged) | Damage | MP | All foes (radius) | Damage | MP |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Frei | 1d8 + Ma | 3 | Mafrei, radius 1 | 1d6 + Ma | 4 |
+| 2 | Freila | 2d8 + Ma | 6 | Mafreila, radius 2 | 2d6 + Ma | 8 |
+| 3 | Freidyne | 4d8 + Ma | 12 | Mafreidyne, radius 3 | 4d6 + Ma | 15 |
+| 4 | Atomic Flare | 6d8 + Ma | 20 | Cosmic Flare, radius 4 | 6d6 + Ma | 25 |
+
+## Hidden-element extras
+
+These rules name Psy or Nuclear, so they live here instead of the player docs.
+
+- **AoE shapes:** all-foes Psy skills are a circle (with Fire and Almighty), 1 to 4 by tier. All-foes Nuclear skills are a radius (with Bludgeon and Slash), 1 to 4 by tier.
+- **Psy and Nuclear Break and Wall:** like the other Breaks and Walls on the Skills tab. 1 target, 4 MP, tier 2.
+
+## Madness
+
+Madness is a hidden ailment that only Psy sources inflict. It hurts every turn and scrambles the victim's actions.
+
+| Part | Effect |
+| --- | --- |
+| Damage | At the end of each of its turns, it takes the inflicting source's dice as Psy damage. Whisperer of Darkness and The Yellow Symbol use 1d6. Psy affinity applies |
+| Confusion | On its turn roll d6, as for Confusion: 1–2 act normally · 3–4 do nothing (icon spent) · 5–6 attack a random ally |
+| Can't be overwritten | It replaces any ailment the target already has, the way Mud does. While it lasts, no other ailment can land on the target, and a second Madness doesn't replace it |
+| Ending | No skill, item or shake-off roll ends it. It goes away only when the afflicted leaves the field |
+
+## Hastur, campaign version
+
+Hastur is a level 28 Psy caster who spreads Madness, both when he attacks and when he's hit. He starts with all 8 skills and learns nothing after that. He's cut from the player docs, so this card is his only record.
+
+| Field | Value |
+| --- | --- |
+| Race / level | Vile (placeholder) / 28 |
+| Stats | St 7 · Vi 12 · Ma 14 · Ag 8 · Lu 13, total 54 |
+| HP / MP / Evasion | 146 / 89 / 13 |
+| Growth (d20) | St 1–3 · Vi 4–7 · Ma 8–12 · Ag 13–15 · Lu 16–20 |
+| Affinities | Weak Fire · Repel Force · Null Dark · Null Psy, which Drain Psy upgrades |
+| Basic attack | Bludgeon, 1d4 + St, Melee |
+| Personality | Proud (placeholder) |
+
+**Innate – Whisperer of Darkness:** when an attack hits Hastur, roll d20. On 11+ (medium chance) the attacker gets Madness (1d6). An attacker that Resists ailments gives −5 to that roll, and one that Nulls them is safe.
+
+| Skill | Effect | Reach | MP |
+| --- | --- | --- | --- |
+| The Yellow Symbol (unique) | Psy, 1d6 + Ma to every combatant that can see Hastur, his own allies included but not himself. Then a Madness (1d6) ailment roll on each target hit | Everyone with line of sight | 8 |
+| Mapsiodyne | Psy, 4d6 + Ma to all foes inside | Circle, radius 3 | 15 |
+| Debilitate | Attack, Defense and Accuracy/Evasion each −1 stage on 1 foe | Any target | 15 |
+| Fogna | Mirage (−5 to attack rolls) on all foes inside | Circle, radius 2 | 4 |
+| High Psy Pleroma | Adds ½ of the Psy damage dice rolled, all hits together, rounded down | Passive | – |
+| Meditation | Almighty, 1d6 + Ma, drained as both HP and MP | Ranged | 2 |
+| Drain Psy | Gives him Drain Psy | Passive | – |
+| Concentrate | His next magic attack deals double damage | Self | 5 |
+
+With Lu 13, his Madness rolls land about 60% of the time against a level 28 player with Lu 12.
+
+## Shiki-Ouji, Psy version
+
+Shiki-Ouji is a level 10 Psy caster that seals and debuffs. It's built from its SMT V card, with its Light spells swapped for Psy. It isn't on the player roster, so players only meet it as an enemy until the GM lets them recruit it.
+
+| Field | Value |
+| --- | --- |
+| Race / level | Brute / 10 (SMT V level 29 ÷ 3, rounded up) |
+| Stats | St 4 · Vi 4 · Ma 7 · Ag 6 · Lu 6, total 27, split like its SMT V stats |
+| HP / MP / Evasion | 58 / 39 / 11 |
+| Growth (d20) | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–16 · Lu 17–20 |
+| Affinities | Resist Slash, Thrust and Bludgeon · Resist Light · Resist Dark · Weak Fire · Weak Force · Psy neutral |
+| Ailments | Weak to Confusion only, as in SMT V |
+| Basic attack | Bludgeon, 1d4 + St, Melee |
+| Personality | Wise (placeholder) |
+
+**Innate – Ward Off Evil:** while on the field, allies get +5 on shake-off rolls. This is its real SMT V: Vengeance innate.
+
+**Skills by level:** **10** Psi\*, Mudo, Makajama, Mapsi\* · **11** Psio\* · **12** Mamudo\* · **13** Psy Pleroma\* · **14** Mapsio\* · **15** Mudoon\* · **16** Pulinpa\* · **17** Concentrate\* · **18** Resist Psy\* · **19** Psiodyne\* · **20** Makajamaon\* · **21** Mamudoon\* · **22** Tentarafoo\* · **23** Mapsiodyne\* · **24** High Psy Pleroma\* · **25** Mind Stremma\* · **26** Null Psy\* · **27** Psycho Force\* · **28** Mudobarion\*
+
+Mudo and Makajama come from its SMT V list. Psi and Mapsi take the place of its Hama and Mahama. Skills marked \* are extras, as on the Demons tab. It has no Madness skill, so Madness still comes only from Hastur.
+
+## Items
+
+No item rules are public yet, so campaign items live here until they are.
+
+| Item | Effect |
+| --- | --- |
+| The Book (name to confirm) | Whoever carries it can use Madness Needle as if they knew it, without a skill slot. It costs 4 HP instead of MP, plus 1 icon, and the book isn't used up |

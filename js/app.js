@@ -1,0 +1,121 @@
+// COMP – Devil Summoning Program. Starts the app and moves between screens.
+
+import { loadRules } from './rules/parse.js';
+import { listAccounts, loadAccount, saveAccount, hasBooted, markBooted } from './store.js';
+import { createCharacter, createAccount } from './model.js';
+import { playBoot } from './ui/boot.js';
+import { showLogin } from './ui/login.js';
+import { showCreate } from './ui/create.js';
+import { showParty } from './ui/party.js';
+import { mount, toast, dialog, esc } from './ui/dom.js';
+import { showDetail } from './ui/detail.js';
+import { showBag } from './ui/bag.js';
+import { showLevelUp } from './ui/levelup.js';
+import { showOffer } from './ui/offers.js';
+import { showAdmin } from './ui/admin.js';
+import { startSync, stopSync } from './sync.js';
+import { checkAdmin, mailboxReady } from './mailbox.js';
+
+const app = { data: null, account: null, screen: null };
+
+async function fetchText(path) {
+  const r = await fetch(path, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.text();
+}
+
+async function start() {
+  mount('<div class="screen login"><div class="mono dim" style="text-align:center">COMP starting…</div></div>');
+  try {
+    app.data = await loadRules(fetchText);
+    app.rulesText = await fetchText('rules/skills.md');
+  } catch (e) {
+    mount(`<div class="screen"><h1 class="mono">COMP can't read its rules</h1><pre class="note">${esc(e.message)}</pre></div>`);
+    return;
+  }
+  if (!hasBooted() && !listAccounts().length) {
+    await playBoot({ rosterCount: app.data.rosterCount, allowSkip: false });
+    markBooted();
+  }
+  login();
+}
+
+function login() {
+  app.screen = 'login';
+  stopSync();
+  showLogin({
+    onOpen: async name => {
+      const acc = loadAccount(name);
+      if (!acc) { toast(`No save for ${name} on this phone.`); return; }
+      app.account = acc;
+      await playBoot({ rosterCount: app.data.rosterCount, name: acc.name, allowSkip: true });
+      enter();
+    },
+    onNew: name => create(name),
+    onAdmin: () => admin(),
+  });
+}
+
+function create(name) {
+  app.screen = 'create';
+  showCreate({
+    name, data: app.data,
+    onBack: () => login(),
+    onDone: picks => {
+      const character = createCharacter(picks, app.data);
+      app.account = createAccount(picks.name, character);
+      saveAccount(app.account);
+      enter();
+    },
+  });
+}
+
+/** An account is open: start syncing with the mailbox and show the party. */
+function enter() {
+  startSync({ getAccount: () => app.account, data: app.data, onResult: onSync });
+  party();
+}
+
+async function onSync({ popups }) {
+  for (const p of popups) await dialog({ title: 'COMP', body: `<p>${esc(p)}</p>` });
+  if (app.screen === 'party') party();
+  else if (popups.length === 0) toast('Updated by the GM.');
+}
+
+function party() {
+  app.screen = 'party';
+  showParty({
+    account: app.account, data: app.data,
+    onOpen: id => { app.screen = 'detail'; showDetail({ account: app.account, data: app.data, id, save, rulesText: app.rulesText, onBack: party }); },
+    onBag: () => { app.screen = 'bag'; showBag({ account: app.account, data: app.data, save, onBack: party }); },
+    onField: id => { app.account.field = id; save(); party(); },
+    onLogout: () => { app.account = null; login(); },
+    onLevelUp: () => { app.screen = 'levelup'; showLevelUp({ account: app.account, data: app.data, save, onDone: party }); },
+    onOffer: () => { app.screen = 'offer'; showOffer({ account: app.account, data: app.data, save, onDone: party }); },
+  });
+}
+
+async function admin() {
+  if (!mailboxReady()) { toast('The mailbox isn\'t set up yet (see SETUP-MAILBOX.md).'); return; }
+  const ok = await dialog({ title: 'GM access', body: '<input id="gm-code" class="field" type="password" autocomplete="off" placeholder="Admin code">', buttons: [{ label: 'Cancel', value: false }, { label: 'Open', value: true, primary: true }] });
+  if (!ok) return;
+  const code = (dialog.values['gm-code'] || '').trim();
+  try { await checkAdmin(code); } catch (e) { toast(/code/i.test(e.message) ? 'Wrong admin code.' : `Mailbox: ${e.message}`); return; }
+  app.screen = 'admin';
+  showAdmin({ data: app.data, adminCode: code, onExit: login });
+}
+
+export function save() { if (app.account) saveAccount(app.account); }
+export { app };
+
+// Developer hook for testing: compDev.giveLevels(2) in the console.
+window.compDev = {
+  giveLevels(n = 1) { if (!app.account) return 'Open an account first.'; app.account.pendingLevels = (app.account.pendingLevels || 0) + n; save(); party(); return `${app.account.name}: ${app.account.pendingLevels} level(s) waiting`; },
+};
+
+// Offline support: the service worker keeps the app's own copy on the phone.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline support not available:', e.message));
+}
+
+start();

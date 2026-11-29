@@ -1,0 +1,151 @@
+// Characters and demons: what's stored in a save, and the values worked out from it.
+//
+// A combatant in the save:
+//   { id, kind:'character'|'demon', name, demon (roster name, demons only), origin (character only),
+//     level, stats:{St,Vi,Ma,Ag,Lu}, hp, mp, skills:[names], innate, attackType, gunAttack,
+//     baseAffinities:{Fire:'Weak'}, baseAilments:{Charm:'Resist'}, buffs:{Attack,Defense,Accuracy},
+//     ailments:[], ongoing:{charge,concentrate,criticalEye,hygeianCup,taunt,tetrakarn,makarakarn},
+//     down:false, loop:0 (character's stat loop position), image (character's picture) }
+
+import { STATS, BAR_ELEMENTS, HIDDEN_ELEMENTS, CARD_AILMENTS, ELEMENTAL_AILMENTS } from './rules/constants.js';
+import { passiveEffects } from './engine/effects.js';
+import { getInnate } from './rules/parse.js';
+import { rollDie } from './engine/dice.js';
+
+export const LOOP = ['St', 'Vi', 'Ma', 'Ag', 'Lu'];
+
+export function slotsFor(level) {
+  return 5 + (level >= 8 ? 1 : 0) + (level >= 16 ? 1 : 0) + (level >= 24 ? 1 : 0);
+}
+
+export function skillObjects(c, data) {
+  return (c.skills || []).map(n => data.skills.get(n.toLowerCase())).filter(Boolean);
+}
+export function passivesOf(c, data) {
+  return skillObjects(c, data).filter(s => s.kind === 'passive');
+}
+
+/** HP = 10 + Vi × 2 + Level × 4, MP = 5 + Ma × 2 + Level × 2, plus Life/Mana passives (highest only). */
+export function maxHp(c, data) {
+  const per = Math.max(0, ...passivesOf(c, data).map(p => passiveEffects(p).stats.hpPerLevel || 0));
+  return 10 + c.stats.Vi * 2 + c.level * 4 + per * c.level;
+}
+export function maxMp(c, data) {
+  const per = Math.max(0, ...passivesOf(c, data).map(p => passiveEffects(p).stats.mpPerLevel || 0));
+  return 5 + c.stats.Ma * 2 + c.level * 2 + per * c.level;
+}
+
+const RANK = { Weak: 0, Neutral: 1, Resist: 2, Null: 3, Repel: 4, Drain: 5 };
+
+/** Element affinities after defense passives. A passive sets the affinity unless the card's is already better. */
+export function affinities(c, data) {
+  const out = {};
+  for (const e of [...BAR_ELEMENTS, ...HIDDEN_ELEMENTS]) out[e] = (c.baseAffinities || {})[e] || 'Neutral';
+  for (const p of passivesOf(c, data)) {
+    for (const [e, a] of Object.entries(passiveEffects(p).defense.elements)) {
+      if (out[e] === 'Weak' || RANK[a] > RANK[out[e]]) out[e] = a;
+    }
+  }
+  return out;
+}
+
+/** Ailment affinities: the card's six, Burning/Shock/Frozen from Fire/Elec/Ice, then passives. */
+export function ailmentAffinities(c, data) {
+  const out = {};
+  const base = c.baseAilments || {};
+  for (const a of CARD_AILMENTS) out[a] = base[a] || 'Neutral';
+  const el = c.kind === 'demon' ? (c.baseAffinities || {}) : {};
+  for (const [ail, element] of Object.entries(ELEMENTAL_AILMENTS)) {
+    const e = el[element];
+    out[ail] = base[ail] || (['Null', 'Repel', 'Drain'].includes(e) ? 'Null' : e === 'Resist' ? 'Resist' : 'Neutral');
+  }
+  for (const p of passivesOf(c, data)) {
+    for (const [a, v] of Object.entries(passiveEffects(p).defense.ailments)) {
+      const val = v === 'Resist' ? 'Resist' : 'Null';
+      if (RANK[val] > RANK[out[a] || 'Neutral'] || out[a] === 'Weak') out[a] = val;
+    }
+  }
+  return out;
+}
+
+export function innateOf(c, data) {
+  if (!c.innate) return null;
+  return getInnate(data, c.innate) || { name: c.innate, effect: '' };
+}
+
+export function newId() { return Math.random().toString(36).slice(2, 10); }
+
+function freshState() {
+  return { buffs: { Attack: 0, Defense: 0, Accuracy: 0 }, ailments: [], ongoing: {}, down: false };
+}
+
+/** A new player character from character creation. */
+export function createCharacter({ name, origin, stats, weak, resists, skills }, data) {
+  const og = data.origins.get(origin.toLowerCase());
+  const baseAffinities = {};
+  if (weak) baseAffinities[weak] = 'Weak';
+  for (const r of resists || []) baseAffinities[r] = 'Resist';
+  const c = {
+    id: newId(), kind: 'character', name, origin: og.name, level: 1, stats: { ...stats },
+    skills: skills.slice(0, slotsFor(1)), innate: og.innate, attackType: og.attack, gunAttack: og.gunAttack,
+    baseAffinities, baseAilments: {}, loop: 0, ...freshState(),
+  };
+  c.hp = maxHp(c, data); c.mp = maxMp(c, data);
+  return c;
+}
+
+/** Rolls a demon's d20 growth table once and returns the stat it lands on. */
+export function rollGrowth(d) {
+  const r = rollDie(20);
+  const g = d.growth.find(x => r >= x.from && r <= x.to);
+  return { roll: r, stat: g ? g.stat : null };
+}
+
+/**
+ * A demon from its card, at `level` (at least its card level). Levels above the card are grown with the
+ * growth table (1 roll a level, 1 more on even levels). Skills: the named ones, or the latest it has learned
+ * by that level that fit its slots.
+ */
+export function createDemon(data, demonName, level, namedSkills = null) {
+  const d = data.demons.get(demonName.toLowerCase());
+  if (!d) throw new Error(`Unknown demon: ${demonName}`);
+  const lvl = Math.max(level || d.level, d.level);
+  const stats = { ...d.stats };
+  const growthLog = [];
+  for (let L = d.level + 1; L <= lvl; L++) {
+    for (let k = 0; k < (L % 2 === 0 ? 2 : 1); k++) { const g = rollGrowth(d); if (g.stat) { stats[g.stat]++; growthLog.push({ level: L, ...g }); } }
+  }
+  const learned = d.skillsByLevel.filter(e => e.level <= lvl).map(e => e.skill);
+  const unique = [...new Set(learned)];
+  const skills = namedSkills && namedSkills.length ? namedSkills : unique.slice(-slotsFor(lvl));
+  const c = {
+    id: newId(), kind: 'demon', name: d.name, demon: d.name, level: lvl, stats, skills,
+    innate: d.innate, attackType: d.attack, gunAttack: false,
+    baseAffinities: { ...d.affinities }, baseAilments: { ...d.ailments }, gmOnly: !!d.gmOnly, ...freshState(),
+  };
+  c.hp = maxHp(c, data); c.mp = maxMp(c, data);
+  return { demon: c, growthLog };
+}
+
+/** A new account with its character. */
+export function createAccount(name, character) {
+  return {
+    name, version: 0, character, demons: [null, null, null, null, null, null], slotsOpen: 2,
+    bag: { capacity: 5, items: {} }, macca: 0, field: 'character', unlocked: {}, inbox: [], doneCommands: [],
+  };
+}
+
+export function bagCount(account) {
+  return Object.values(account.bag.items).reduce((s, n) => s + n, 0);
+}
+
+export function allCombatants(account) {
+  return [account.character, ...account.demons.filter(Boolean)];
+}
+
+export function findCombatant(account, id) {
+  return allCombatants(account).find(c => c.id === id) || null;
+}
+
+export function isGun(c) { return c.gunAttack; }
+export { STATS };

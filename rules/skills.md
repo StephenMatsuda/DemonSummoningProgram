@@ -1,0 +1,389 @@
+# Skills
+
+Every skill has its own dice formula. Physical skills add St, magic adds Ma, and multi-hit skills add the stat once in total. MP costs are first-pass numbers for playtesting.
+
+**On the combat map:** single-target physical skills are Melee (Gun skills are Ranged), single-target magic and ailment skills are Ranged, and all-foes skills are AoEs. Shapes and the rest are in the core rules under Combat map. All-foes skills in the standard tables cost +25% MP over their single-target tier, rounded up. Skills with an extra effect keep their own cost.
+
+**Tiers:** every skill has a tier from 1 to 4, shown in its table. Damage skills take the tier of their dice (1, 2, 4 or 6 dice), and all-foes skills keep the tier of their dice count. A level-up can offer tier 1 from level 1, tier 2 from level 5, tier 3 from level 10 and tier 4 from level 20. Character creation may pick any tier 1 or 2 skill. Unique skills have no tier: only the GM hands them out.
+
+## Basic attack
+
+| Skill | Type | Target | Damage | MP |
+| --- | --- | --- | --- | --- |
+| Attack | The Nahobino's weapon type, or the type on the demon card | 1 foe | 1d4 + St, can crit | 0 |
+
+## Physical skills
+
+Every skill here comes from SMT V, plus the Gun skills from SMT IV, which count as Thrust. SMT doesn't split physical damage, so each skill is sorted into Slash, Thrust or Bludgeon by what it does.
+
+- **Slash sweeps:** its all-foes skills cost the same MP as single-target ones.
+- **Thrust finds openings:** every Thrust skill has +1 crit range.
+- **Bludgeon hits hardest:** its dice are one size bigger (d10 where the others use d8).
+
+SMT effects translate like this: "high crit rate" is +1 crit range, "high damage on crit" means a crit rolls the dice three times, and "low hit rate" is −5 to hit.
+
+### Slash
+
+| Skill | Target | Damage | Hits | MP | Extra | Tier |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gram Slice | 1 foe | 1d8 + St | 1 | 3 | +1 crit range | 1 |
+| Fatal Sword | 1 foe | 2d8 + St | 1 | 6 | +1 crit range | 2 |
+| Rend Asunder | 1 foe | 2d8 + St | 1 | 6 | Crits roll the dice three times | 2 |
+| Brave Blade | 1 foe | 4d8 + St | 1 | 12 | Crits roll the dice three times | 3 |
+| Heat Wave | All foes | 1d6 + St | 1 | 3 | – | 1 |
+| Critical Wave | All foes | 1d6 + St | 1 | 4 | +1 crit range | 1 |
+| Deathbound | All foes | 2d6 + St | 1 | 6 | – | 2 |
+| Bouncing Claw | 1 foe | 1d4 per hit + St | d4, max 3 | 3 | – | 1 |
+| Damascus Claw | 1 foe | 1d6 per hit + St | d4, min 2, max 3 | 6 | – | 2 |
+| Nihil Claw | 1 foe | 1d8 per hit + St | d4, min 2, max 3 | 12 | – | 3 |
+| Axel Claw | A random foe per hit | 1d6 per hit + St | d4, min 2 | 6 | – | 2 |
+| Dark Sword | 1 foe | 1d6 per hit + St | 2 | 6 | Secondary Seal | 2 |
+| Mighty Sword | A random foe per hit | 1d6 per hit + St | d4, min 2 | 6 | Secondary Mirage | 2 |
+
+### Thrust (+1 crit range, Gun included)
+
+| Skill | Target | Damage | Hits | MP | Extra | Tier |
+| --- | --- | --- | --- | --- | --- | --- |
+| Lunge | 1 foe | 1d8 + St | 1 | 3 | – | 1 |
+| Needle Shot (Gun) | 1 foe | 1d8 + St | 1 | 3 | – | 1 |
+| Fang Breaker | 1 foe | 1d8 + St | 1 | 5 | Also casts Tarunda on the target | 1 |
+| Tathlum Shot (Gun) | 1 foe | 2d8 + St | 1 | 6 | – | 2 |
+| Hell Thrust | 1 foe | 4d8 + St | 1 | 12 | – | 3 |
+| Grand Tack (Gun) | 1 foe | 4d8 + St | 1 | 12 | – | 3 |
+| Rapid Needle (Gun) | All foes | 1d6 + St | 1 | 4 | – | 1 |
+| Blast Arrow (Gun) | All foes | 2d6 + St | 1 | 8 | – | 2 |
+| Heaven's Bow (Gun) | All foes | 4d6 + St | 1 | 15 | – | 3 |
+| Wild Shot | 1 foe | 1d4 per hit + St | d4 | 4 | +1 crit range | 1 |
+| Steel Needle | 1 foe | 1d6 per hit + St | d4 | 7 | +1 crit range | 2 |
+| Myriad Arrows (Gun) | A random foe per hit | 1d4 per hit + St | d4, min 2 | 6 | – | 2 |
+| Toxic Sting | 1 foe | 1d8 + St | 1 | 4 | Secondary Poison | 1 |
+| Dream Needle | 1 foe | 1d8 + St | 1 | 4 | Secondary Sleep | 1 |
+| Madness Needle | 1 foe | 1d8 + St | 1 | 4 | Secondary Confusion | 1 |
+| Venom Chaser | 1 foe | 1d8 + St | 1 | 5 | Dice rolled twice if the target is Poisoned | 1 |
+
+### Bludgeon (d10 dice)
+
+| Skill | Target | Damage | Hits | MP | Extra | Tier |
+| --- | --- | --- | --- | --- | --- | --- |
+| Leg Breaker | 1 foe | 1d10 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
+| Dragonfly Kick | 1 foe | 1d10 + St | 1 | 7 | Always crits | 2 |
+| Heavy Blow | 1 foe | 2d10 + St | 1 | 6 | – | 2 |
+| Hard Hit | 1 foe | 2d10 + St | 1 | 6 | Crits roll the dice three times | 2 |
+| Power Punch | 1 foe | 2d10 + St | 1 | 8 | Only 1d10 while you're below half HP | 2 |
+| Mortal Jihad | 1 foe | 4d10 + St | 1 | 12 | – | 3 |
+| Tenma Crush | All foes | 2d8 + St | 1 | 10 | Also casts Rakunda on all foes | 2 |
+| Titanomachia | All foes | 2d8 + St | 1 | 10 | +1 crit range | 2 |
+| Megaton Press | All foes | 4d8 + St | 1 | 15 | −5 to hit | 3 |
+| Hades Blast | All foes | 4d8 + St | 1 | 15 | – | 3 |
+| Hysterical Slap | 1 foe | 1d6 per hit + St | 2 | 5 | Dice rolled twice if the target is Charmed | 1 |
+| Rampage | A random foe per hit | 1d8 per hit + St | d4 + 1 | 8 | −5 to hit | 2 |
+
+## Magic skills
+
+Fire, Ice, Elec and Force share one pattern: four tiers, each for 1 foe or all foes. Tier 4 is SMT V's "severe" tier.
+
+| Tier | Fire | Ice | Elec | Force | Target | Damage | MP |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Agi | Bufu | Zio | Zan | 1 foe | 1d8 + Ma | 3 |
+| 2 | Agilao | Bufula | Zionga | Zanma | 1 foe | 2d8 + Ma | 6 |
+| 3 | Agidyne | Bufudyne | Ziodyne | Zandyne | 1 foe | 4d8 + Ma | 12 |
+| 4 | Agibarion | Bufubarion | Ziobarion | Zanbarion | 1 foe | 6d8 + Ma | 20 |
+| 1 | Maragi | Mabufu | Mazio | Mazan | All foes | 1d6 + Ma | 4 |
+| 2 | Maragion | Mabufula | Mazionga | Mazanma | All foes | 2d6 + Ma | 8 |
+| 3 | Maragidyne | Mabufudyne | Maziodyne | Mazandyne | All foes | 4d6 + Ma | 15 |
+| 4 | Maragibarion | Mabufubarion | Maziobarion | Mazanbarion | All foes | 6d6 + Ma | 25 |
+
+**Secondary ailments:** every Agi spell carries Burning (medium chance, Burning dice by tier), every Bufu spell Frozen (low chance) and every Zio spell Shock (low chance), single and all foes, tiers 1–4. The same goes for Fire Breath (Burning), Ice Breath (Frozen), Shockbound and Thunder Reign (Shock), and the Fire, Ice and Storm Raptorstrikes and Dracostrikes. Pierce skills and uniques keep their own effects unless the GM adds it. Zan spells carry nothing.
+
+### Light and Dark
+
+Same dice and MP as the elements above. Light and Dark skip tier 3 in SMT V: the -barion spells are severe, so they sit at tier 4. A weakness hit whose d20 lands in the crit range kills instantly.
+
+| Tier | Light | Dark | Target | Damage | MP |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Hama | Mudo | 1 foe | 1d8 + Ma | 3 |
+| 2 | Hamaon | Mudoon | 1 foe | 2d8 + Ma | 6 |
+| 4 | Hamabarion | Mudobarion | 1 foe | 6d8 + Ma | 20 |
+| 1 | Mahama | Mamudo | All foes | 1d6 + Ma | 4 |
+| 2 | Mahamaon | Mamudoon | All foes | 2d6 + Ma | 8 |
+| 4 | Mahamabarion | Mamudobarion | All foes | 6d6 + Ma | 25 |
+
+### Almighty
+
+Almighty ignores every affinity: nothing blocks it, but it never hits a weakness either. That's why it costs more.
+
+| Skill | Target | Damage | MP | Tier |
+| --- | --- | --- | --- | --- |
+| Megido | All foes | 1d6 + Ma | 8 | 1 |
+| Megidola | All foes | 2d6 + Ma | 15 | 2 |
+| Megidolaon | All foes | 4d6 + Ma | 25 | 3 |
+
+## Buffs and debuffs
+
+Buffs and debuffs always land, with no roll. Each lasts 3 rounds and stacks to ±2 stages. Charge and Concentrate are under Healing and setup skills on the main tab.
+
+| Skill | Effect | Target | MP | Tier |
+| --- | --- | --- | --- | --- |
+| Tarukaja | Attack +1 stage | 1 ally | 3 | 1 |
+| Matarukaja | Attack +1 stage | All allies on the field | 6 | 2 |
+| Rakukaja | Defense +1 stage | 1 ally | 3 | 1 |
+| Marakukaja | Defense +1 stage | All allies on the field | 6 | 2 |
+| Sukukaja | Accuracy and Evasion +1 stage | 1 ally | 3 | 1 |
+| Masukukaja | Accuracy and Evasion +1 stage | All allies on the field | 6 | 2 |
+| Tarunda | Attack −1 stage | 1 foe | 3 | 1 |
+| Matarunda | Attack −1 stage | All foes | 6 | 2 |
+| Rakunda | Defense −1 stage | 1 foe | 3 | 1 |
+| Marakunda | Defense −1 stage | All foes | 6 | 2 |
+| Sukunda | Accuracy and Evasion −1 stage | 1 foe | 3 | 1 |
+| Masukunda | Accuracy and Evasion −1 stage | All foes | 6 | 2 |
+| Luster Candy | All three +1 stage | All allies on the field | 15 | 3 |
+| Debilitate | All three −1 stage | 1 foe | 15 | 3 |
+| Dekaja | Remove all buffs | All foes | 5 | 2 |
+| Dekunda | Remove all debuffs | All allies on the field | 5 | 2 |
+
+**Buffs stay with the combatant.** When you switch, the one leaving keeps its buffs and debuffs and the one coming in has only its own. Their counters keep running while off the field, so switching has a cost.
+
+## Ailment skills
+
+Dedicated ailment skills deal no damage and use the ailment roll from the core rules. Single-target ones cost 3 MP, all-foes ones 4 MP. The two dedicated poisons deal 1d6 per round. The Burning ones have a high chance (+5) and deal 2d4 per round, and the Shock and Frozen ones have a medium chance (+0).
+
+| Ailment | 1 foe | All foes | Tier |
+| --- | --- | --- | --- |
+| Poison | Poisma | Toxic Cloud | 1 |
+| Sleep | Dormina | Lullaby | 1 |
+| Confusion | Pulinpa | Tentarafoo | 1 |
+| Charm | Marin Karin | Sexy Dance | 1 |
+| Seal | Makajama | Makajamaon | 1 |
+| Mirage | Dustoma | Fogna | 1 |
+| Trapped | Shibaboo | Mashibaboo | 1 |
+| Burning | Scorch (homebrew) | Mascorch (homebrew) | 1 |
+| Shock | Static (homebrew) | Mastatic (homebrew) | 1 |
+| Frozen | Rime (homebrew) | Marime (homebrew) | 1 |
+
+**Slumber Vortex** tries Sleep and Mirage on all foes, rolled separately, for 10 MP. It's tier 2. Shibaboo is the old SMT binding spell, and Mashibaboo is its all-foes version, named the way Agi becomes Maragi. Mud and Shroud come from boss skills in Vengeance, so they'll arrive with the bosses.
+
+## Recovery skills
+
+Dia, Diarama, Diarahan, Media and Mediarama are on the main tab. As in SMT V, every cure removes all ailments at once, except Mud and Shroud.
+
+| Skill | Effect | MP | Tier |
+| --- | --- | --- | --- |
+| Mediarahan | Heal every ally on the field to full HP | 25 | 4 |
+| Patra | Cure all ailments on 1 ally | 3 | 1 |
+| Me Patra | Cure all ailments on every ally on the field | 6 | 2 |
+| Diamrita | Heal 1 ally 2d8 + Ma and cure its ailments | 6 | 2 |
+| Recarm | Revive a Dying Nahobino or a knocked-out demon at half its max HP | 10 | 2 |
+| Samarecarm | Revive a Dying Nahobino or a knocked-out demon at full HP | 20 | 3 |
+
+## Support skills
+
+| Skill | Effect | Target | MP | Tier |
+| --- | --- | --- | --- | --- |
+| Critical Eye | Your next physical attack gets +3 crit range | Self | 5 | 2 |
+| Power Stremma | Charge, cast on an ally | 1 ally | 8 | 3 |
+| Mind Stremma | Concentrate, cast on an ally | 1 ally | 8 | 3 |
+| Hygeian Cup | Your next healing skill rolls its dice twice | Self | 4 | 2 |
+| Taunt | Until your side's next round, the GM targets you whenever there's a choice | Self | 3 | 1 |
+| Roar | Taunt, plus Rakukaja on yourself | Self | 6 | 2 |
+| Phys Block | Nulls every physical hit on your side until your side's next round | All allies | 14 | 3 |
+| Fire, Ice, Elec, Force, Light or Dark Block | Nulls every hit of that element on your side until your side's next round | All allies | 8 | 2 |
+| Tetrakarn | Repels the next non-Almighty physical hit, until your side's next round | Allies within radius 3 | 10 | 3 |
+| Makarakarn | Repels the next non-Almighty magic hit, until your side's next round | Allies within radius 3 | 10 | 3 |
+| Tetraja (Nocturne, SMT IV) | Stops the next instakill on each ally inside, until your side's next round. The hit still deals its damage | Allies within radius 3 | 8 | 2 |
+| Tetra Break (Nocturne, SMT IV) | Removes Tetrakarn from every foe inside | Foes within radius 3 | 5 | 2 |
+| Makara Break (Nocturne, SMT IV) | Removes Makarakarn from every foe inside | Foes within radius 3 | 5 | 2 |
+| Port (homebrew) | Teleport to any empty field you can see. Costs 1 icon like any action, and you can still move your normal 4 fields that turn | Self | 4 | 2 |
+| Maport (homebrew) | Teleport to any empty field you can see. Each ally inside lands on an empty field within radius 2 of you, placed by its player | Self and allies within radius 2 | 8 | 3 |
+| Berserker Shroom (homebrew) | Attack, Defense and Accuracy/Evasion each +2 stages, then you become Confused. The Confusion always lands: no roll, and Resist or Null Confusion (or Mental) doesn't stop it | Self | 10 | 3 |
+
+- **Port and Maport:** full cover still blocks sight, so neither goes through walls. Trapped combatants can't be ported.
+- **Berserker Shroom:** the Confusion follows the normal rules: d6 on each turn, and a shake-off at the end of each of your side's rounds against your own Lu (10 + Lu). For comparison, Luster Candy gives +1 to all three for all allies at 15 MP.
+
+### Breaks, Walls and Spirit Drain
+
+Breaks and Walls come from Persona, Spirit Drain from SMT. Breaks and Walls always land, like buffs and debuffs, and last 3 of the affected side's rounds.
+
+| Skill | Effect | Target | MP | Tier |
+| --- | --- | --- | --- | --- |
+| Fire / Ice / Elec / Force / Light / Dark Break | The target's Resist to that element counts as neutral. Null, Repel and Drain still work | 1 foe | 4 | 2 |
+| Fire / Ice / Elec / Force / Light / Dark Wall | Raises the ally's affinity to that element one step: Weak becomes neutral, neutral becomes Resist. Null, Repel and Drain don't change | 1 ally | 4 | 2 |
+| Spirit Drain | Almighty. Rolls to hit like magic. The target loses 1d6 + Ma MP and you regain that much. Deals no HP damage | 1 foe | 2 | 1 |
+
+- A Break on a target with a matching Wall removes the Wall instead.
+- Light and Dark Break and Wall are our additions: Persona's are Bless and Curse.
+
+## More skills from the roster
+
+These are the extra SMT V skills our 60 demons learn. "Unique" means only that demon learns it. **Pierce** is a keyword: the hit ignores Resist, Null and Drain, but Repel still works.
+
+### Physical
+
+| Skill | Type | Target | Damage | Hits | MP | Extra | Tier |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Critical Slash | Slash | 1 foe | 1d8 + St | 1 | 3 | +1 crit range | 1 |
+| Hellish Slash (unique: Daemon) | Slash | 1 foe | 1d4 per hit + St | 4 | 3 | −5 to hit | unique |
+| Scratch Dance | Slash | A random foe per hit | 1d4 per hit + St | d4, max 3 | 4 | – | 1 |
+| Blight | Slash | A random foe per hit | 1d4 per hit + St | d4, min 2 | 7 | Secondary Poison | 2 |
+| Andalucia (unique: Matador) | Slash | A random foe per hit | 1d4 per hit + St | d4 + 2 | 8 | – | unique |
+| Devour | Thrust | 1 foe | 1d8 + St | 1 | 2 | Crits roll the dice three times | 1 |
+| Bestial Bite | Thrust | 1 foe | 1d8 + St | 1 | 2 | Crits roll the dice three times | 1 |
+| Needle Spray | Thrust | 1 foe | 1d4 per hit + St | d4 | 5 | +1 crit range | 1 |
+| Pierce Armor | Thrust | 1 foe | 1d4 per hit + St | d4, max 3 | 5 | Also casts Rakunda on the target | 1 |
+| Berserker God | Bludgeon | 1 foe | 1d10 + St | 1 | 4 | +1 crit range | 1 |
+| Blinding Strike | Bludgeon | 1 foe | 1d10 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
+| Beatdown | Bludgeon | 1 foe | 1d10 + St; 2d10 above half your HP; 4d10 at full HP | 1 | 5 | – | 2 |
+| Buchikamashi | Bludgeon | 1 foe | Same as Beatdown, but counted by the target's HP | 1 | 5 | – | 2 |
+| Puncture Punch | Bludgeon | 1 foe | 2d10 + St | 1 | 6 | Pierce | 2 |
+| Crusher Onslaught | Bludgeon | All foes | 2d8 + St | 1 | 6 | −5 to hit | 2 |
+| Hell Spin (unique: Hell Biker) | Bludgeon | All foes | 4d8 + St | 1 | 15 | – | unique |
+| Carnage Fang (unique: Hayataro) | Thrust | 1 foe | 4d8 + St | 1 | 12 | Crits roll the dice three times | unique |
+
+### Magic
+
+| Skill | Element | Target | Damage | Hits | MP | Extra | Tier |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fire Breath, Ice Breath, Wind Breath | Fire, Ice, Force | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 8 | – | 2 |
+| Shockbound | Elec | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 8 | The Elec twin of the Breath skills | 2 |
+| Thunder Reign | Elec | A random foe per hit | 1d8 per hit + Ma | d4 + 1 | 20 | – | 3 |
+| Stormcaller Song (unique: Mermaid) | Ice | A random foe per hit | 1d4 per hit + Ma | d4 + 2 | 6 | – | unique |
+| Jack Bufula (unique: Jack Frost) | Ice | 1 foe | 2d8 + Ma | 1 | 7 | Also casts Rakunda on the target | unique |
+| King Bufula (unique: King Frost) | Ice | All foes | 2d6 + Ma | 1 | 12 | Also casts Rakunda on all foes | unique |
+| Trisagion | Fire | 1 foe | 4d8 + Ma | 1 | 15 | Pierce | 3 |
+| Ice Age | Ice | 1 foe | 4d8 + Ma | 1 | 15 | Pierce | 3 |
+| Hell Burner (unique: Hell Biker) | Fire | All foes | 4d6 + Ma | 1 | 18 | – | unique |
+| Hell Exhaust (unique: Hell Biker) | Force | All foes | 2d6 + Ma | 1 | 12 | Removes the targets' buffs | unique |
+| White Dracostrike | Light | 1 foe | 2d8 + St | 1 | 7 | Uses St instead of Ma. Instakill rule applies | 2 |
+| God's Bow (unique: White Rider, cut for now) | Light | 1 foe | 4d8 + Ma | 1 | 15 | Instakill rule applies | unique |
+| Death Flies (unique: Beelzebub) | Dark | All foes | 6d6 + Ma | 1 | 35 | Instakill rule applies | unique |
+| Judgment Light (SMT IV version) | Light | All foes | No damage | – | 18 | Every foe that isn't Resist, Null, Repel or Drain to Light is killed on a d20 of 16+. Lu widens this like a crit range. Bosses spend a Death Ward | 3 |
+
+### Almighty, ailment and support
+
+| Skill | Kind | Target | Effect | MP | Tier |
+| --- | --- | --- | --- | --- | --- |
+| Life Drain | Almighty | 1 foe | 1d8 + Ma damage, and you heal that much HP | 4 | 1 |
+| Meditation | Almighty | 1 foe | 1d6 + Ma damage, drained as both HP and MP | 2 | 1 |
+| Death Lust | Almighty | All foes | 4d6 + Ma, secondary Charm | 22 | 3 |
+| Babylon Goblet (unique: Mother Harlot) | Almighty | All foes | 6d6 + Ma, secondary Confusion | 30 | unique |
+| Evil Melody (unique: Trumpeter, Nocturne version) | Almighty | Lowest HP on the field | The combatant on the field with the lowest share of its max HP dies outright, ally or foe. A boss spends a Death Ward instead | 20 | unique |
+| Preach | Ailment | All foes | Each target rolls d6 for the ailment: 1–2 Sleep, 3–4 Confusion, 5–6 Charm. Then the ailment roll as usual | 10 | 2 |
+| Slumber Vortex | Ailment | All foes | Tries Sleep and Mirage on every foe, rolled separately | 10 | 2 |
+| Red Capote (unique: Matador) | Support | 1 ally | Accuracy and Evasion +2 stages | 6 | unique |
+| Sun's Radiance (unique: Hayataro) | Recovery | 1 ally | Heal 4d8 + Ma and cure all ailments | 9 | unique |
+| Witness Me (unique: Hayataro) | Support | Self | Taunt, plus Accuracy and Evasion +2 stages on yourself | 8 | unique |
+
+### Passives
+
+| Skill | Effect | Tier |
+| --- | --- | --- |
+| Boon Boost EX | Your buffs and debuffs last 2 rounds longer | 3 |
+
+**Left out on purpose:** Omagatoki skills and race Magatsuhi skills (Fairy Banquet, Sea of Stars, Eternal Prayer, Waters of Youth, Twilight Wave, Accursed Poison, Soul Drain, Freikugel EX) are parked with Magatsuhi. Group skills like Frost Storm, Feline Fury and Bouncy Body need several demons and Magatsuhi, so they're parked too. Inspiring Leader only boosts EXP, and we level by milestones. Humble Blessing didn't turn up with an effect, so it waits. Guardian Angels and Fairies' Game are group skills.
+
+## Passive skills
+
+Passives use a skill slot and are always on, and a higher tier replaces a lower one. Every passive comes from SMT V, except the single-type physical ones (Slash, Thrust and Bludgeon), which are homebrew. Phys passives cover all three physical types, sit one tier above the single-type ones and replace them. There are no Gun passives: Gun skills count as Thrust.
+
+### Boosts
+
+Pleroma adds a share of the dice rolled instead of changing die size. That way it stacks cleanly with buffs and treats multi-hits the same as single hits.
+
+| Skill | Effect | Tier |
+| --- | --- | --- |
+| \[Element\] Pleroma | Adds ¼ of all the damage dice the skill rolled, all hits together, rounded down. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty | 2 |
+| High \[Element\] Pleroma | Adds ½ of those dice instead, rounded down. Exists for the same elements | 3 |
+| Phys Pleroma | Like Slash, Thrust and Bludgeon Pleroma together, and replaces them | 3 |
+| High Phys Pleroma | Like High Slash, Thrust and Bludgeon Pleroma together, and replaces them | 4 |
+| Heal Pleroma / High Heal Pleroma | Adds ¼ or ½ of the healing dice, rounded down | 2 / 3 |
+| Bloody Glee | +1 crit range | 2 |
+| Murderous Glee | +2 crit range | 3 |
+| Critical Zealot | Crits roll the dice three times (four on a weakness), but hits that don't crit use dice one size smaller | 3 |
+| Beast Eye | +2 to hit | 1 |
+| Dragon Eye | +4 to hit | 2 |
+| Poison Adept / Poison Master | Your poison dice go 1 or 2 sizes up | 1 / 2 |
+| Boon Boost | Your buffs and debuffs last 1 round longer | 2 |
+| Restore / High Restore | Regain 1d4 or 2d4 MP when you hit a weakness or crit | 2 / 3 |
+| Curse Siphon | Regain 1d4 MP when an ailment lands on you | 1 |
+| Great Curse Siphon | Regain 1d4 MP when you land an ailment | 2 |
+| Safeguard | Your misses, Nulls, Repels and Drains cost only 1 icon, like a normal action | 3 |
+| Critical Aura | +1 crit range on physical attacks (a real V passive, back after being cut by mistake) | 1 |
+
+### Defense
+
+| Skill | Effect | Tier |
+| --- | --- | --- |
+| Resist / Null / Repel / Drain \[Element\] | Gives you that affinity. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark | 1 / 2 / 3 / 4 |
+| Resist / Null / Repel / Drain Phys | Gives you that affinity for Slash, Thrust and Bludgeon together, and replaces the single-type versions | 2 / 3 / 4 / 4 |
+| Resist \[Ailment\] | Rolls to inflict that ailment on you get −5. Exists for Poison, Sleep, Confusion, Charm, Seal and Mirage | 1 |
+| Resist Burn / Shock / Freeze | Rolls to inflict that ailment on you get −5 | 1 |
+| Null Charm | Charm can't affect you | 2 |
+| Null Burn / Shock / Freeze | That ailment can't affect you | 2 |
+| Resist Elemental / Mental / Detrimental | −5 to inflict any ailment of that group on you. Replaces the single passives it covers | 2 |
+| Null Elemental / Mental / Detrimental | No ailment of that group can affect you. Replaces the single passives it covers | 3 |
+| Abyssal Mask | Ailment rolls against you get −3, and instakills only land on a natural 20 | 3 |
+| Endure | Once per fight, a hit that would drop you to 0 HP leaves you at 1 HP | 2 |
+| Enduring Soul | Once per fight, a hit that would drop you to 0 HP leaves you at full HP | 4 |
+| Counter | When a physical attack hits you, roll d20. On 16+ you hit back for 1d8 + St, which can't crit and costs no icon | 2 |
+| Retaliate | Like Counter, but on 11+ | 3 |
+
+**Ailment groups:** Elemental covers Burning, Shock and Frozen. Mental covers Mirage, Confusion and Charm. Detrimental covers Poison, Seal and Sleep. Trapped, Mud and Shroud belong to no group.
+
+### Sustain
+
+| Skill | Effect | Tier |
+| --- | --- | --- |
+| Life Bonus / Gain / Surge | Max HP + Level / + 2 × Level / + 3 × Level | 1 / 2 / 3 |
+| Mana Bonus / Gain / Surge | Max MP + Level / + 2 × Level / + 3 × Level | 1 / 2 / 3 |
+| Light Life Aid / Life Aid | After each fight, you and your demons regain HP equal to your level / 2 × your level | 1 / 2 |
+| Light Mana Aid / Mana Aid | After each fight, you and your demons regain MP equal to half your level / your level | 1 / 2 |
+| Victory Cry | After each fight, you regain all HP and MP | 4 |
+
+### Auto
+
+An auto passive casts its buff or debuff for free the first time its owner enters the field in a fight. Stages and duration work as usual: ±2 cap, 3 rounds. Autos from different combatants stack up to the cap.
+
+| Skill | Effect | Tier |
+| --- | --- | --- |
+| Auto-Tarukaja / Auto-Rakukaja / Auto-Sukukaja | Attack / Defense / Accuracy and Evasion +1 stage on yourself | 1 |
+| Auto-Mataru / Auto-Maraku / Auto-Masuku | Attack / Defense / Accuracy and Evasion +1 stage on every ally on the field | 2 |
+| Auto-Tarunda / Auto-Rakunda / Auto-Sukunda | Attack / Defense / Accuracy and Evasion −1 stage on every foe on the field | 2 |
+
+## Dracostrikes, Raptorstrikes and homebrew skills
+
+Dracostrikes are SMT V skills: elemental hits that use St instead of Ma, like White Dracostrike above. Raptorstrikes are their homebrew lesser versions, one tier down. Skills marked (homebrew) come from no SMT game.
+
+**Ailment chances:** a low, medium or high chance gives −5, +0 or +5 on the ailment roll.
+
+### Dracostrikes and Raptorstrikes
+
+All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St for 4 MP, and a Dracostrike 2d8 + St for 7 MP. They count as magic of their element, but since they use St they can crit, and the Light and Dark ones use the instakill rule.
+
+| Element | Raptorstrike (homebrew, tier 1) | Dracostrike (SMT V, tier 2) |
+| --- | --- | --- |
+| Fire | Fire Raptorstrike | Fire Dracostrike |
+| Ice | Ice Raptorstrike | Ice Dracostrike |
+| Elec | Storm Raptorstrike | Storm Dracostrike |
+| Force | Wind Raptorstrike | Wind Dracostrike |
+| Light | White Raptorstrike | White Dracostrike |
+| Dark | Black Raptorstrike | Black Dracostrike |
+
+### Homebrew skills
+
+| Skill | Type | Target | Damage | Hits | MP | Extra | Tier |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Lasso | Slash | 1 foe | 1d8 + St | 1 | 4 | Secondary Trapped, medium chance | 1 |
+| Cowboy Catcher | Slash | 1 foe | 2d8 + St | 1 | 7 | Secondary Trapped, high chance | 2 |
+| Nameless Shooter | Thrust (Gun) | 1 foe | 1d6 + St | 1 | 5 | +1 more crit range, so +2 with Thrust's. When it hits, roll a separate d20: on a natural 20 the target dies outright. Like a crit range, this widens by 1 for every 3 points of Lu over the target. A boss spends a Death Ward instead | 2 |
+| Burn Bridges Rush (unique: Zhu Tun She) | Thrust | 1 foe | 1d8 + St | 1 | 6 | Afterwards Zhu Tun She gets Charge | unique |
+| Kirke Potion | Force | 1 foe | 1d8 + Ma | 1 | 5 | Secondary ailment, medium chance. Roll d6 for which: 1 Poison · 2 Sleep · 3 Confusion · 4 Charm · 5 Seal · 6 Mirage | 1 |
+| Kirke Cauldron | Force | All foes, cone 6 | 4d6 + Ma | 1 | 18 | Like Kirke Potion, with the d6 rolled for each target | 3 |
+| Burning Arrow | Thrust (Gun) | 1 foe | 1d8 + St | 1 | 4 | Burning (1d4), medium chance | 1 |
+| Burning Barrage | Thrust (Gun) | A random foe per hit | 1d4 per hit + St | d4 + 1 | 7 | Burning (1d4) on each hit, medium chance | 1 |
+| Heraclean Arrow | Thrust (Gun) | 1 foe | 4d8 + St | 1 | 14 | Burning (3d4), high chance | 3 |
+| Tesla | Elec | A random foe per hit | 1d8 per hit + Ma | d4 + 1 | 24 | Shock on each hit, medium chance | 4 |
+| Nightmare | Dark | 1 foe | 1d8 + Ma | 1 | 4 | Frozen, low chance. Instakill rule applies | 1 |
+| Alb's Visit | Dark | 1 foe | 6d8 + Ma | 1 | 24 | Frozen, high chance. Instakill rule applies | 4 |
+
+The arrows are Thrust (Gun), so they're Ranged and get Thrust's +1 crit range. Random-target skills use their element's AoE shape, as usual. Tesla and Alb's Visit are late-game skills, at the level of Thunder Reign and Mudobarion plus the premium for their ailment.
+
+**Who learns them:** Raptorstrikes go to Onmoraki, Feng Huang, Naga, Koppa Tengu, Jack Frost, Archangel and Inugami. Dracostrikes go to Feng Huang, Naga, Koppa Tengu, King Frost and Eligor, and Power already has White Dracostrike. Lasso goes to Matador and Berith, Cowboy Catcher to Matador and Eligor, Nameless Shooter to Neko Shogun and Mandrake, and both Kirke skills to Halphas. Each one replaced an extra (\*) at the same level on the Demons tab.

@@ -1,0 +1,505 @@
+# SMT V Tabletop – Core Rules v0.1
+
+Nov 24, 2026 · @Hen Man
+
+## Design pillars
+
+This is a d20 conversion of SMT V's combat and demon systems for 3–5 players. Each player is a Nahobino with their own demon stock. The first campaign covers levels 1–30.
+
+**Kept from SMT V:** Press Turn, the affinity chart, demon negotiation, fusion with skill inheritance and the five stats (St, Vi, Ma, Ag, Lu). Skill potential is parked for now, and Magatsuhi is a shared gauge for Omagatoki moves. Essences are items (see Items, money and rest).
+
+**Locked decisions**
+
+| Topic | Decision |
+| --- | --- |
+| Dice | d20 + stat against a target number |
+| Players | Each player has either their Nahobino or 1 of their demons on the field |
+| Press Turn | 1 shared icon per player each round, turn order rotates between rounds |
+| Roster | \~50 demons, levels 1–30 |
+| Table speed | No subtraction or multiplying per hit; only Resist halves |
+
+This is a private homebrew. It adapts mechanics and uses mythological demon names, and it copies no Atlus text or art.
+
+## Core resolution
+
+Every roll is d20 + one stat against a target number (TN). Meet or beat it to succeed.
+
+| Roll | Formula | Target number |
+| --- | --- | --- |
+| Physical attack | d20 + Ag + skill accuracy | Target's Evasion: 5 + Ag |
+| Magic attack | d20 + Ag + skill accuracy | Target's Evasion: 5 + Ag |
+| Ailment | d20 + Lu + skill bonus | 10 + target's Lu |
+| Out-of-combat check | d20 + relevant stat | 10 easy · 15 hard · 20 very hard · 25 heroic |
+
+- **Critical:** a St-based attack crits on a natural 20: basic attacks, physical skills, and St-based elemental skills such as Raptorstrikes and Dracostrikes. For every 3 points of Lu you have over the target, the range widens by 1 (outlucking it by 6 crits on 18–20). Ma-based skills never crit on their own, only through effects such as Omagatoki: Critical or innates like Speed Star.
+- **Fumble:** a natural 1 always misses. A d20 in your crit range always hits, whatever the total. The same goes for a Light or Dark skill whose d20 lands in your crit range. At equal Ag an attack hits 80% of the time, so misses stay rare unless Sukukaja or Sukunda gets stacked.
+- **Stat scale:** stats start at 1–5. By level 30 a focused main stat sits around 20 and the others around 10–14. Enemies scale the same way, so the d20 stays relevant.
+
+### Out-of-combat checks
+
+An out-of-combat check is d20 + one stat. Which stat depends on what the character does.
+
+| Stat | Covers | Examples |
+| --- | --- | --- |
+| St | Physical acts | Forcing a door, lifting, climbing, holding someone down |
+| Vi | Passive endurance | Poison gas, cold, heat, hunger, staying awake |
+| Ma | Knowledge and negotiation | Recalling lore, reading a ritual, talking a demon round |
+| Ag | Physical acts that need dexterity | Sneaking, balancing, catching, picking a lock, throwing |
+| Lu | Seeing and finding things | Spotting an ambush, searching a room, finding the way |
+
+Only these skills add to checks. All their bonuses stack. Affinities from a demon card or from character creation add nothing.
+
+| Skill | Adds |
+| --- | --- |
+| Critical Aura, Bloody Glee, Murderous Glee | +1 per point of crit range to Lu checks (+1, +1, +2) |
+| Critical Eye | +3 to your next Lu check, for its usual MP |
+| Life Bonus / Gain / Surge | +1 / +2 / +3 to Vi checks |
+| Mana Bonus / Gain / Surge | +1 / +2 / +3 to Ma checks |
+| Resist \[Element\] | +5 to Ma checks about that element or type (Resist Slash: swords and blades) |
+| Resist Poison | +5 to Ma checks about poison |
+| Resist Sleep, Resist Mirage | +5 to all Vi checks, each |
+| Resist Charm, Resist Confusion | +5 to negotiation checks, each |
+| Resist Seal | +5 to all Ma checks, negotiation included |
+| Resist Burn / Shock / Freeze | +5 to Vi checks against heat / electric shocks / cold |
+| Resist Elemental / Mental / Detrimental | The bonuses of the three ailments it covers, added together (Resist Mental: +5 to all Vi checks and +10 to negotiation checks) |
+| Null, Repel or Drain of any of the above (Null Charm included) | +10 to the same checks instead of +5 |
+
+## Characters
+
+Nahobino and demons share one stat block, so a demon card and a character sheet read the same way.
+
+| Stat | Drives |
+| --- | --- |
+| St (Strength) | Physical damage |
+| Vi (Vitality) | HP |
+| Ma (Magic) | Magic damage, MP, knowledge and negotiation checks |
+| Ag (Agility) | Accuracy, Evasion |
+| Lu (Luck) | Crit range, ailments, seeing and finding things |
+
+**Derived values**
+
+- **HP** = 10 + (Vi × 2) + (Level × 4)
+- **MP** = 5 + (Ma × 2) + (Level × 2)
+
+**Building a Nahobino at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The Nahobino picks 1 weakness and 2 resists from Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. A level-1 Nahobino with Vi 3 has 20 HP.
+
+**Origin:** each player picks Human, Nahobino, Fiend (a demon-human hybrid), Demon or Animal. Origin is flavor only and gives no mechanical benefit. Animal is allowed but tough: animals can't really talk, so negotiating is mostly out for them. Wherever these rules say Nahobino, they mean any player character, whatever the origin. A basic build for each origin follows below.
+
+### Character templates
+
+Each template is a ready level-1 build: the stat spread already uses the 8 points, and the 2 starting skills are real SMT skills. Origin stays flavor, so any player can take any template and swap pieces. The innates are all homebrewed.
+
+| Origin | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Starting skills | Innate | Plays as |
+| --- | --- | --- | --- | --- | --- | --- |
+| Human | 2 / 3 / 2 / 3 / 3 | 20 / 11 | Thrust (gun) | Needle Shot, Dia | **Indomitable Human Spirit:** once per fight, a hit that would drop you to 0 HP leaves you at 1 HP, and you gain Attack +2 stages | Support gunner and the party's talker |
+| Nahobino | 3 / 3 / 3 / 2 / 2 | 20 / 13 | Slash (blade) | Gram Slice, Agi | **Sacrifice to the New God:** when you switch one of your demons out for your Nahobino, the Nahobino takes over that demon's buff and debuff stages with their remaining rounds, and the demon loses them | All-rounder that fills gaps |
+| Fiend | 5 / 3 / 1 / 2 / 2 | 20 / 9 | Bludgeon (fists) | Leg Breaker, Rakukaja | **Dealings with the End:** whenever an enemy dies, regain 1d4 HP and 1d4 MP and gain Defense +1 stage | Front-line bruiser |
+| Demon | 1 / 2 / 5 / 2 / 3 | 18 / 17 | Slash (claws) | Any one of Agi, Bufu, Zio, Zan, Hama or Mudo, plus Tarunda | **Bizarro Eye:** your magic attack rolls use d20 + Lu instead of d20 + Ag. The target's Evasion stays 5 + Ag | Caster |
+| Animal | 2 / 2 / 1 / 5 / 3 | 18 / 9 | Thrust (bite) | Bouncing Claw, Sukukaja | **Brutal Mauler:** when your physical attack misses, the target still takes damage equal to your St. It can't crit, and the miss still costs 2 icons | Fast skirmisher that can't negotiate |
+
+**Starting affinities of the templates.** Players may swap these like any other template piece.
+
+| Origin | Weak | Resist |
+| --- | --- | --- |
+| Human | Dark | Thrust, Light |
+| Nahobino | Elec | Slash, Fire |
+| Fiend | Light | Bludgeon, Dark |
+| Demon | Thrust | Dark, Ice |
+| Animal | Fire | Ice, Force |
+
+**Levelling:** the GM awards levels at milestones. Each level a Nahobino gets 2 stat points: +1 to a stat of their choice, and +1 that goes round a fixed loop: St, then Vi, Ma, Ag, Lu, then St again. So the first level-up's loop point goes to St, the next to Vi, and so on. There is no stat cap.
+
+**Skill slots:** everyone, Nahobino and demons alike, starts with 5 slots shared by active and passive skills. Each gains 1 more slot at levels 8, 16 and 24, up to 8 slots, the same maximum the Nahobino reaches in SMT V. Learning a new skill when full replaces an old one.
+
+**New skills for players:** at every level-up the player picks 1 of 3 offered skills: an active skill that fits what they already use, a passive that fits what they already use, and a wildcard, which can be any skill that isn't unique. The app builds the offers. A skill fits when it shares a damage type, an ailment or a buff stage (Attack, Defense, or Accuracy and Evasion, buffs and debuffs alike) with the character's skills, innate or basic attack. Every offer stays within the tier the character's level allows (see Tiers on the Skills tab). At some levels the GM offers unique skills instead.
+
+**Innate skill:** as in SMT V: Vengeance, every combatant has one innate skill. It's a passive unique to that combatant, outside its slots, and it can't be inherited or replaced. Demons use their innate skill from Vengeance. Each Nahobino's innate skill is homebrewed by the player with the GM.
+
+**Essences:** they're items now, under Items, money and rest.
+
+## Affinities and damage
+
+Damage is the skill's dice + St or Ma. Weaknesses and crits roll the dice again instead of multiplying, and nothing is subtracted.
+
+```latex
+\text{Damage} = n \times \text{skill dice} + \text{St or Ma}, \qquad n = 1 \text{ normal},\; 2 \text{ weak or crit},\; 3 \text{ both}
+```
+
+**Elements:** Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty. Slash, Thrust and Bludgeon are the physical elements: each has its own affinity, and all three use St, can crit and work with Charge. Gun skills from SMT IV count as Thrust. Pierce is a skill keyword, as in SMT V: a Pierce hit ignores Resist, Null and Drain, but Repel still works. Light and Dark deal damage, as in SMT V. Almighty ignores all affinities.
+
+| Affinity | Damage | Press Turn result |
+| --- | --- | --- |
+| Weak | Roll the dice twice | Half icon (see Press Turn) |
+| Neutral | Normal | 1 icon |
+| Resist | Half, rounded down | 1 icon |
+| Null | 0 | Lose 2 icons |
+| Repel | Attacker takes the damage | Lose all icons |
+| Drain | Target heals that amount | Lose all icons |
+
+- **Crit:** roll the dice twice, the same as a weakness. A crit on a weakness rolls them three times. The stat is always added once.
+- **Ailments** have their own affinities, separate from the elements: a combatant can be Weak, Resist or Null to each of SMT V's six (Charm, Seal, Confusion, Poison, Sleep and Mirage) and the three elemental ones (Burning, Shock and Frozen). Demon cards list them.
+
+**Light and Dark (SMT V: Vengeance style):** Hama and Mudo skills deal normal damage. When one hits a weakness and its d20 lands in your crit range, the target is killed outright: a demon is knocked out, a Nahobino is Dying. As with crits, the range widens by 1 for every 3 points of Lu you have over the target. Bosses can be instakilled, but each has 1–3 Death Wards per fight. When an instakill would land, the boss spends a Death Ward and takes the hit's damage instead.
+
+**Skill tiers**
+
+| Tier | Example | Damage | MP |
+| --- | --- | --- | --- |
+| 1 (single target) | Agi, Lunge | 1d8 (Bludgeon 1d10) | 3 |
+| 2 (single target) | Agilao | 2d8 (Bludgeon 2d10) | 6 |
+| 3 (single target) | Agidyne | 4d8 (Bludgeon 4d10) | 12 |
+| 4 (single target, magic only) | Agibarion, Hamabarion | 6d8 | 20 |
+| Multi-target (any tier) | Maragi | Same dice count, one die size smaller | +25% MP, rounded up |
+
+At level 1 with Ma 4, Agi deals about 8 damage, so 2–3 hits drop a level-1 enemy with 20 HP.
+
+**Multi-hit skills** each list their own hit count. It is either fixed ("2 hits") or rolled on a real die ("d4 hits"). Ranges no die gives use a minimum or maximum, for example "d4 hits, min 2, max 3" for 2–3 hits. Roll one d20 per hit to hit and to crit. Each hit deals the skill's dice, and the stat is added once in total. For Press Turn the skill counts as a miss only if every hit misses, and as a crit if any hit crits. So multi-hits crit more often, but each crit only doubles one small die.
+
+**Real dice only:** every formula uses d4, d6, d8, d10, d12 or d20. A multi-target skill that would go below d4 stays at d4.
+
+**Full skill list:** Skills
+
+## Healing and setup skills
+
+Healing is dice + Ma, like magic damage. It never crits and costs 1 icon like any other action.
+
+| Skill | Effect | MP | Tier |
+| --- | --- | --- | --- |
+| Dia | Heal 1 ally 2d8 + Ma | 3 | 1 |
+| Diarama | Heal 1 ally 4d8 + Ma | 7 | 2 |
+| Diarahan | Heal 1 ally to full HP | 15 | 3 |
+| Media | Heal every ally on the field 2d6 + Ma | 6 | 1 |
+| Mediarama | Heal every ally on the field 4d6 + Ma | 12 | 2 |
+| Recarm | Revive a Dying Nahobino or a knocked-out demon at half its max HP | 10 | 2 |
+| Charge | Your next physical attack deals double damage | 5 | 2 |
+| Concentrate | Your next magic attack deals double damage | 5 | 2 |
+
+- **Charge and Concentrate** double the final damage, after weakness and crit dice. The next attack of that type uses them up, even if it misses.
+- **Recovery** outside combat comes from skills, items and rest (see Items, money and rest).
+- **Escape** is handled through roleplay for now.
+
+## Items, money and rest
+
+**Money:** Macca is the demons' currency, and every deal with a demon uses it. In the current setting, humans pay in Dollars. Mammon is the main salesman: he turns up to trade and takes only Macca. Any other merchant is whoever the party happens to meet, and takes whatever currency suits them. When someone is willing to swap Dollars for Macca, the GM sets the rate.
+
+**Using items:** for now there are heal, cure, shard and essence items. The combatant on the field uses an item from its player's bag, and it costs 1 icon like any other action. Heal and cure items always work and reach anyone on the field, like support skills. Each player's bag holds 5 items in total at the start, and the GM can enlarge it later. Prices are SMT V's where it sells the item.
+
+**Heal items**
+
+| Item | Effect | Price |
+| --- | --- | --- |
+| Medicine | Heal 1 ally 2d8 HP | 50 Macca |
+| Chakra Drop | 1 ally regains 2d6 MP | 50 Macca |
+| Life Stone | Heal 1 ally a quarter of its max HP | 150 Macca |
+| Ox Bezoar | Heal 1 ally 4d8 HP | 600 Macca |
+| Muscle Drink | Heal 1 ally 6d8 HP, even past its max HP until the fight ends. Then roll d6: 1 Charm, 2 Confusion, 3 Mirage, 4–6 nothing | 1,800 Macca |
+| Ambrosia | Heal 1 ally 8d8 HP | 2,250 Macca |
+| Bead | Heal 1 ally to full HP | Loot only |
+| Chakra Pot | 1 ally regains all its MP | Loot only |
+| Soma | 1 ally regains all its HP and MP | Loot only |
+
+**Cure items**
+
+| Item | Effect | Price |
+| --- | --- | --- |
+| Amrita Soda | Cure every ailment on 1 ally | 80 Macca |
+| Amrita Shower | Cure every ailment on every ally on the field | 1,600 Macca |
+
+Mud and Shroud still can't be cured by items.
+
+**Shard items**
+
+| Item | Effect | Price |
+| --- | --- | --- |
+| Fire, Ice, Elec or Force Shard | 2d6 damage of that element to everyone inside that element's tier 1 shape | 200 Macca |
+| Light or Dark Shard | The same, in Light or Dark. The Light and Dark instakill rule applies | 250 Macca |
+
+- A shard rolls to hit like magic, d20 + Ag. No stat is added to its damage, and affinities and Press Turn work as usual.
+- Its shape is the tier 1 shape of its element: Fire is a circle 1, Ice, Force and Dark are a 3-long cone, and Elec and Light are a 6-long wide line. Friendly fire applies.
+
+**Essence items**
+
+| Item | Effect |
+| --- | --- |
+| Skill Essence | Gives 1 skill, the one named on the essence. If the slots are full, it replaces a skill, as with any new skill. Used up when used |
+| Defense Essence | Gives the defenses named on the essence. Used up when used |
+
+**Revive items** are very rare. No shop sells them, and the GM hands them out as special loot.
+
+| Item | Effect |
+| --- | --- |
+| Revival Bead | Revive a Dying Nahobino or a knocked-out demon at half its max HP |
+| Balm of Life | Revive a Dying Nahobino or a knocked-out demon at full HP |
+
+**Rest:** a long rest is 8 hours of sleep, at most once a day, as in D&D. Everyone gets back all their HP and MP, ailments end, and knocked-out demons are revived at full HP. A Dying Nahobino can't wait for a rest: it still needs a revive before the end of the next enemy round.
+
+## Press Turn
+
+The player side gets 1 icon per player each round, shared by everyone. Turn order rotates, so the next round starts where the last one stopped and nobody is punished for someone else's miss.
+
+**Setup:** use one coin per player as icons (heads = full, tails = half). Seat order is the turn order. Keep a Lead marker to show who starts the next round.
+
+**On your turn**, whoever you have on the field (your Nahobino or one of your demons) takes one action. You may switch first for free. Then play passes to the next player in seat order.
+
+| Result of the action | Icon cost |
+| --- | --- |
+| Normal hit, heal, buff, item, Talk | Spend 1 icon (a half icon first, if any) |
+| Weakness hit or crit | Flip a full icon to half (no icon lost). If none are full, spend a half |
+| Pass | Flip a full icon to half. If none are full, spend a half |
+| Switch Nahobino or demon | Free (see Demons) |
+| Miss or Null | Lose 2 icons |
+| Repel or Drain | Lose all icons |
+
+- **Multi-target skills** count only the worst result: Repel or Drain, then Null or Miss, then Weak or Crit, then normal.
+- **End of round:** when the last icon is gone, put the Lead marker on the player who would have acted next. The enemy side takes its round, then players start again from the Lead marker.
+- **Downed:** a demon at 0 HP is knocked out and a Nahobino at 0 HP is Dying. Both are explained under Demons.
+- **Enemy side:** enemies get 1 icon per enemy on the field. A boss gets as many icons as there are players. Its HP will scale with the number of players too, but for now each boss is balanced on its own. They follow the same icon rules, so the party's affinities matter as much as theirs.
+- **Ambush:** a side that surprises the other (stealth d20 + Ag vs. 10 + the best enemy Ag, or a failed negotiation) takes a full round first.
+
+## Magatsuhi
+
+The party shares one Magatsuhi gauge. Whenever a player ends a turn without losing 2 or more icons (a Miss, Null, Repel or Drain), they roll a d6 and add it to the gauge. The gauge resets each session. The exception is a fight that runs across sessions, such as a boss fight: it keeps its gauge.
+
+The gauge pays for Omagatoki moves. Using one costs no icon and no MP. Magatsuhi isn't tracked in the app.
+
+| Omagatoki move | Cost | Effect |
+| --- | --- | --- |
+| Omagatoki: Critical | 30 | For the rest of the player round, every attack by the party crits |
+
+More Omagatoki moves may be added later.
+
+## Combat map
+
+Fights can use a square grid, kept light. One field is about 1.5 m, and a diagonal step counts as one field.
+
+- **Movement:** each time a combatant acts, it may move up to 4 fields, before or after the action or split around it. It can't move through enemies. A demon that switches in takes the leaving combatant's field.
+- **Cover:** a field has either no cover or full cover. Full cover blocks line of sight, so whoever is behind it can't be targeted by Ranged skills or caught in an AoE from the far side.
+- **Reach:** every damaging or ailment skill is Melee, Ranged or AoE. Melee needs an adjacent target, diagonals included. Ranged reaches any target you can see, with no maximum range. An AoE hits everyone inside its shape, allies included, but never the caster. Only the foes it hits count for its Press Turn result.
+- **Support:** healing, buffs, debuffs and other support skills ignore the map and reach anyone on the field. Tetra and Makara skills (Tetrakarn, Makarakarn, Tetraja, Tetra Break, Makara Break) are the exception: they reach only those within radius 3 of the caster.
+
+| Skill | Reach |
+| --- | --- |
+| Basic attack | Melee, or Ranged with a gun |
+| Single-target physical skill | Melee. Gun skills are Ranged |
+| Single-target magic or ailment skill | Ranged |
+| All-foes skill | AoE, shaped by element or physical type, and tier |
+| Random-target skill | Its element's AoE shape, hitting random foes inside it. Physical ones hit random adjacent foes |
+
+**AoE shapes by tier**
+
+| Shape | Elements | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
+| --- | --- | --- | --- | --- | --- |
+| Circle, placed on any field you can see | Fire, Almighty | Circle 1 | Circle 2 | Circle 3 | Circle 4 |
+| Cone, starting next to you | Force, Ice, Dark | 3 long | 4 long | 6 long | 8 long |
+| Wide line, 2 fields wide, starting next to you | Elec, Light, Thrust | 6 long | 8 long | 10 long | 12 long |
+| Radius, centred on you | Bludgeon, Slash | Radius 1 | Radius 2 | Radius 3 | Radius 4 |
+
+- A circle can be placed on any field you can see, while a radius is always centred on you. Size 1 covers a 3 × 3 square for both. A cone is as wide at its end as it is long.
+- Almighty uses one size up, because it has no single-target version: Megido is circle 2, Megidola 3 and Megidolaon 4.
+- All-foes ailment skills are a circle 2.
+- The table is the default. A skill's name and how it looks in SMT come first, for physical and magic skills alike: the Breath skills are cones, Fire Breath included, and Hell Spin is a radius around you. Unique skills have their own shapes on the Cards & Fusion tab, and the GM settles anything unclear.
+
+**MP:** a shape rarely catches every foe, so all-foes skills now cost +25% MP over the single-target skill of their tier, rounded up, instead of +50%. Element spells go from 5 / 9 / 18 / 30 to 4 / 8 / 15 / 25, and all-foes ailments from 6 to 4. Skills with an extra effect keep their own cost.
+
+## Ailments, buffs and debuffs
+
+An ailment lands on d20 + Lu + skill bonus vs. 10 + the target's Lu. A target Weak to that ailment is hit automatically, one that Resists it gives the attacker −5, and one that Nulls it can't be affected.
+
+**Dedicated or secondary:** a dedicated ailment skill only inflicts the ailment. A damaging skill can carry one as a secondary effect, rolled after it hits. Both use the same roll, so secondary effects land far more often than in the game, but they are weaker. A dedicated poison deals d6s each round (1d6, 2d6 or 4d6 by tier) and a secondary poison deals d4s. Only the strongest poison on a target counts.
+
+| Ailment | Effect |
+| --- | --- |
+| Poison | Takes the poison dice of the skill that inflicted it at the start of each of its side's rounds |
+| Sleep | Can't act. Regain HP and MP equal to its level each round. Any hit wakes it and counts as a crit |
+| Confusion | On its turn roll d6: 1–2 act normally · 3–4 do nothing (icon spent) · 5–6 attack a random ally |
+| Charm | On its turn roll d6: 1–2 act normally · 3–4 heal or buff an enemy · 5–6 attack a random ally |
+| Seal | Only basic attacks and items. |
+| Mirage | −5 to attack rolls |
+| Trapped | Can't switch out or move on the map. The combatant on the field stays where it is until the ailment ends |
+| Mud | Each of its actions costs 1 extra icon, spent before it acts. Can't be cured by skills or items |
+| Shroud | Loses the inflicting skill's dice in MP at the start of each of its side's rounds. Can't be cured by skills or items |
+
+**Shaking it off:** at the end of each of its side's rounds, the afflicted rolls d20 + Lu vs. 10 + the inflicter's Lu. Success ends the ailment. Ailments also end after combat.
+
+**Burning, Shock and Frozen** (modelled on Persona 5 Royal) work like the other ailments: the same roll to land, the same shake-off, and they end after combat. Patra, Me Patra, Diamrita, Amrita Soda, Amrita Shower and the long rest cure them.
+
+| Ailment | Inflicted by | Effect | Takes extra damage from |
+| --- | --- | --- | --- |
+| Burning | Fire | Takes Fire damage at the start of each of its side's rounds (dice below). Fire affinity applies: Weak rolls the dice twice, Resist halves, Null takes none, Drain heals | Force |
+| Shock | Elec | Can't act. It recovers by itself after it has missed one turn. A melee attacker that hits it rolls d20, and on 16+ is Shocked too | Physical (Slash, Thrust, Bludgeon) |
+| Frozen | Ice | Can't act, and its Evasion drops to 5. It thaws by itself after it has missed one turn | Physical (Slash, Thrust, Bludgeon) |
+
+**Extra damage:** when one of the listed attacks hits a target with that ailment, the hit rolls its dice one extra time, stacking with weakness and crits. It counts as a weakness hit for Press Turn (half icon).
+
+**Burning dice** are d4s by the tier of the skill that inflicted it: tier 1 deals 1d4 a round, tier 2 2d4, tier 3 3d4, tier 4 4d4, and the dedicated Scorch and Mascorch 2d4. Only the strongest Burning on a target counts.
+
+**Who inflicts them:** every Fire, Ice and Elec spell in the standard tables carries its ailment as a secondary effect, and so do a few other skills (see the Skills tab). As a secondary effect, Burning has a medium chance (+0), and Shock and Frozen a low chance (−5), since they take away a turn.
+
+**On demon cards:** a card's Burning, Shock and Frozen follow its Fire, Elec and Ice affinity. Null, Repel or Drain to the element gives Null to its ailment, Resist gives Resist, and Weak or neutral gives neutral. The GM can override any card.
+
+**Buffs and debuffs**
+
+| Kind | Raise (-kaja) | Lower (-nda) | Per stage |
+| --- | --- | --- | --- |
+| Attack | Tarukaja | Tarunda | Your skill dice 1 size up or down |
+| Defense | Rakukaja | Rakunda | Incoming skill dice 1 size down or up |
+| Accuracy and Evasion | Sukukaja | Sukunda | ±2 to hit and to Evasion |
+
+- Stages stack to ±2. A buff and a debuff of the same kind cancel stage for stage.
+- Dekaja clears enemy buffs. Dekunda clears your side's debuffs.
+- Buffs and debuffs last 3 of the affected side's rounds. Track them with a d6 turned down each round.
+
+**Dice ladder:** 0, 1, d4, d6, d8, d10, d12. Compare your attack stages with the target's defense stages and move the skill's dice that many steps. Above d12, each d12 gets an extra die that starts at d4: one step up is d12 + d4, two steps d12 + d6, three steps d12 + d8, and so on. This counts per d12, so 2d12 stepped up once becomes 2d12 + 2d4. Below d4 each die becomes a flat 1, then 0, and the stat is still added, so a fully debuffed Lunge deals 0 + St. Multi-hit skills step every hit's dice the same way, so they gain or lose the same share as single hits.
+
+## Demons
+
+Each player has exactly one combatant on the field: their Nahobino or one of their demons. The Nahobino is stronger, but losing it is the real danger.
+
+**Switching:** on your own turn you may switch who is on the field at any point, before or after acting. It is free and costs no icon. HP, MP, ailments, buffs and debuffs all stay with each combatant, and their counters keep running while it's off the field. So switching out costs you the buffs on the one leaving.
+
+**Why field the Nahobino:** it gets 2 stat points per level against a demon's 1.5 on average.
+
+**Demon at 0 HP:** it is knocked out and leaves the field. Switch in someone else for free on your next turn. It comes back after a long rest, or sooner with a revive skill or a rare revive item.
+
+**Nahobino at 0 HP:** it is Dying. You can't act or switch while Dying, and your demons can't be called. An ally has until the end of the next enemy round to revive it. If nobody does, the Nahobino dies for good and its demons go free.
+
+**Stock:** each Nahobino has 6 demon slots, but only 2 are open at the start. The GM opens the others whenever they decide. You can't recruit, fuse or field a demon above your own level.
+
+**Demon card:** name, race, level, the 5 stats, a d20 growth table, affinities, its innate skill and its skills (5 slots to start). All cards are on the Cards & Fusion tab. Personality isn't on the card: the GM picks or rolls one at each meeting.
+
+**Demon levels:** a demon gains a level whenever its Nahobino does, up to the Nahobino's level. As in SMT V, its stats grow on their own, weighted by its stat spread: roll the d20 growth table on its card and add 1 to the stat rolled, then roll once more if the new level is even. That averages 1.5 points a level.
+
+**Negotiation (Talk action, costs 1 icon)**
+
+1. Pick an enemy demon at or below your level. The GM plays its personality: Playful, Proud, Gloomy, Hot-headed, Timid or Wise. Roll a d6 in that order if the GM hasn't picked one.
+2. The demon asks up to 3 questions or demands (Macca, an item, HP or MP).
+3. The player answers in character. The GM rates each answer Good (+1 mood), Neutral (0) or Bad (−1). On a Neutral answer, the player may roll d20 + Ma vs. 10 + half the demon's level to turn it Good.
+4. At +2 mood the demon joins the stock. At −2 talks end and the enemy side gets an Ambush round.
+5. A demon may also take what it was given and leave. Some will offer Macca or an item instead of joining.
+
+**Fusion (at a fusion site, run through the app)**
+
+1. Choose 2 demons of different races from your stock. Both are used up.
+2. SMT V's race chart on the Cards & Fusion tab gives the result's race.
+3. Result level = average of the two levels + 1, rounded up. You get the lowest-level demon of that race at or above that number.
+4. The result can't be above your level. If it would be, the fusion fails before anything is used up.
+5. The new demon keeps its own skills and inherits up to 2 skills from its parents, as long as its slots allow. Any skill can be inherited except unique skills.
+6. Fusing 2 demons of the same race creates an Element demon, used to raise or lower a demon's rank within its race.
+
+Some demons only come from special fusions, which take 3 or 4 specific demons. They're listed on the Cards & Fusion tab too.
+
+## Starter roster
+
+The roster has 64 demons across 25 SMT V races, from level 1 to 32. Their cards and the fusion charts are on the Cards & Fusion tab.
+
+### Demon roster list
+
+A demon's level here is its SMT V base level ÷ 3, rounded up. This roster is locked in, and picked demons are in bold. Innate skills and what they mean at the table are on the Demons tab. Races and stats are on the cards.
+
+**Early game (levels 1–11)**
+
+| Level | Demons |
+| --- | --- |
+| 1 | **Slime**, **Pixie**, Preta |
+| 2 | Kodama, Mandrake, Neko Shogun |
+| 3 | **Daemon**, **Zhu Tun She**, Cait Sith, Sandman, Erthys |
+| 4 | **Angel**, Onmoraki, Agathion, Unicorn, Mermaid, Halphas, Aeros, Turdak |
+| 5 | Tsuchigumo, Bicorn, Aquans, Fortuna |
+| 6 | **Archangel**, Apsaras, Leanan Sidhe, Ippon-Datara, Flaemis, Andras |
+| 7 | **Legion**, **Pyro Jack**, Shiisaa, Makami |
+| 8 | **Berith**, **Matador**, Feng Huang, Ame-no-Uzume, Incubus, Oni, Inugami |
+| 9 | **Jack Frost**, Kikuri-Hime, Naga, Mothman, Ose |
+| 10 | **Principality**, **Daisoujou**, Kelpie, Yakshini |
+| 11 | Koppa Tengu |
+
+Erthys, Aeros, Aquans and Flaemis are the Element demons that fusion needs. Pyro Jack is called Jack-o'-Lantern in SMT V.
+
+**Picked, later game**
+
+| Level | Demons |
+| --- | --- |
+| 11–15 | **King Frost** (11), **Hell Biker** (12), **Eligor** (13), **Power** (13), Virtue (14), Nekomata (12), Hayataro (14) |
+| 16–25 | **Dominion** (17), **Throne** (22), **Mother Harlot** (22), **Cherub** (24), **Trumpeter** (25) |
+| Endgame | **Beelzebub** (32), Seraph (30) |
+| Note | **Virtue and Seraph aren't in SMT V. Virtue's level comes from Nocturne (41), Seraph's from Strange Journey (89)** |
+
+**Suggested for mid and late game:** Lilim (11), Black Frost (15), Lilith (24), Shiva (32), Lucifer (33), plus Lamia, Succubus, Kurama Tengu, Orthrus, Cerberus, Alice, Mara, Loki, Thor, Odin, Cu Chulainn, Scathach and Lakshmi, levelled once we build them.
+
+## Demon summoning program (app)
+
+The app is one private web page for phones, styled like an in-world COMP. Each phone keeps its own save and works offline. A small online mailbox, a Google Sheet with a small script on top, carries messages between the admin and the players, so nobody has to be online at the same time. Messages are simple commands, so an old copy never overwrites newer changes.
+
+**Accounts**
+
+- Players log in with just a name. Every new name is a new account. There's no password, so this is for trusted players only.
+- Character creation is a short menu: a name of up to 32 letters, then sliders for origin, stats, starting affinities (1 weakness, 2 resists) and starting skills (any 2 of tier 1 or 2).
+
+**Player side**
+
+| Screen | What it does |
+| --- | --- |
+| Character | Stats, level, innate, and current HP and MP. At a level-up the player places the free point, the loop point goes in automatically, and the player picks 1 of the 3 offered skills |
+| Skills | Tap a skill for its details. Use takes the MP and rolls it. The roll shows where each part comes from: the skill's own dice, the stat, buff stages, Pleroma, Charge or Concentrate, and innates. Tap counters (−2 to +2) track the player's buff and debuff stages, and switches cover situational effects such as an ally's Melody or an active Charge. A toggle adds the target's Defense stages. Rolling real dice at the table stays allowed |
+| Stock | The player's demons with their cards, levels, HP and MP. When a demon's slots are full, the player picks which skill to drop |
+| Inbox | Admin messages arrive when the phone is next online. A new demon shows a pop-up: "\[Demon\] has been befriended and can now be summoned." |
+
+The player's own skills take and give back MP automatically.
+
+**Layout (from the sketch)**
+
+- **Party screen:** the player's name on top, then the character's card with the item bag to its right, then 6 demon slots. A circle on each card selects who is on the field. Locked slots are greyed out with an X until the GM opens them.
+- **Bag:** room for 5 items in total at the start, enlarged by the GM later. Tap an item to read it, like a skill. The player's Macca shows under the bag.
+- **Detail screen:** the same for the character and each demon. Back button top left, rest button top right. Resting refills only that one character, so the GM can handle edge cases. Under the name sits its own HP and MP panel, then the picture and the 5 stats, the element bar, the innate, the skill list (scrolling to all 8 slots) and a grid of condition boxes, 3 wide: the 3 buff stages first, then the 12 ailments, then the ongoing effects from skills (Charge, Concentrate, Taunt, Tetrakarn, Makarakarn, and Breaks and Walls with their element).
+- **Skill panel:** tapping a skill swaps the grid for the skill's panel: what to roll, against which element or ailment, the bonus breakdown and the Use button.
+- **Element bar:** 9 boxes (Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark), with room on the right for one more element later. Almighty gets no box, since nothing resists it.
+- **Pictures:** every demon and element has an image slot for the official SMT V: Vengeance art and icons, added by the GM. Placeholders show until then. Players drop in a PNG or JPG for their own character.
+
+**Admin side** (behind a code, still to be chosen)
+
+- The screen shows a file for every character, as of each player's latest copy, with a command terminal along the bottom.
+- Types the commands below into the terminal. Each one waits in the mailbox until the player's phone collects it.
+- Can request a player's current state, change anything in it and send it back. The app warns when the copy being edited is older than the player's.
+- Can give any demon, GM-only ones included.
+
+| Command | What it does |
+| --- | --- |
+| /level "player" \[n\] | Gives n levels, or 1 if n is left out |
+| /demon "player" demon level \[skills\] | Gives a demon at that level, optionally with named skills, and shows the befriended pop-up |
+| /remove "player" demon | Takes a demon away |
+| /item "player" item \[n\] | Gives items, as far as the bag has room |
+| /take "player" item \[n\] | Takes items away |
+| /macca "player" ±n | Gives or takes Macca |
+| /hp or /mp "player" ±n \[who\] | Gives or takes HP or MP from the character or a named demon |
+| /skill "player" \[who\] skill | Offers a unique skill |
+| /slot "player" | Opens the next demon slot |
+| /bag "player" n | Sets how many items the bag holds |
+| /rest "player" \[who\] | Rests a character from the admin side |
+| /get "player" | Asks for the player's whole character set |
+| /set "player" | Replaces it with the edited set, with a warning if that copy is out of date |
+| /msg "player" text | Sends a message that pops up on the player's phone |
+| /players, /help | Lists all accounts, or all commands |
+
+**Later:** compendium, fusion, a Press Turn tracker and a negotiation helper.
+
+## Balance notes
+
+The damage curve holds up: a standard hit takes 2.5–4 hits to drop an equal-level target at every level, and a weakness hit cuts that to about 2. The figures assume a caster with 30% of its points in Ma and 20% in Vi.
+
+| Level | HP | Best tier | Average hit | Hits to drop | On a weakness |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 20 | 1 | 8.5 | 2.4 | 1.5 |
+| 10 | 62 | 2 | 18 | 3.4 | 2.3 |
+| 20 | 110 | 3 | 33 | 3.3 | 2.2 |
+| 30 | 158 | 3 | 39 | 4.1 | 2.8 |
+
+1. **Charge spikes hard.** A charged Brave Blade that crits a weakness rolls 12d8 + St and then doubles: about 140 damage at level 20, against 110 HP. SMT works the same way, but if it feels bad, make Charge roll the dice one extra time instead of doubling.
+2. **Demon stat budget.** A demon card at its base level should total about 12 + 1.5 × level points, against 11 + 2 × level for a player. That keeps the player ahead by about 4 points at level 10 and 14 at level 30. The cards split that total in the same proportions as the demon's SMT V stats.
+
+**Settled:** physical dice went down one size, so physical now matches magic, and St-based skills keep crits as their edge. Critical Eye is +3, so even full stacking stops at crits on 13–20. A boss gets one icon per player. Players learn skills from their level-up offers, and the GM hands out uniques.
+
+## Open questions to playtest
+
+- [ ] Is ±2 to hit per Sukukaja stage enough?
+- [ ] How much Macca should fights and quests pay out?
+- [ ] How fast should the bag grow past 5 items?
+- [ ] Should the god-half shape the Nahobino's innate skill?

@@ -1,0 +1,317 @@
+// Resolves a skill use the way the Core Rules describe it: to-hit, crits, damage, ailments, healing.
+// Every number comes with a breakdown line, so the player can see where it came from.
+// The same function also gives the "what to roll" reference without rolling (mode: 'plan').
+
+import { d20, rollDie, ladderDice, diceText, rollList, rollHits } from './dice.js';
+import { skillExtras, elementalSecondary, passiveEffects, innateEffects, isPhysicalHit } from './effects.js';
+import { PHYS } from '../rules/constants.js';
+
+const TECHNICAL = { Burning: ['Force', 'Nuclear'], Shock: [...PHYS, 'Nuclear'], Frozen: [...PHYS, 'Nuclear'] };
+
+/**
+ * attacker: {name, level, stats, buffs:{Attack,Defense,Accuracy}, ailments:[], ongoing:{charge,concentrate,criticalEye,hygeianCup},
+ *            passives:[skill], innate, hp, maxHp, attackType}
+ * target:   {affinity:'Neutral'|'Weak'|'Resist'|'Null'|'Repel'|'Drain', defense:-2..2, accuracy:-2..2,
+ *            ag, lu (optional), ailments:[], ailmentAffinity:'Neutral'|'Weak'|'Resist'|'Null', hpState:'full'|'above'|'below'}
+ * switches: {[modKey]: true | number}   fieldMods: ally innates offered as switches
+ */
+export function resolveSkill({ skill, attacker, target = {}, switches = {}, fieldMods = [], rulesText = '', mode = 'roll' }) {
+  target = { affinity: 'Neutral', defense: 0, accuracy: 0, ailments: [], ailmentAffinity: 'Neutral', ...target };
+  const out = { skill: skill.name, lines: [], hits: [], damage: null, heal: null, ailments: [], notes: [], post: [], mpCost: skill.mp || 0, reference: [] };
+  const line = (group, label, value) => out.lines.push({ group, label, value });
+
+  const extras = skillExtras(skill);
+  const own = innateEffects(attacker.innate);
+  const passive = (attacker.passives || []).map(passiveEffects);
+  const basicAttack = !!skill.basicAttack;
+
+  // Element and kind of the hit
+  let element = basicAttack ? attacker.attackType : skill.element;
+  let kind = skill.kind;
+  const switchOn = key => switches[key] === true || (typeof switches[key] === 'number' && switches[key] > 0);
+  const allMods = [
+    ...extras.mods.map(m => ({ ...m, key: `skill:${m.label}` })),
+    ...passive.flatMap(p => p.mods).map(m => ({ ...m, key: `passive:${m.source}` })),
+    ...own.mods.map(m => ({ ...m, key: `innate:${m.source}` })),
+    ...fieldMods.map(m => ({ ...m, kind: 'switch', key: `field:${m.source}` })),
+  ];
+  const convert = allMods.find(m => m.convertTo && switchOn(m.key) && skill.kind === 'physical');
+  if (convert) { element = convert.convertTo; }
+  const physical = kind === 'physical' || basicAttack;
+  const stStrike = physical || extras.flags.stStrike;
+  const heal = !!skill.heal;
+  const damaging = !!skill.damage && !extras.flags.noDamage;
+  const ctx = { skill, element, weak: target.affinity === 'Weak' && element !== 'Almighty', target, attacker, heal, basicAttack, multiHit: !skill.hits?.fixed || skill.hits.fixed > 1, ailmentRoll: false };
+  // Mods that apply to this use
+  const active = allMods.filter(m => {
+    if (m.convertTo) return false;
+    if (m.kind === 'switch' && !switchOn(m.key) && !(m.autoWhen && m.autoWhen(ctx))) return false;
+    return !m.when || m.when(ctx);
+  });
+  const countOf = m => (typeof switches[m.key] === 'number' ? Math.min(switches[m.key], m.count || 99) : 1);
+
+  // MP cost
+  const half = active.find(m => m.halfMp);
+  if (half && skill.mp) { out.mpCost = Math.ceil(skill.mp / 2); line('MP', `${half.source}: half MP, rounded up`, out.mpCost); }
+
+  // ---------- healing ----------
+  if (heal) {
+    const h = skill.heal;
+    if (h.full) { out.heal = { full: true }; line('Heal', 'Heals to full HP', 'full'); return finish(out, mode); }
+    const rolls = attacker.ongoing?.hygeianCup ? 2 : 1;
+    const dice = ladderDice(h.count, h.size, 0);
+    out.reference.push(`Roll ${diceText(dice)}${rolls > 1 ? ' twice (Hygeian Cup)' : ''} + Ma ${attacker.stats.Ma}`);
+    if (mode === 'plan') return finish(out, mode);
+    let diceTotal = 0; const rolled = [];
+    for (let r = 0; r < rolls; r++) { const x = rollList(dice); diceTotal += x.total; rolled.push(...x.rolls); }
+    line('Heal', `${diceText(dice)}${rolls > 1 ? ' ×2 (Hygeian Cup)' : ''}`, diceTotal);
+    line('Heal', 'Ma', attacker.stats.Ma);
+    let total = diceTotal + attacker.stats.Ma;
+    const pl = bestPleroma(active);
+    if (pl) { const add = Math.floor(diceTotal * pl.pleroma); total += add; line('Heal', pl.label, add); }
+    out.heal = { total, dice: rolled };
+    if (rolls > 1) out.post.push({ clear: 'hygeianCup' });
+    return finish(out, mode);
+  }
+
+  // ---------- dedicated ailment skills ----------
+  if (extras.flags.dedicated || extras.flags.dedicatedRandom || extras.flags.dedicatedBoth) {
+    const bonus = /high chance/i.test(skill.extra || '') ? 5 : 0;
+    const list = extras.flags.dedicatedBoth || [extras.flags.dedicated || null];
+    for (const a of list) out.ailments.push(ailmentRoll({ ailment: a, randomTable: extras.flags.dedicatedRandom, bonus: dedicatedChance(skill, a), attacker, target, active, mode, dedicated: true, skill }));
+    return finish(out, mode);
+  }
+
+  if (!damaging) {
+    if (extras.flags.mpDrain) return mpDrain(out, extras.flags.mpDrain, attacker, target, active, mode, line);
+    out.notes.push(skill.effect || skill.extra || 'No roll needed');
+    return finish(out, mode);
+  }
+
+  // ---------- to hit ----------
+  const magicStat = own.flags.magicHitStat && kind === 'magic' ? own.flags.magicHitStat : 'Ag';
+  const hitParts = [{ label: magicStat === 'Lu' ? 'Lu (Bizarro Eye)' : 'Ag', value: attacker.stats[magicStat] }];
+  const acc = attacker.buffs?.Accuracy || 0;
+  if (acc) hitParts.push({ label: `Accuracy ${acc > 0 ? '+' : ''}${acc} stage${Math.abs(acc) > 1 ? 's' : ''}`, value: acc * 2 });
+  if (attacker.ailments?.includes('Mirage') && !switchOn('helmsman')) hitParts.push({ label: 'Mirage', value: -5 });
+  for (const m of active) if (m.toHit) hitParts.push({ label: m.source === skill.name ? m.label : `${m.source}`, value: m.toHit });
+  const hitBonus = hitParts.reduce((s, p) => s + p.value, 0);
+  let evasion = null;
+  if (target.ag != null) {
+    evasion = target.ailments.includes('Frozen') ? 5 : 5 + target.ag + (target.accuracy || 0) * 2;
+  }
+
+  // ---------- crit range ----------
+  const canCrit = stStrike || active.some(m => m.canCrit);
+  const critParts = [];
+  if (element === 'Thrust' && !basicAttack) critParts.push({ label: 'Thrust', value: 1 });
+  for (const m of active) if (m.critRange) critParts.push({ label: m.source === skill.name ? m.label : m.source, value: m.critRange * countOf(m) });
+  if (attacker.ongoing?.criticalEye && physical) critParts.push({ label: 'Critical Eye', value: 3 });
+  if (target.lu != null && attacker.stats.Lu > target.lu) {
+    const lu = Math.floor((attacker.stats.Lu - target.lu) / 3);
+    if (lu) critParts.push({ label: `Lu ${attacker.stats.Lu} vs ${target.lu}`, value: lu });
+  }
+  const critFrom = Math.max(2, 20 - critParts.reduce((s, p) => s + p.value, 0));
+  const critAlways = active.some(m => m.critAlways);
+  const instakillEl = (element === 'Light' || element === 'Dark') && (kind === 'magic' || extras.flags.instakill || convert);
+  const instakill = instakillEl || own.flags.instakillAny;
+
+  // ---------- dice ----------
+  let { count, size } = skill.damage;
+  if (extras.flags.lowHpDice && attacker.hp != null && attacker.maxHp && attacker.hp < attacker.maxHp / 2) { ({ count, size } = extras.flags.lowHpDice); line('Damage', `Below half HP: ${count}d${size}`, ''); }
+  const hpTiers = /(\d+)d(\d+) above half (your|the target's) hp; (\d+)d(\d+) at full hp/i.exec(skill.damageText || '') || (/counted by the target's hp/i.test(skill.damageText || '') ? 'target' : null);
+  if (hpTiers) {
+    const useTarget = hpTiers === 'target' || hpTiers[3] === "the target's";
+    const state = useTarget ? target.hpState : (attacker.hp >= attacker.maxHp ? 'full' : attacker.hp > attacker.maxHp / 2 ? 'above' : 'below');
+    if (state === 'full') count = 4; else if (state === 'above') count = 2; else count = 1;
+    line('Damage', `${useTarget ? "Target's" : 'Your'} HP: ${state === 'full' ? 'full' : state === 'above' ? 'above half' : 'half or below'}`, `${count}d${size}`);
+  }
+  let steps = (attacker.buffs?.Attack || 0) - (target.defense || 0);
+  const stepParts = [];
+  if (attacker.buffs?.Attack) stepParts.push({ label: `Attack ${attacker.buffs.Attack > 0 ? '+' : ''}${attacker.buffs.Attack}`, value: attacker.buffs.Attack });
+  if (target.defense) stepParts.push({ label: `Target Defense ${target.defense > 0 ? '+' : ''}${target.defense}`, value: -target.defense });
+  for (const m of active) {
+    const v = (m.diceSteps || 0) + (m.diceStepsPer || 0) * countOf(m);
+    if (v) { steps += v; stepParts.push({ label: m.source, value: v }); }
+  }
+  const zealot = active.find(m => m.zealot);
+  const critRollsMod = active.find(m => m.critRolls);
+  const hitsInfo = skill.hits || { fixed: 1 };
+  const statName = stStrike ? 'St' : 'Ma';
+  const statValue = attacker.stats[statName];
+
+  // Extra rolls that don't depend on the hit roll
+  const extraRollParts = [];
+  for (const m of active) if (m.extraRolls) extraRollParts.push({ label: m.label || m.source, value: m.extraRolls });
+  for (const [ail, els] of Object.entries(TECHNICAL)) if (target.ailments.includes(ail) && els.includes(element)) extraRollParts.push({ label: `Target is ${ail}`, value: 1 });
+  const baseRolls = 1 + (ctx.weak ? 1 : 0) + extraRollParts.reduce((s, p) => s + p.value, 0);
+
+  const diceNormal = ladderDice(count, size, steps - (zealot ? 1 : 0));
+  const diceCrit = ladderDice(count, size, steps);
+  out.reference.push(
+    `To hit: d20 + ${hitBonus >= 0 ? hitBonus : hitBonus} (${hitParts.map(p => `${p.label} ${sign(p.value)}`).join(', ')})${evasion != null ? ` vs Evasion ${evasion}` : ''}. A natural 1 misses.`,
+    canCrit || instakill ? `Crit${instakill ? ' / instakill' : ''} range: ${critFrom === 20 ? '20' : `${critFrom}–20`}${critParts.length ? ` (${critParts.map(p => `${p.label} +${p.value}`).join(', ')})` : ''}. A d20 in this range always hits.` : 'This skill can\'t crit.',
+    `Damage: ${hitsInfo.fixed ? (hitsInfo.fixed > 1 ? `${hitsInfo.fixed} hits, each ` : '') : `${hitsInfo.text} hits, each `}${diceText(diceNormal)}${baseRolls > 1 ? ` rolled ${baseRolls}×` : ''}${canCrit ? `; on a crit ${diceText(diceCrit)} rolled ${critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active)}×` : ''}. Add ${statName} ${statValue} once.`,
+  );
+  {
+    const secs = [...extras.secondary];
+    const es = elementalSecondary({ ...skill, element }, rulesText);
+    if (es && !secs.some(s => s.ailment === es.ailment)) secs.push(es);
+    for (const s of secs) {
+      const chance = s.bonus > 0 ? 'high chance, +5' : s.bonus < 0 ? 'low chance, −5' : 'medium chance';
+      out.reference.push(`Then ${s.random ? 'a random ailment (d6)' : s.ailment}${s.eachHit ? ' on each hit' : ''}: d20 + Lu ${attacker.stats.Lu}${s.bonus ? ` ${sign(s.bonus)}` : ''} vs 10 + target's Lu (${chance}).`);
+    }
+  }
+  if (steps) out.reference.push(`Dice ladder: ${sign(steps)} step${Math.abs(steps) > 1 ? 's' : ''} (${stepParts.map(p => `${p.label} ${sign(p.value)}`).join(', ')})`);
+  if (mode === 'plan') return finish(out, mode);
+
+  // ---------- roll ----------
+  const hitsRoll = rollHits(hitsInfo);
+  if (hitsRoll.roll != null) line('Hits', `${hitsInfo.text} (rolled ${hitsRoll.roll})`, hitsRoll.count);
+  let diceSum = 0, anyHit = false, anyCrit = false, killed = false;
+  const sleeping = target.ailments.includes('Sleep');
+  for (let i = 0; i < hitsRoll.count; i++) {
+    const nat = d20();
+    const total = nat + hitBonus;
+    let crit = false, hit;
+    const inCritRange = nat >= critFrom;
+    if (nat === 1) hit = false;
+    else if ((canCrit || instakill) && inCritRange) hit = true;
+    else hit = evasion == null ? null : total >= evasion; // null: the player compares with the target
+    if (hit !== false && canCrit && (inCritRange || critAlways)) crit = true;
+    if (hit !== false && sleeping && !anyHit) crit = true; // a hit on a sleeper counts as a crit (first hit wakes it)
+    const isKill = hit !== false && ((instakillEl && ctx.weak && inCritRange) || (own.flags.instakillAny && (ctx.weak || crit)));
+    const h = { natural: nat, total, hit, crit, instakill: isKill, dice: [] };
+    if (hit !== false) {
+      anyHit = true; anyCrit = anyCrit || crit; killed = killed || isKill;
+      const rolls = crit ? critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active) : baseRolls;
+      const dice = crit ? diceCrit : diceNormal;
+      for (let r = 0; r < rolls; r++) { const x = rollList(dice); h.dice.push(...x.rolls); diceSum += x.total; }
+      h.diceText = `${diceText(dice)}${rolls > 1 ? ` ×${rolls}` : ''}`;
+      h.diceTotal = h.dice.reduce((s, r) => s + r.value, 0);
+    }
+    out.hits.push(h);
+  }
+  // Damage total
+  const miss = !anyHit;
+  if (miss && own.flags.missDamageSt && physical) {
+    out.damage = { total: attacker.stats.St, missDamage: true };
+    line('Damage', 'Miss, but Brutal Mauler deals St', attacker.stats.St);
+  } else if (!miss) {
+    line('Damage', 'Dice', diceSum);
+    line('Damage', statName, statValue);
+    let total = diceSum + statValue;
+    const pl = bestPleroma(active);
+    if (pl) { const add = Math.floor(diceSum * pl.pleroma); total += add; line('Damage', pl.label, add); }
+    const charge = (stStrike && !convert && attacker.ongoing?.charge) ? 'Charge' : (!stStrike || convert) && attacker.ongoing?.concentrate ? 'Concentrate' : null;
+    // Every doubler doubles again: Charge plus Fickle Personality is ×4.
+    const doublers = [...(charge ? [charge] : []), ...active.filter(m => m.double).map(m => m.source)];
+    for (const d of doublers) { total *= 2; line('Damage', `${d}: double`, '×2'); }
+    let aff = target.affinity;
+    if (element === 'Almighty') aff = 'Neutral';
+    if (extras.flags.pierce && ['Resist', 'Null', 'Drain'].includes(aff)) { line('Damage', `Pierce ignores ${aff}`, ''); aff = 'Neutral'; }
+    if (aff === 'Resist') { total = Math.floor(total / 2); line('Damage', 'Resist: half, rounded down', total); }
+    out.damage = { total: aff === 'Null' ? 0 : total, affinity: aff, crit: anyCrit, instakill: killed, element };
+    if (aff === 'Null') line('Damage', 'Null', 0);
+    if (aff === 'Repel') out.notes.push(`Repelled: you take ${total} ${element} damage`);
+    if (aff === 'Drain') out.notes.push(`Drained: the target heals ${total}`);
+    if (killed) out.notes.push('Instakill: a demon is knocked out, a Nahobino is Dying. A boss spends a Death Ward instead and takes the damage.');
+    // After-hit effects
+    if (extras.flags.drainHp) out.post.push({ healHp: out.damage.total });
+    if (extras.flags.drainMp) out.post.push({ gainMp: out.damage.total });
+    for (const p of passive.flatMap(p => p.post)) {
+      if (p.when === 'weakOrCrit' && (ctx.weak || anyCrit)) { const r = rollList(Array(p.mp.count).fill(p.mp.size)); out.post.push({ gainMp: r.total, source: p.source }); line('After', `${p.source}: regain MP`, r.total); }
+    }
+    // Secondary ailments
+    const secs = [...extras.secondary];
+    const es = elementalSecondary({ ...skill, element }, rulesText);
+    if (es && !secs.some(s => s.ailment === es.ailment)) secs.push(es);
+    for (const s of secs) {
+      const times = s.eachHit ? out.hits.filter(h => h.hit !== false).length : 1;
+      for (let t = 0; t < times; t++) out.ailments.push(ailmentRoll({ ailment: s.ailment, randomTable: s.random, bonus: s.bonus, dice: s.dice, attacker, target, active, mode, skill }));
+    }
+    if (extras.flags.deathRoll) out.ailments.push(deathRoll(extras.flags.deathRoll, attacker, target, element));
+  }
+  // Charge / Concentrate are used up by the next attack of their type, even on a miss
+  if (stStrike && !convert && attacker.ongoing?.charge) out.post.push({ clear: 'charge' });
+  if ((!stStrike || convert) && attacker.ongoing?.concentrate) out.post.push({ clear: 'concentrate' });
+  if (physical && attacker.ongoing?.criticalEye) out.post.push({ clear: 'criticalEye' });
+  if (extras.flags.after) out.post.push({ set: extras.flags.after });
+  out.notes.push(...extras.notes);
+  if (skill.allFoes) out.notes.push('All foes: roll to hit again for each foe caught in the shape.');
+  if (skill.random) out.notes.push('Each hit goes to a random foe inside the shape.');
+  if (evasion == null && out.hits.some(h => h.hit === null)) out.notes.push("Compare each total with the target's Evasion (5 + its Ag).");
+  return finish(out, mode);
+}
+
+function critRollCount(base, weak, critRollsMod, zealot, active) {
+  let n;
+  if (zealot) n = weak ? 4 : 3;
+  else if (critRollsMod) n = weak ? critRollsMod.critRolls + 1 : critRollsMod.critRolls;
+  else n = base + 1;
+  if (zealot || critRollsMod) n += base - 1 - (weak ? 1 : 0); // keep extra rolls from the target's ailments
+  for (const m of active) if (m.extraRollsOnCrit) n += m.extraRollsOnCrit;
+  return n;
+}
+
+function bestPleroma(active) {
+  return active.filter(m => m.pleroma).sort((a, b) => b.pleroma - a.pleroma)[0] || null;
+}
+
+function dedicatedChance(skill, ailment) {
+  const t = `${skill.extra || ''} ${skill.effect || ''}`;
+  const m = /(low|medium|high) chance/i.exec(t);
+  if (m) return { low: -5, medium: 0, high: 5 }[m[1].toLowerCase()];
+  if (ailment === 'Burning') return 5; // Scorch and Mascorch: high chance
+  return 0;
+}
+
+/** d20 + Lu + chance bonus vs 10 + target's Lu. Weak: lands automatically, Resist: −5, Null: can't land. */
+function ailmentRoll({ ailment, randomTable, bonus = 0, dice, attacker, target, active, mode, dedicated, skill }) {
+  const r = { ailment, parts: [{ label: 'Lu', value: attacker.stats.Lu }] };
+  if (randomTable) {
+    const d6 = rollDie(6);
+    r.ailment = randomTable[d6 - 1]; r.picked = d6;
+  }
+  if (bonus) r.parts.push({ label: bonus > 0 ? 'High chance' : 'Low chance', value: bonus });
+  for (const m of active) if (m.ailmentBonus) r.parts.push({ label: m.source, value: m.ailmentBonus });
+  const aff = target.ailmentAffinities?.[r.ailment] || target.ailmentAffinity || 'Neutral';
+  if (aff === 'Resist') r.parts.push({ label: `Target resists ${r.ailment}`, value: -5 });
+  r.vs = target.lu != null ? 10 + target.lu : null;
+  r.reference = `${r.ailment}: d20 + ${r.parts.reduce((s, p) => s + p.value, 0)} vs 10 + target's Lu`;
+  if (r.ailment === 'Burning' && dice) r.dot = `${dice.count}d${dice.size} Fire each round`;
+  if (r.ailment === 'Burning' && dedicated) r.dot = '2d4 Fire each round';
+  if (r.ailment === 'Poison') r.dot = dedicated ? `${typeof skill?.tier === 'number' ? [1, 1, 2, 4][skill.tier - 1] || 1 : 1}d6 each round` : 'd4s each round';
+  if (mode === 'plan') return r;
+  if (aff === 'Null') { r.landed = false; r.why = `Target is immune to ${r.ailment}`; return r; }
+  if (aff === 'Weak') { r.landed = true; r.why = `Target is weak to ${r.ailment}`; return r; }
+  r.natural = d20();
+  r.total = r.natural + r.parts.reduce((s, p) => s + p.value, 0);
+  r.landed = r.vs == null ? null : r.total >= r.vs;
+  return r;
+}
+
+/** Nameless Shooter's natural-20 kill roll and Judgment Light's 16+ kill roll, widened by Lu. */
+function deathRoll(rule, attacker, target, element) {
+  let from = rule.natural || rule.from;
+  const parts = [];
+  if (rule.lu && target.lu != null && attacker.stats.Lu > target.lu) { const w = Math.floor((attacker.stats.Lu - target.lu) / 3); from -= w; if (w) parts.push(`Lu +${w}`); }
+  const blocked = rule.unlessResist && ['Resist', 'Null', 'Repel', 'Drain'].includes(target.affinity);
+  const nat = d20();
+  return { ailment: 'Instant kill', natural: nat, vs: from, landed: !blocked && nat >= from, why: blocked ? `Target resists ${rule.unlessResist}` : `Kills on ${from}+${parts.length ? ` (${parts.join(', ')})` : ''}. A boss spends a Death Ward instead.` };
+}
+
+function mpDrain(out, rule, attacker, target, active, mode, line) {
+  const dice = Array(rule.count).fill(rule.size);
+  out.reference.push(`To hit like magic, then ${diceText(dice)} + ${rule.stat} MP drained`);
+  if (mode === 'plan') return finish(out, mode);
+  const x = rollList(dice);
+  const total = x.total + attacker.stats[rule.stat];
+  line('MP drain', `${diceText(dice)} + ${rule.stat}`, total);
+  out.post.push({ gainMp: total });
+  out.notes.push(`The target loses ${total} MP and you regain that much, if it hits.`);
+  return finish(out, mode);
+}
+
+function sign(v) { return typeof v === 'number' ? (v >= 0 ? `+${v}` : `${v}`) : v; }
+function finish(out) { return out; }

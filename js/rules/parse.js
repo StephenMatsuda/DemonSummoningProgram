@@ -1,0 +1,673 @@
+// Reads the five rules files and builds the game data the app runs on.
+// The rules files are the source of truth: nothing about a specific demon, skill or item is written here.
+
+import { parseMarkdown, rowsAsObjects, unescapeMd, stripBold } from './markdown.js';
+import {
+  STATS, PHYS, ELEMENTS, BAR_ELEMENTS, AILMENTS, CARD_AILMENTS, ELEMENTAL_AILMENTS,
+  AFFINITY_WORDS, ELEMENT_ALIASES, AILMENT_ALIASES, ORIGINS,
+} from './constants.js';
+
+export const RULE_FILES = {
+  core: 'rules/core-rules.md',
+  skills: 'rules/skills.md',
+  demons: 'rules/demons.md',
+  cards: 'rules/cards.md',
+  gm: 'rules/gm-notes.md',
+};
+
+// ---------- small helpers ----------
+
+const num = s => { const m = /-?\d+/.exec(s || ''); return m ? parseInt(m[0], 10) : null; };
+const isDash = s => !s || /^[–—-]$/.test(s.trim());
+
+/** "A, B and C" / "A, B or C" -> [A, B, C] */
+export function splitList(s) {
+  return s.split(/,\s*|\s+and\s+|\s+or\s+/).map(x => x.trim()).filter(Boolean);
+}
+
+function canonElement(word) {
+  const w = word.trim();
+  if (ELEMENT_ALIASES[w]) return ELEMENT_ALIASES[w];
+  if (/^psych?ic$/i.test(w)) return 'Psy';
+  const hit = ELEMENTS.find(e => e.toLowerCase() === w.toLowerCase());
+  return hit || null;
+}
+function canonAilment(word) {
+  const w = word.trim();
+  if (AILMENT_ALIASES[w]) return AILMENT_ALIASES[w];
+  return [...AILMENTS, 'Madness'].find(a => a.toLowerCase() === w.toLowerCase()) || null;
+}
+
+/** Pulls "(Gun)", "(homebrew)", "(unique: X)", "(tier 2)" and similar notes off a skill name. */
+function cleanName(raw) {
+  let name = unescapeMd(stripBold(raw));
+  const info = { gun: false, homebrew: false, unique: null, tier: null, notes: [] };
+  name = name.replace(/\s*\(([^)]*)\)/g, (_, inner) => {
+    const t = inner.trim();
+    if (/^gun$/i.test(t)) info.gun = true;
+    else if (/^homebrew/i.test(t)) { info.homebrew = true; const tm = /tier\s*(\d)/i.exec(t); if (tm) info.tier = +tm[1]; }
+    else if (/^unique/i.test(t)) { const m = /^unique(?::\s*([^,]+))?/i.exec(t); info.unique = (m && m[1]) ? m[1].trim() : true; if (/cut for now/i.test(t)) info.notes.push('cut for now'); }
+    else if (/^tier\s*\d/i.test(t)) info.tier = num(t);
+    else info.notes.push(t);
+    return '';
+  });
+  return { name: name.trim(), info };
+}
+
+/**
+ * Splits a name cell into the skills it names.
+ * "Life Bonus / Gain / Surge" -> Life Bonus, Life Gain, Life Surge
+ * "Resist / Null / Repel / Drain Phys" -> Resist Phys, Null Phys, ...
+ * "Fire, Ice, Elec, Force, Light or Dark Block" -> Fire Block, ..., Dark Block
+ * "Fire Breath, Ice Breath, Wind Breath" -> three names
+ */
+export function expandNames(text) {
+  const t = text.trim();
+  if (t.includes(' / ')) {
+    const parts = t.split(' / ').map(s => s.trim());
+    const words = parts.map(p => p.split(/\s+/));
+    const last = words[words.length - 1];
+    // Only affinity words or element names share a suffix: "Resist / Null / Drain Phys", "Fire / Ice / Dark Break".
+    const sharesSuffix = words.slice(0, -1).every(w => w.length === 1 && (AFFINITY_WORDS.includes(w[0]) || canonElement(w[0])))
+      && (AFFINITY_WORDS.includes(last[0]) || canonElement(last[0]));
+    if (sharesSuffix && last.length > 1) {
+      const suffix = last.slice(1).join(' ');
+      return parts.map((p, i) => i === parts.length - 1 ? p : `${p} ${suffix}`);
+    }
+    if (words[0].length > 1 && words.slice(1).every(w => w.length === 1)) {
+      const stem = words[0].slice(0, -1).join(' ');
+      return parts.map((p, i) => i === 0 ? p : `${stem} ${p}`);
+    }
+    return parts;
+  }
+  // "Light or Dark Shard"
+  const pair = /^(\w+) or (\w+) (.+)$/.exec(t);
+  if (pair && !pair[1].includes(',')) return [`${pair[1]} ${pair[3]}`, `${pair[2]} ${pair[3]}`];
+  // "Fire, Ice, Elec, Force, Light or Dark Block"
+  const orMatch = /^(.*)\s+or\s+(\S+)\s+(.+)$/.exec(t);
+  if (orMatch && orMatch[1].includes(',')) {
+    const heads = [...orMatch[1].split(',').map(s => s.trim()), orMatch[2]];
+    if (heads.every(h => h.split(/\s+/).length === 1)) return heads.map(h => `${h} ${orMatch[3]}`);
+  }
+  if (t.includes(', ')) {
+    const parts = t.split(', ').map(s => s.trim());
+    if (parts.every(p => p.split(/\s+/).length >= 2)) return parts;
+  }
+  return [t];
+}
+
+/** Variant column: "1 / 2 / 3" lines up with the names from expandNames. */
+function variantOf(cell, i, count) {
+  if (!cell) return cell;
+  const parts = cell.split(' / ').map(s => s.trim());
+  if (parts.length === count) return parts[i];
+  return cell;
+}
+
+function parseTier(cell) {
+  if (!cell || isDash(cell)) return null;
+  if (/unique/i.test(cell)) return 'unique';
+  const n = num(cell);
+  return n && n >= 1 && n <= 4 ? n : null;
+}
+
+/** "1d8 + St", "1d4 per hit + St", "2d8 + Ma" */
+export function parseDamage(text) {
+  if (!text) return null;
+  const m = /(\d+)d(\d+)(\s*per hit)?(?:\s*\+\s*(St|Ma))?/.exec(text);
+  if (!m) return null;
+  return { count: +m[1], size: +m[2], perHit: !!m[3], stat: m[4] || null, text };
+}
+
+/** "1", "d4", "d4, max 3", "d4, min 2, max 3", "d4 + 1" */
+export function parseHits(text) {
+  if (!text || isDash(text)) return { fixed: 1, text: '1' };
+  const t = text.trim();
+  if (/^\d+$/.test(t)) return { fixed: +t, text: t };
+  const m = /^d(\d+)(?:\s*\+\s*(\d+))?/.exec(t);
+  if (!m) return { fixed: 1, text: t, unclear: true };
+  const h = { die: +m[1], plus: m[2] ? +m[2] : 0, text: t };
+  const mn = /min\s*(\d+)/.exec(t); if (mn) h.min = +mn[1];
+  const mx = /max\s*(\d+)/.exec(t); if (mx) h.max = +mx[1];
+  return h;
+}
+
+function parseMp(cell) {
+  if (!cell || isDash(cell)) return null;
+  return num(cell);
+}
+
+/** "Weak Fire, Ice; Resist Force; Null Dark" -> {Fire:'Weak', Ice:'Weak', Force:'Resist', Dark:'Null'} */
+export function parseAffinities(text, kind = 'element') {
+  const out = {};
+  if (!text || isDash(text)) return out;
+  const chunks = text.split(/\s*[;·]\s*/);
+  let current = null;
+  for (const chunk of chunks) {
+    const words = chunk.trim();
+    if (!words) continue;
+    const m = /^(Weak|Resist|Null|Repel|Drain)\b(?:\s+to)?\s*(.*)$/i.exec(words);
+    let list;
+    if (m) { current = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(); list = m[2]; } else list = words;
+    if (!current) continue;
+    for (let item of splitList(list.replace(/,?\s*which.*$/i, '').replace(/\bonly\b.*$/i, ''))) {
+      item = item.replace(/\bneutral\b/i, '').trim();
+      if (!item) continue;
+      if (kind === 'element') {
+        if (/^phys$/i.test(item)) PHYS.forEach(p => { out[p] = current; });
+        else { const e = canonElement(item); if (e) out[e] = current; }
+      } else {
+        const a = canonAilment(item); if (a) out[a] = current;
+      }
+    }
+  }
+  return out;
+}
+
+// ---------- skills ----------
+
+/** The demon a section is about: "Hastur, campaign version" -> "Hastur". */
+function title(path) {
+  return (path[path.length - 1] || '').split(',')[0].trim();
+}
+
+function newSkill(base) {
+  return {
+    name: '', kind: null, element: null, target: '', damage: null, hits: { fixed: 1, text: '1' },
+    mp: null, extra: '', effect: '', tier: null, unique: null, gun: false, homebrew: false,
+    gmOnly: false, source: '', notes: [], allFoes: false, random: false, heal: null, ...base,
+  };
+}
+
+function finishSkill(s) {
+  const target = s.target || '';
+  s.allFoes = /all foes/i.test(target);
+  s.random = /random foe/i.test(target);
+  if (!s.damage && s.effect) {
+    const d = parseDamage(s.effect);
+    if (d && (/damage|^\d+d\d+/i.test(s.effect) || (s.kind === 'magic' && d.stat))) s.damage = d;
+  }
+  if (/^heal\b/i.test(s.effect || '')) {
+    const d = parseDamage(s.effect);
+    s.heal = d ? d : { full: /full HP/i.test(s.effect) };
+  }
+  if (s.unique === true) s.unique = 'unique';
+  if (s.tier === 'unique' && !s.unique) s.unique = 'unique';
+  return s;
+}
+
+function addSkill(data, s, issues) {
+  finishSkill(s);
+  const key = s.name.toLowerCase();
+  const prev = data.skills.get(key);
+  if (prev && prev.source !== s.source) {
+    // The more detailed entry wins; note the duplicate.
+    if ((prev.damage && !s.damage) || (prev.tier && !s.tier)) return prev;
+  }
+  data.skills.set(key, s);
+  return s;
+}
+
+function kindFromSection(path) {
+  const p = path.join(' > ').toLowerCase();
+  if (p.includes('passive')) return 'passive';
+  if (p.includes('buffs and debuffs')) return 'support';
+  if (p.includes('ailment skills')) return 'ailment';
+  if (p.includes('recovery')) return 'recovery';
+  if (p.includes('support') || p.includes('breaks, walls')) return 'support';
+  if (p.includes('physical')) return 'physical';
+  if (p.includes('magic') || p.includes('light and dark') || p.includes('almighty')) return 'magic';
+  return null;
+}
+
+function elementFromSection(path) {
+  for (let i = path.length - 1; i >= 0; i--) {
+    const first = path[i].split(/[\s(]/)[0];
+    if (PHYS.includes(first)) return first;
+    if (/^almighty$/i.test(path[i])) return 'Almighty';
+  }
+  return null;
+}
+
+/** Which element or physical type a "Type" / "Element" cell names. */
+function typeToElement(cell) {
+  const g = /\(gun\)/i.test(cell);
+  const e = canonElement(cell.replace(/\(.*\)/, '').trim());
+  return { element: e, gun: g };
+}
+
+function parseSkillTables(blocks, data, issues, { gmOnly = false, file = 'skills' } = {}) {
+  let lastExists = null;
+  for (const b of blocks) {
+    if (b.type !== 'table') continue;
+    const H = b.headers.map(h => h.toLowerCase());
+    const objs = rowsAsObjects(b);
+    const pathText = b.path.join(' > ');
+
+    // Spell tables: "Tier | Fire | Ice | Elec | Force | Target | Damage | MP"
+    if (H[0] === 'tier' && b.headers.slice(1).some(h => canonElement(h))) {
+      const elementCols = b.headers.filter(h => canonElement(h));
+      for (const o of objs) {
+        for (const col of elementCols) {
+          const { name } = cleanName(o[col]);
+          if (!name || isDash(name)) continue;
+          addSkill(data, newSkill({
+            name, kind: 'magic', element: canonElement(col), target: o['Target'], damage: parseDamage(o['Damage']),
+            mp: parseMp(o['MP']), tier: parseTier(o['Tier']), source: `${file}: ${pathText}`, gmOnly,
+          }), issues);
+        }
+      }
+      continue;
+    }
+    // GM spell tables: "Tier | 1 foe (Ranged) | Damage | MP | All foes (...) | Damage | MP"
+    if (H[0] === 'tier' && H[1].startsWith('1 foe')) {
+      const elem = canonElement((b.path[b.path.length - 1] || '').split(' ')[0]);
+      for (const r of b.rows) {
+        const tier = parseTier(r[0]);
+        const single = cleanName(r[1]).name;
+        if (single && !isDash(single)) addSkill(data, newSkill({ name: single, kind: 'magic', element: elem, target: '1 foe', damage: parseDamage(r[2]), mp: parseMp(r[3]), tier, gmOnly, source: `${file}: ${pathText}` }), issues);
+        const multi = cleanName((r[4] || '').split(',')[0]).name;
+        if (multi && !isDash(multi)) addSkill(data, newSkill({ name: multi, kind: 'magic', element: elem, target: 'All foes', damage: parseDamage(r[5]), mp: parseMp(r[6]), tier, gmOnly, source: `${file}: ${pathText}`, shape: (r[4].split(',')[1] || '').trim() }), issues);
+      }
+      continue;
+    }
+    // Raptorstrike / Dracostrike table: "Element | Raptorstrike (homebrew, tier 1) | Dracostrike (SMT V, tier 2)"
+    if (H[0] === 'element' && b.headers.length === 3) {
+      for (const o of objs) {
+        const elem = canonElement(o['Element']);
+        b.headers.slice(1).forEach(h => {
+          const tier = num(/tier\s*(\d)/i.exec(h)?.[0]);
+          const draco = /draco/i.test(h);
+          const name = cleanName(o[h]).name;
+          if (!name) return;
+          addSkill(data, newSkill({
+            name, kind: 'magic', element: elem, target: '1 foe',
+            damage: { count: draco ? 2 : 1, size: 8, perHit: false, stat: 'St', text: `${draco ? 2 : 1}d8 + St` },
+            mp: draco ? 7 : 4, tier, homebrew: /homebrew/i.test(h), stStrike: true,
+            extra: 'Uses St instead of Ma, so it can crit', source: `${file}: ${pathText}`, gmOnly,
+          }), issues);
+        });
+      }
+      continue;
+    }
+    // Ailment skill table: "Ailment | 1 foe | All foes | Tier"
+    if (H[0] === 'ailment' && H.includes('1 foe')) {
+      for (const o of objs) {
+        const ail = canonAilment(o['Ailment']);
+        for (const [col, target] of [['1 foe', '1 foe'], ['All foes', 'All foes']]) {
+          const { name, info } = cleanName(o[col]);
+          if (!name) continue;
+          addSkill(data, newSkill({ name, kind: 'ailment', inflicts: ail, target, mp: target === '1 foe' ? 3 : 4, tier: parseTier(o['Tier']), homebrew: info.homebrew, source: `${file}: ${pathText}`, gmOnly }), issues);
+        }
+      }
+      continue;
+    }
+    if (!H.includes('skill')) continue;
+    // Skip tables that only describe shapes or demons.
+    if (H.includes('demon') || H.includes('reach') && !H.includes('mp')) {
+      if (!(H.includes('effect') && H.includes('mp'))) continue;
+    }
+
+    const sectionKind = kindFromSection(b.path);
+    const sectionElement = elementFromSection(b.path);
+    const isLoadout = H.includes('reach'); // a GM demon's skill list: only adds skills not defined elsewhere
+    for (const o of objs) {
+      const { name: rawName, info } = cleanName(o['Skill']);
+      if (!rawName) continue;
+      if (isLoadout) {
+        if (data.skills.has(rawName.toLowerCase())) continue;
+        const effect = o['Effect'] || '';
+        const lead = canonElement(effect.split(/[,.]/)[0]);
+        const passive = /passive/i.test(o['Reach'] || '');
+        addSkill(data, newSkill({
+          name: rawName, kind: passive ? 'passive' : (lead ? 'magic' : null), element: lead, effect,
+          target: o['Reach'] || '', mp: parseMp(o['MP']), tier: info.unique ? 'unique' : null,
+          unique: info.unique ? title(b.path) : null, gmOnly, source: `${file}: ${pathText}`,
+        }), issues);
+        continue;
+      }
+      const variants = expandNames(rawName);
+      const effect = o['Effect'] || '';
+      // Each entry keeps the index of its " / " variant, so "1 / 2 / 3 / 4" tiers line up.
+      let entries = variants.map((name, vi) => ({ name, vi }));
+      // "[Element] Pleroma ... Exists for A, B and C"
+      if (variants.some(n => /\[(element|ailment)\]/i.test(n))) {
+        const ex = /exists for ([^.|]+)/i.exec(effect);
+        let list = ex ? splitList(ex[1].replace(/^the same elements?$/i, '')) : [];
+        if (ex && /same elements/i.test(ex[1]) && lastExists) list = lastExists;
+        if (list.length) lastExists = list;
+        entries = entries.flatMap(e => /\[(element|ailment)\]/i.test(e.name) ? list.map(x => ({ name: e.name.replace(/\[(element|ailment)\]/i, x), vi: e.vi })) : [e]);
+      }
+      const names = entries.map(e => e.name);
+      // Element column paired with names: "Fire Breath, Ice Breath, Wind Breath | Fire, Ice, Force"
+      const elemCell = o['Element'] || o['Type'] || '';
+      const elemList = elemCell.includes(',') ? splitList(elemCell) : null;
+      const groupSize = variants.length;
+      names.forEach((name, n) => {
+        const i = entries[n].vi;
+        const kindCell = (o['Kind'] || '').toLowerCase();
+        let kind = sectionKind;
+        let element = sectionElement;
+        let gun = info.gun;
+        if (elemCell) {
+          const te = typeToElement(elemList && elemList.length === names.length ? elemList[n] : elemCell);
+          if (te.element) element = te.element;
+          gun = gun || te.gun;
+          if (PHYS.includes(element)) kind = 'physical';
+          else if (element) kind = kind === 'passive' ? kind : 'magic';
+        }
+        if (kindCell) {
+          if (kindCell === 'almighty') { kind = 'magic'; element = 'Almighty'; }
+          else if (['ailment', 'support', 'recovery'].includes(kindCell)) kind = kindCell;
+        }
+        if (/^almighty\./i.test(effect)) { element = 'Almighty'; }
+        const s = newSkill({
+          name, kind, element, target: o['Target'] || '', damage: parseDamage(o['Damage']), damageText: o['Damage'] || '',
+          hits: parseHits(o['Hits']), mp: parseMp(variantOf(o['MP'], i, groupSize)),
+          extra: isDash(o['Extra']) ? '' : (o['Extra'] || ''), effect,
+          effectPart: variantOf(effect, i, groupSize), tier: parseTier(variantOf(o['Tier'], i, groupSize)) ?? info.tier,
+          unique: info.unique, gun, homebrew: info.homebrew, notes: info.notes,
+          source: `${file}: ${pathText}`, gmOnly, variantIndex: groupSize > 1 ? i : null,
+        });
+        if (o['Type'] && /^the nahobino/i.test(o['Type'])) { s.kind = 'physical'; s.basicAttack = true; s.element = null; }
+        addSkill(data, s, issues);
+      });
+    }
+  }
+}
+
+// ---------- demons ----------
+
+function parseGrowth(text) {
+  const out = [];
+  for (const part of (text || '').split(/\s*·\s*/)) {
+    const m = /^(St|Vi|Ma|Ag|Lu)\s+(\d+)(?:\s*[–-]\s*(\d+))?/.exec(part.trim());
+    if (m) out.push({ stat: m[1], from: +m[2], to: m[3] ? +m[3] : +m[2] });
+  }
+  return out;
+}
+
+function parseStatLine(text) {
+  const parts = (text || '').split('/').map(s => num(s));
+  if (parts.length !== 5 || parts.some(p => p == null)) return null;
+  const o = {}; STATS.forEach((s, i) => { o[s] = parts[i]; }); return o;
+}
+
+/** "**1** Lunge, Poisma · **2** Devour\*" -> [{level:1, skill:'Lunge', extra:false}, ...] */
+export function parseSkillsByLevel(text) {
+  const out = [];
+  const clean = text.replace(/\\\*/g, '*');
+  const re = /\*\*(\d+)\*\*\s*([^*]+?(?:\*(?!\*)[^*]*?)*)(?=\s*·\s*\*\*\d+\*\*|$)/g;
+  let m;
+  while ((m = re.exec(clean))) {
+    const level = +m[1];
+    for (let s of m[2].replace(/\s*·\s*$/, '').split(',')) {
+      s = s.trim(); if (!s) continue;
+      const extra = s.endsWith('*');
+      out.push({ level, skill: s.replace(/\*+$/, '').trim(), extra });
+    }
+  }
+  return out;
+}
+
+function parseDemons(blocks, cardsBlocks, data, issues) {
+  // Roster: level, name, race, innate, uniques
+  for (const b of blocks.filter(b => b.type === 'table' && b.headers[1] === 'Demon' && b.headers.includes('Innate skill'))) {
+    for (const o of rowsAsObjects(b)) {
+      const { name: innate, info } = cleanName(o['Innate skill']);
+      data.demons.set(o['Demon'].toLowerCase(), {
+        name: o['Demon'], level: num(o['Level']), race: o['Race'], innate, innateHomebrew: info.homebrew,
+        uniques: isDash(o['Unique skills']) ? [] : splitList(o['Unique skills']),
+        stats: null, hp: null, mp: null, growth: [], affinities: {}, ailments: {}, attack: null,
+        skillsByLevel: [], special: false, gmOnly: false,
+      });
+    }
+  }
+  // Innates
+  for (const b of blocks.filter(b => b.type === 'table' && b.headers[0] === 'Innate')) {
+    for (const o of rowsAsObjects(b)) {
+      const raw = cleanName(o['Innate']).name;
+      const ownersCell = o['Demons'] || '';
+      const effect = o['Effect here'] || o['Effect'] || '';
+      const named = /^\[Element\]\s+(\w+)\s*\(([^)]*)\)/i.exec(o['Innate']);
+      const generic = /^\[Element\]\s+(\w+)$/i.exec(raw);
+      if (named) {
+        splitList(named[2]).forEach(w => data.innates.set(`${w} ${named[1]}`.toLowerCase(), { name: `${w} ${named[1]}`, owners: splitList(ownersCell), effect, family: named[1] }));
+      } else if (generic) {
+        // "[Element] Enhancer": any "<element> Enhancer" uses this entry, with that element.
+        data.innateFamilies.set(generic[1].toLowerCase(), { family: generic[1], owners: splitList(ownersCell), effect });
+      } else if (raw.includes(' / ')) {
+        const names = expandNames(raw);
+        const owners = ownersCell.split(' / ');
+        names.forEach((n, i) => data.innates.set(n.toLowerCase(), { name: n, owners: splitList(owners[i] || ownersCell), effect, variantIndex: i }));
+      } else if (raw.includes(', ')) {
+        const names = raw.split(', ').map(s => s.trim());
+        const owners = splitList(ownersCell);
+        names.forEach((n, i) => data.innates.set(n.toLowerCase(), { name: n, owners: owners.length === names.length ? [owners[i]] : owners, effect, variantIndex: i }));
+      } else {
+        data.innates.set(raw.toLowerCase(), { name: raw, owners: splitList(ownersCell), effect });
+      }
+    }
+  }
+  // Skills by level
+  for (const b of blocks.filter(b => b.type === 'table' && b.headers[1] === 'Skills by level')) {
+    for (const r of b.rows) {
+      const d = data.demons.get(r[0].toLowerCase());
+      if (d) d.skillsByLevel = parseSkillsByLevel(r[1]);
+      else issues.push({ kind: 'demon', text: `"${r[0]}" has a skill list but isn't on the roster` });
+    }
+  }
+  // Cards: stats and growth
+  for (const b of cardsBlocks.filter(b => b.type === 'table' && b.headers.includes('Growth (d20)'))) {
+    for (const o of rowsAsObjects(b)) {
+      const d = data.demons.get(o['Demon'].toLowerCase());
+      if (!d) { issues.push({ kind: 'demon', text: `Card for "${o['Demon']}" has no roster entry` }); continue; }
+      d.cardLevel = num(o['Lv']);
+      d.stats = parseStatLine(o['St / Vi / Ma / Ag / Lu']);
+      const [hp, mp] = (o['HP / MP'] || '').split('/').map(num);
+      d.hp = hp; d.mp = mp;
+      d.growth = parseGrowth(o['Growth (d20)']);
+    }
+  }
+  // Cards: affinities
+  for (const b of cardsBlocks.filter(b => b.type === 'table' && b.headers[0] === 'Demon' && b.headers.includes('Elements'))) {
+    for (const o of rowsAsObjects(b)) {
+      const d = data.demons.get(o['Demon'].toLowerCase());
+      if (!d) continue;
+      d.affinities = parseAffinities(o['Elements'], 'element');
+      d.ailments = parseAffinities(o['Ailments'], 'ailment');
+      d.affinitiesRead = true;
+    }
+  }
+  // Cards: basic attack type
+  for (const b of cardsBlocks.filter(b => b.type === 'table' && b.headers[0] === 'Type' && b.headers[1] === 'Demons')) {
+    for (const o of rowsAsObjects(b)) {
+      for (const n of splitList(o['Demons'])) {
+        const d = data.demons.get(n.toLowerCase());
+        if (d) d.attack = canonElement(o['Type']);
+      }
+    }
+  }
+  // Cards: unique skill shapes
+  for (const b of cardsBlocks.filter(b => b.type === 'table' && b.headers.includes('Shape') && b.headers.includes('Skill'))) {
+    for (const o of rowsAsObjects(b)) data.shapes.set(o['Skill'].toLowerCase(), o['Shape']);
+  }
+  // Special fusions
+  for (const b of cardsBlocks.filter(b => b.type === 'table' && b.headers.includes('Ingredients'))) {
+    for (const o of rowsAsObjects(b)) {
+      const d = data.demons.get(o['Demon'].replace(/\s*\(\d+\)/, '').trim().toLowerCase());
+      if (d) d.special = true;
+    }
+  }
+}
+
+/** Hastur and Shiki-Ouji: GM-only demons written as Field | Value tables. */
+function parseGmDemons(blocks, data, issues) {
+  const tables = blocks.filter(b => b.type === 'table' && b.headers[0] === 'Field');
+  for (const t of tables) {
+    const title = t.path[t.path.length - 1] || '';
+    const name = title.split(',')[0].trim();
+    const f = {}; rowsAsObjects(t).forEach(o => { f[o['Field'].toLowerCase()] = o['Value']; });
+    const [race, lvl] = (f['race / level'] || '').split('/').map(s => s.trim());
+    const statsText = f['stats'] || '';
+    const stats = {}; for (const s of STATS) { const m = new RegExp(`${s}\\s+(\\d+)`).exec(statsText); if (m) stats[s] = +m[1]; }
+    const [hp, mp] = (f['hp / mp / evasion'] || '').split('/').map(num);
+    const growthOrder = (f['growth order'] || '').split(',').map(s => s.trim()).filter(s => STATS.includes(s));
+    const growth = parseGrowth(f['growth (d20)'] || '');
+    const affText = (f['affinities'] || '').replace(/\bSlash, Thrust and Bludgeon\b/, 'Phys');
+    const d = {
+      name, level: num(lvl), race: race.replace(/\s*\(placeholder\)/, ''), innate: null, uniques: [],
+      stats: Object.keys(stats).length === 5 ? stats : null, hp, mp, growth, growthOrder,
+      affinities: parseAffinities(affText, 'element'), affinitiesRead: true,
+      ailments: parseAffinities((f['ailments'] || '').replace(/\bto\b/, ''), 'ailment'),
+      attack: canonElement((f['basic attack'] || '').split(',')[0]), skillsByLevel: [], special: false, gmOnly: true,
+    };
+    // Innate and skills follow the table under the same heading.
+    const idx = blocks.indexOf(t);
+    for (let i = idx + 1; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (b.type === 'heading' && b.level <= 2) break;
+      if (b.type === 'text') {
+        const inn = /\*\*Innate\s*[–-]\s*([^:*]+):\*\*\s*(.*)/s.exec(b.text);
+        if (inn) { d.innate = inn[1].trim(); if (!data.innates.has(d.innate.toLowerCase())) data.innates.set(d.innate.toLowerCase(), { name: d.innate, owners: [name], effect: inn[2].trim(), gmOnly: true }); }
+        if (/^\*\*Skills by level:\*\*/.test(b.text)) d.skillsByLevel = parseSkillsByLevel(b.text.replace(/^\*\*Skills by level:\*\*\s*/, ''));
+      }
+      if (b.type === 'table' && b.headers[0] === 'Skill') {
+        d.skillsByLevel = rowsAsObjects(b).map(o => ({ level: d.level, skill: cleanName(o['Skill']).name, extra: false }));
+      }
+    }
+    data.demons.set(name.toLowerCase(), d);
+  }
+}
+
+// ---------- items ----------
+
+function parseItems(blocks, data) {
+  let label = '';
+  let inItems = false;
+  for (const b of blocks) {
+    if (b.type === 'heading') { inItems = /^items/i.test(b.text); continue; }
+    if (!inItems) continue;
+    if (b.type === 'text') { const m = /^\*\*([^*]+)\*\*\s*$/.exec(b.text.trim()); if (m) label = m[1]; else if (/^\*\*Revive items\*\*/.test(b.text)) label = 'Revive items'; continue; }
+    if (b.type !== 'table' || b.headers[0] !== 'Item') continue;
+    if (/essence/i.test(label)) continue; // essences are parked for later versions
+    for (const o of rowsAsObjects(b)) {
+      const price = o['Price'] || '';
+      for (const name of expandNames(o['Item'])) {
+        data.items.set(name.toLowerCase(), {
+          name, effect: o['Effect'], group: label.replace(/\s*items$/i, ''),
+          price: num(price.replace(/,/g, '')), lootOnly: !price || /loot only/i.test(price) || /revive/i.test(label),
+          element: canonElement(name.split(' ')[0]) || null,
+        });
+      }
+    }
+  }
+}
+
+// ---------- origins ----------
+
+function parseOrigins(blocks, data) {
+  const tpl = blocks.find(b => b.type === 'table' && b.headers[0] === 'Origin' && b.headers.includes('Innate'));
+  const aff = blocks.find(b => b.type === 'table' && b.headers[0] === 'Origin' && b.headers.includes('Weak'));
+  if (!tpl) return;
+  for (const o of rowsAsObjects(tpl)) {
+    const innate = /^\*?\*?([^:*]+):\*?\*?\s*(.*)$/s.exec(o['Innate']) || [];
+    const start = o['Starting skills'];
+    const anyOne = /^any one of (.+?), plus (.+)$/i.exec(start);
+    data.origins.set(o['Origin'].toLowerCase(), {
+      name: o['Origin'], stats: parseStatLine(o['St / Vi / Ma / Ag / Lu']),
+      attack: canonElement(o['Basic attack'].split(/[\s(]/)[0]), attackText: o['Basic attack'],
+      gunAttack: /gun/i.test(o['Basic attack']),
+      skills: anyOne ? null : splitList(start), skillChoice: anyOne ? { oneOf: splitList(anyOne[1]), plus: splitList(anyOne[2]) } : null,
+      innate: (innate[1] || '').trim(), innateEffect: (innate[2] || '').trim(), playsAs: o['Plays as'],
+      weak: [], resist: [],
+    });
+  }
+  if (aff) for (const o of rowsAsObjects(aff)) {
+    const og = data.origins.get(o['Origin'].toLowerCase());
+    if (og) { og.weak = splitList(o['Weak']).map(canonElement).filter(Boolean); og.resist = splitList(o['Resist']).map(canonElement).filter(Boolean); }
+  }
+  for (const og of data.origins.values()) {
+    data.innates.set(og.innate.toLowerCase(), { name: og.innate, owners: [og.name], effect: og.innateEffect, origin: true });
+  }
+}
+
+// ---------- GM extras written as prose ----------
+
+function parseGmExtras(blocks, data) {
+  const text = blocks.filter(b => b.type === 'text').map(b => b.text).join('\n');
+  // "**Passives:** Psy Pleroma and High Psy Pleroma, plus Resist, Null, Repel and Drain Psy."
+  for (const m of text.matchAll(/\*\*Passives:\*\*\s*(\w+) Pleroma and High \1 Pleroma, plus Resist, Null, Repel and Drain \1/g)) {
+    const el = canonElement(m[1]);
+    cloneForElement(data, 'Fire Pleroma', `${m[1]} Pleroma`, el);
+    cloneForElement(data, 'High Fire Pleroma', `High ${m[1]} Pleroma`, el);
+    for (const a of AFFINITY_WORDS.slice(1)) cloneForElement(data, `${a} Fire`, `${a} ${m[1]}`, el);
+  }
+  // "Psy and Nuclear Break and Wall: ... 1 target, 4 MP, tier 2."
+  const bw = /\*\*(\w+) and (\w+) Break and Wall:\*\*/.exec(text);
+  if (bw) for (const w of [bw[1], bw[2]]) {
+    cloneForElement(data, 'Fire Break', `${w} Break`, canonElement(w));
+    cloneForElement(data, 'Fire Wall', `${w} Wall`, canonElement(w));
+  }
+  // GM-only ailment
+  const mad = blocks.find(b => b.type === 'heading' && /^madness$/i.test(b.text));
+  if (mad) data.gmAilments = ['Madness'];
+}
+
+function cloneForElement(data, fromName, toName, element) {
+  const src = data.skills.get(fromName.toLowerCase());
+  if (!src) return;
+  const s = JSON.parse(JSON.stringify(src));
+  s.name = toName; s.element = element; s.gmOnly = true; s.source = 'gm-notes';
+  s.effect = (s.effect || '').replace(/\bFire\b/g, toName.split(' ').slice(-2, -1)[0] || element);
+  data.skills.set(toName.toLowerCase(), s);
+}
+
+/** An innate by name, including "<element> Enhancer"-style family entries. */
+export function getInnate(data, name) {
+  if (!name) return null;
+  const exact = data.innates.get(name.toLowerCase());
+  if (exact) return exact;
+  const words = name.split(' ');
+  const el = canonElement(words[0]);
+  const fam = data.innateFamilies.get(words.slice(1).join(' ').toLowerCase());
+  if (fam) return { name, owners: fam.owners, effect: fam.effect, family: fam.family, element: el || words[0] };
+  return null;
+}
+
+// ---------- entry point ----------
+
+export async function loadRules(fetchText) {
+  const texts = {};
+  for (const [k, path] of Object.entries(RULE_FILES)) texts[k] = await fetchText(path);
+  return buildData(texts);
+}
+
+export function buildData(texts) {
+  const blocks = Object.fromEntries(Object.entries(texts).map(([k, t]) => [k, parseMarkdown(t || '')]));
+  const issues = [];
+  const data = {
+    skills: new Map(), demons: new Map(), innates: new Map(), innateFamilies: new Map(), items: new Map(), origins: new Map(),
+    shapes: new Map(), gmAilments: [], issues,
+  };
+  parseSkillTables(blocks.skills, data, issues, { file: 'Skills tab' });
+  // Healing and setup skills live on the main tab.
+  parseSkillTables(blocks.core.filter(b => b.type !== 'table' || b.path.some(p => /^healing and setup/i.test(p))), data, issues, { file: 'Main tab' });
+  for (const s of data.skills.values()) if (s.source.startsWith('Main tab')) {
+    if (/^charge$|^concentrate$/i.test(s.name)) s.kind = 'support';
+    else s.kind = 'recovery';
+  }
+  parseSkillTables(blocks.gm, data, issues, { gmOnly: true, file: 'GM Notes' });
+  parseDemons(blocks.demons, blocks.cards, data, issues);
+  parseGmDemons(blocks.gm, data, issues);
+  parseItems(blocks.core, data);
+  parseOrigins(blocks.core, data);
+  parseGmExtras(blocks.gm, data);
+  // "Same as Beatdown, but ..." borrows that skill's dice.
+  for (const s of data.skills.values()) {
+    const same = /^same as ([^,]+)/i.exec(s.damage ? '' : (s.damageText || ''));
+    if (same) { const src = data.skills.get(same[1].trim().toLowerCase()); if (src?.damage) s.damage = { ...src.damage, text: s.damageText, borrowed: src.name }; }
+  }
+  data.rosterCount = [...data.demons.values()].filter(d => !d.gmOnly).length;
+  return data;
+}

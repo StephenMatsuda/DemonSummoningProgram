@@ -1,0 +1,183 @@
+// Skill panel: what to roll and against what, switches for things the app can't know, the target's
+// Defense stages, a Use button that takes the MP and rolls everything, and the breakdown of the result.
+
+import { html, raw, esc, toast } from './dom.js';
+import { resolveSkill } from '../engine/resolve.js';
+import { innateEffects, passiveEffects } from '../engine/effects.js';
+import { getInnate } from '../rules/parse.js';
+import { maxHp, passivesOf, innateOf, allCombatants } from '../model.js';
+import { supportEffect, applySupport, changeHp, changeMp } from '../apply.js';
+
+const AFFS = ['Weak', 'Neutral', 'Resist', 'Null', 'Repel', 'Drain'];
+const TARGET_AILMENTS = ['Burning', 'Shock', 'Frozen', 'Sleep', 'Mirage', 'Poison', 'Charm', 'Confusion'];
+
+let fieldModCache = null;
+/** Every "while on the field, allies…" innate in the rules, as switches. */
+function allFieldMods(data) {
+  if (fieldModCache) return fieldModCache;
+  const seen = new Map();
+  const names = new Set([...data.demons.values()].filter(d => !d.gmOnly).map(d => d.innate).filter(Boolean));
+  for (const n of names) {
+    const inn = getInnate(data, n);
+    for (const m of innateEffects(inn).fieldMods) if (!seen.has(m.source)) seen.set(m.source, m);
+  }
+  fieldModCache = [...seen.values()].sort((a, b) => a.source.localeCompare(b.source));
+  return fieldModCache;
+}
+
+function attackerOf(c, data) {
+  return {
+    name: c.name, level: c.level, stats: c.stats, buffs: c.buffs, ailments: c.ailments, ongoing: c.ongoing,
+    passives: passivesOf(c, data), innate: innateOf(c, data), hp: c.hp, maxHp: maxHp(c, data), attackType: c.attackType,
+  };
+}
+
+export function renderSkillPanel(el, { c, account, data, skillName, state, rulesText, onChange, onClose }) {
+  const skill = skillName === 'Attack' ? data.skills.get('attack') : data.skills.get(skillName.toLowerCase());
+  if (!skill) { el.innerHTML = `<div class="panel">Unknown skill: ${esc(skillName)}</div>`; return; }
+  state.target ??= { affinity: 'Neutral', defense: 0, ailments: [], ailmentAffinity: 'Neutral', hpState: 'above' };
+  state.switches ??= {};
+  state.ally ??= c.id;
+  const t = state.target;
+  const attacker = attackerOf(c, data);
+  const own = innateEffects(innateOf(c, data));
+  const isPassive = skill.kind === 'passive';
+  const support = !skill.damage && !skill.heal && ['support', 'recovery'].includes(skill.kind) && !/^Almighty\./.test(skill.effect || '');
+  const offensive = !!skill.damage || skill.kind === 'ailment' || /loses \d+d\d+ \+ Ma MP/.test(skill.effect || '') || /killed on a d20/.test(skill.extra || '');
+  const heals = !!skill.heal;
+  const effect = support ? supportEffect(skill) : null;
+  const fieldMods = allFieldMods(data);
+  const ownSwitches = own.mods.filter(m => m.kind === 'switch');
+  const party = allCombatants(account);
+
+  const plan = isPassive ? null : resolveSkill({ skill, attacker, target: cleanTarget(t), switches: state.switches, fieldMods, rulesText, mode: 'plan' });
+  const cost = plan ? plan.mpCost : 0;
+
+  const header = html`
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><b class="mono">${skill.name}</b>
+        <div class="note">${[skill.basicAttack ? `${c.attackType || ''} basic attack` : skill.kind, skill.element, typeof skill.tier === 'number' ? `tier ${skill.tier}` : skill.unique ? 'unique' : '', skill.mp != null ? `${cost} MP` : '', skill.target].filter(Boolean).join(' · ')}</div></div>
+      <button class="btn mini" data-close aria-label="Close">✕</button>
+    </div>
+    ${skill.damageText || skill.damage ? raw(`<div class="mono">${esc(skill.damageText || skill.damage.text)}${skill.hits && skill.hits.text !== '1' ? ` · ${esc(skill.hits.text)} hits` : ''}</div>`) : ''}
+    ${skill.extra ? raw(`<div>${esc(skill.extra)}</div>`) : ''}
+    ${skill.effect && !skill.damage ? raw(`<div>${esc(skill.effect)}</div>`) : ''}`;
+
+  if (isPassive) {
+    const pe = passiveEffects(skill);
+    el.innerHTML = `<div class="panel col skill-panel">${header}<div class="note">${pe.reminder ? 'Always on. The app can\'t calculate this one, so keep it in mind at the table.' : 'Always on. The app applies it automatically.'}</div></div>`;
+    el.querySelector('[data-close]').onclick = onClose;
+    return;
+  }
+
+  const seg = (name, options, value, labels = options) => `<div class="seg">${options.map((o, i) => `<button class="${String(value) === String(o) ? 'on' : ''}" data-set="${name}" data-v="${o}">${labels[i]}</button>`).join('')}</div>`;
+  const targetUi = offensive ? `
+    <details class="targets" ${state.openTarget ? 'open' : ''}><summary class="label">Target</summary>
+      <div class="col" style="margin-top:8px">
+        ${skill.damage ? `<div><div class="note">Affinity to ${esc(skill.element || c.attackType || 'this')}</div>${seg('affinity', AFFS, t.affinity, ['Weak', '—', 'Res', 'Null', 'Rpl', 'Drn'])}</div>
+        <div><div class="note">Target's Defense stages</div>${seg('defense', [-2, -1, 0, 1, 2], t.defense, ['−2', '−1', '0', '+1', '+2'])}</div>` : ''}
+        ${skill.kind === 'ailment' || /secondary|chance/i.test(skill.extra || '') || ['Fire', 'Ice', 'Elec'].includes(skill.element) ? `<div><div class="note">Target's affinity to the ailment</div>${seg('ailmentAffinity', ['Weak', 'Neutral', 'Resist', 'Null'], t.ailmentAffinity, ['Weak', '—', 'Res', 'Null'])}</div>` : ''}
+        <div class="row"><label class="note grow">Target Ag <input class="field small" type="number" inputmode="numeric" data-num="ag" value="${t.ag ?? ''}" placeholder="?"></label>
+          <label class="note grow">Target Lu <input class="field small" type="number" inputmode="numeric" data-num="lu" value="${t.lu ?? ''}" placeholder="?"></label></div>
+        <div class="note">Without Ag and Lu the app shows your totals and you compare at the table.</div>
+        <div><div class="note">Target has</div><div class="chips">${TARGET_AILMENTS.map(a => `<button class="chip ${t.ailments.includes(a) ? 'on' : ''}" data-tail="${a}">${a}</button>`).join('')}</div></div>
+        ${/target's hp/i.test(skill.damageText || '') ? `<div><div class="note">Target's HP</div>${seg('hpState', ['below', 'above', 'full'], t.hpState, ['≤ half', '> half', 'full'])}</div>` : ''}
+      </div></details>` : '';
+
+  const relevantField = fieldMods.filter(m => offensive || heals || support);
+  const switchesUi = (ownSwitches.length || relevantField.length) ? `
+    <details class="targets" ${state.openSwitches ? 'open' : ''}><summary class="label">Situational</summary><div class="list" style="margin-top:8px">
+      ${ownSwitches.map(m => switchRow(`innate:${m.source}`, `${m.label}${m.count ? '' : ''} <span class="dim">(${esc(m.source)})</span>`, state.switches, m.count)).join('')}
+      ${relevantField.map(m => switchRow(`field:${m.source}`, esc(m.label), state.switches)).join('')}
+    </div></details>` : '';
+
+  const allyUi = (heals || (support && !effect.self && !effect.foe)) && !effect?.allAllies ? `
+    <div><div class="note">Who gets it</div><div class="chips">${party.map(p => `<button class="chip ${state.ally === p.id ? 'on' : ''}" data-ally="${p.id}">${esc(p.name)}</button>`).join('')}<button class="chip ${state.ally === 'other' ? 'on' : ''}" data-ally="other">Someone else</button></div></div>` : '';
+
+  const reference = plan.reference.length ? `<div class="reference"><div class="label">What to roll</div>${plan.reference.map(r => `<div class="mono small">${esc(r)}</div>`).join('')}</div>` : '';
+  const enough = c.mp >= cost;
+
+  el.innerHTML = `<div class="panel col skill-panel">${header}${reference}${targetUi}${switchesUi}${allyUi}
+    <button class="btn primary" data-use ${enough && !c.down ? '' : 'disabled'}>Use${cost ? ` (−${cost} MP)` : ''}</button>
+    ${!enough ? `<div class="error">Not enough MP (${c.mp}/${cost}).</div>` : ''}${c.down ? '<div class="error">Down: can\'t act.</div>' : ''}
+    ${state.result ? resultHtml(state.result) : ''}</div>`;
+
+  // ---- wiring
+  el.querySelector('[data-close]').onclick = onClose;
+  el.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; t[k] = ['defense'].includes(k) ? +b.dataset.v : b.dataset.v; state.openTarget = true; rerender(); });
+  el.querySelectorAll('[data-num]').forEach(i => i.onchange = () => { const v = i.value === '' ? undefined : +i.value; t[i.dataset.num] = v; state.openTarget = true; rerender(); });
+  el.querySelectorAll('[data-tail]').forEach(b => b.onclick = () => { const a = b.dataset.tail; t.ailments = t.ailments.includes(a) ? t.ailments.filter(x => x !== a) : [...t.ailments, a]; state.openTarget = true; rerender(); });
+  el.querySelectorAll('[data-sw]').forEach(i => i.onchange = () => { state.switches[i.dataset.sw] = i.type === 'number' ? +i.value : i.checked; state.openSwitches = true; rerender(); });
+  el.querySelectorAll('[data-ally]').forEach(b => b.onclick = () => { state.ally = b.dataset.ally; rerender(); });
+  const use = el.querySelector('[data-use]');
+  if (use) use.onclick = () => doUse();
+  if (state.result) el.querySelector('.result')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  function rerender() { renderSkillPanel(el, { c, account, data, skillName, state, rulesText, onChange, onClose }); }
+
+  function doUse() {
+    if (c.mp < cost) return toast('Not enough MP.');
+    const res = resolveSkill({ skill, attacker: attackerOf(c, data), target: cleanTarget(t), switches: state.switches, fieldMods, rulesText, mode: 'roll' });
+    c.mp -= res.mpCost;
+    const applied = [];
+    // After-effects on the user
+    for (const p of res.post) {
+      if (p.clear) delete c.ongoing[p.clear];
+      if (p.set) { c.ongoing[p.set] = true; applied.push(`${c.name}: ${p.set === 'charge' ? 'Charge' : 'Concentrate'}`); }
+      if (p.gainMp) { changeMp(c, p.gainMp, data); applied.push(`${c.name} regains ${p.gainMp} MP${p.source ? ` (${p.source})` : ''}`); }
+      if (p.healHp) { changeHp(c, p.healHp, data); applied.push(`${c.name} heals ${p.healHp} HP`); }
+    }
+    // Healing and support land on the chosen ally (or on everyone of ours, for all-allies skills)
+    const targets = effect?.allAllies ? [c] : state.ally === 'other' ? [] : [party.find(p => p.id === state.ally) || c];
+    if (res.heal) {
+      for (const p of targets) {
+        if (p.down) { applied.push(`${p.name} is down: healing doesn't revive.`); continue; }
+        if (res.heal.full) { const before = p.hp; p.hp = maxHp(p, data); applied.push(`${p.name}: HP ${before} → ${p.hp}`); }
+        else { const before = p.hp; changeHp(p, res.heal.total, data); applied.push(`${p.name}: HP ${before} → ${p.hp}`); }
+      }
+      if (state.ally === 'other') applied.push(`Tell them: heal ${res.heal.full ? 'to full HP' : res.heal.total}.`);
+      if (effect?.cure) for (const p of targets) applied.push(...applySupport(p, { buffs: {}, ongoing: [], cure: true }, data));
+    }
+    if (support && effect) {
+      const who = effect.self ? [c] : targets;
+      for (const p of who) applied.push(...applySupport(p, effect, data));
+      if (state.ally === 'other' && !effect.self) applied.push('Tell the other player what it does; their phone tracks it.');
+      if (effect.foe) applied.push('Lands on the foe side: the GM tracks it.');
+    }
+    state.result = { ...res, applied };
+    onChange();
+  }
+}
+
+function switchRow(key, labelHtml, switches, count) {
+  if (count) return `<label class="switch"><input type="number" min="0" max="${count}" class="field tiny" data-sw="${esc(key)}" value="${switches[key] || 0}"> ${labelHtml}</label>`;
+  return `<label class="switch"><input type="checkbox" data-sw="${esc(key)}" ${switches[key] ? 'checked' : ''}> ${labelHtml}</label>`;
+}
+
+function cleanTarget(t) {
+  const out = { ...t };
+  if (out.ag === undefined || Number.isNaN(out.ag)) delete out.ag;
+  if (out.lu === undefined || Number.isNaN(out.lu)) delete out.lu;
+  return out;
+}
+
+function resultHtml(r) {
+  const parts = [];
+  if (r.hits.length) {
+    parts.push(`<div class="hits">${r.hits.map((h, i) => `<div class="hit ${h.hit === false ? 'miss' : ''}">
+      <span class="mono">${r.hits.length > 1 ? `Hit ${i + 1}: ` : ''}d20 <b>${h.natural}</b> → ${h.total}</span>
+      <span>${h.hit === false ? 'MISS' : h.hit === null ? 'compare' : 'HIT'}${h.crit ? ' · CRIT' : ''}${h.instakill ? ' · INSTAKILL' : ''}</span>
+      ${h.diceText ? `<span class="dim mono small">${esc(h.diceText)}: ${h.dice.map(d => d.value).join(' + ')}</span>` : ''}</div>`).join('')}</div>`);
+  }
+  if (r.damage) parts.push(`<div class="big">${r.damage.total}<small> ${esc(r.damage.element || '')} damage${r.damage.affinity && r.damage.affinity !== 'Neutral' ? ` (${esc(r.damage.affinity)})` : ''}</small></div>`);
+  else if (r.hits.length && r.hits.every(h => h.hit === false)) parts.push('<div class="big">Miss</div>');
+  if (r.heal) parts.push(`<div class="big">${r.heal.full ? 'Full' : r.heal.total}<small> HP healed</small></div>`);
+  if (r.lines.length) parts.push(`<div class="breakdown">${r.lines.map(l => `<div><span>${esc(l.label)}</span><b>${esc(String(l.value))}</b></div>`).join('')}</div>`);
+  for (const a of r.ailments) {
+    const verdict = a.landed === true ? 'lands' : a.landed === false ? "doesn't land" : 'compare';
+    parts.push(`<div class="ailment-line"><b>${esc(a.ailment)}</b>${a.picked ? ` (d6 ${a.picked})` : ''}: ${a.natural != null ? `d20 ${a.natural} → ${a.total}${a.vs != null ? ` vs ${a.vs}` : ' vs 10 + target Lu'}` : ''} <b>${verdict}</b>${a.why ? ` <span class="dim">${esc(a.why)}</span>` : ''}${a.dot && a.landed !== false ? `<div class="dim small">${esc(a.dot)}</div>` : ''}</div>`);
+  }
+  for (const n of r.notes) parts.push(`<div class="note">${esc(n)}</div>`);
+  for (const a of r.applied || []) parts.push(`<div class="applied">✓ ${esc(a)}</div>`);
+  return `<div class="result">${parts.join('')}</div>`;
+}

@@ -1,0 +1,33 @@
+// Local save: each phone keeps its accounts and everything on them in local storage.
+// Every read and write is guarded, so the app still runs if storage is blocked (then nothing is kept).
+
+const KEY_LIST = 'comp.accounts';
+const KEY_SAVE = name => `comp.save.${name.toLowerCase()}`;
+const KEY_LAST = 'comp.last';
+const KEY_BOOTED = 'comp.booted';
+
+function get(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } }
+
+export function listAccounts() {
+  try { return JSON.parse(get(KEY_LIST) || '[]'); } catch { return []; }
+}
+
+export function loadAccount(name) {
+  try { return JSON.parse(get(KEY_SAVE(name)) || 'null'); } catch { return null; }
+}
+
+/** Saves the account and bumps its version number (used when uploading to the mailbox). */
+export function saveAccount(account) {
+  account.version = (account.version || 0) + 1;
+  account.savedAt = new Date().toISOString();
+  const ok = set(KEY_SAVE(account.name), JSON.stringify(account));
+  const names = listAccounts();
+  if (!names.some(n => n.toLowerCase() === account.name.toLowerCase())) { names.push(account.name); set(KEY_LIST, JSON.stringify(names)); }
+  set(KEY_LAST, account.name);
+  return ok;
+}
+
+export function lastAccount() { return get(KEY_LAST); }
+export function hasBooted() { return get(KEY_BOOTED) === '1'; }
+export function markBooted() { set(KEY_BOOTED, '1'); }

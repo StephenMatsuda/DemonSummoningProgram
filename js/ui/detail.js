@@ -1,0 +1,221 @@
+// Detail screen: the same for the character and each demon.
+// Top to bottom: back + rest, name and level, HP/MP, picture + stats, element bar, innate, skills,
+// then the condition grid. Tapping a skill swaps the grid for the skill panel; tapping a stat opens a check.
+
+import { mount, html, raw, esc, demonPic, characterPic, dialog, toast } from './dom.js';
+import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
+import { STATS, BAR_ELEMENTS, AILMENTS } from '../rules/constants.js';
+import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
+import { renderSkillPanel } from './skillpanel.js';
+import { checkBonuses, rollCheck, CHECK_TARGETS } from '../engine/oocheck.js';
+
+const AFF_SHORT = { Weak: 'Wk', Neutral: '–', Resist: 'Res', Null: 'Nul', Repel: 'Rpl', Drain: 'Drn' };
+const ONGOING_KEYS = ['charge', 'concentrate', 'taunt', 'tetrakarn', 'makarakarn', 'criticalEye', 'hygeianCup'];
+const WALL_CYCLE = [null, 'Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark'];
+
+export function showDetail({ account, data, id, save, onBack, rulesText }) {
+  const c = allCombatants(account).find(x => x.id === id);
+  if (!c) return onBack();
+  const isChar = c.kind === 'character';
+  const view = { mode: 'grid', skill: null, stat: null, check: { on: {}, tn: 15 }, panel: {} };
+  const hidden = Object.entries(account.unlocked || {}).filter(([, v]) => v).map(([k]) => k);
+
+  let firstRender = true;
+  const render = () => {
+    const keepScroll = !firstRender; firstRender = false;
+    const hpMax = maxHp(c, data), mpMax = maxMp(c, data);
+    const aff = affinities(c, data);
+    const innate = innateOf(c, data);
+    const skills = skillObjects(c, data);
+    const slots = slotsFor(c.level);
+    const barEls = [...BAR_ELEMENTS, ...hidden.filter(h => h === 'Psy' || h === 'Nuclear')];
+    const reserve = barEls.length < 10 ? '<div class="el-box reserve" aria-hidden="true"></div>' : '';
+
+    mount(html`
+      <div class="screen detail">
+        <div class="topbar">
+          <button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button>
+          <h1>${c.name} <span class="dim">Lv ${c.level}</span></h1>
+          <button class="btn" data-act="rest">Rest</button>
+        </div>
+        ${c.down ? raw(`<div class="down-banner">${isChar ? 'DYING: an ally must revive you before the end of the next enemy round.' : 'KNOCKED OUT: switch in someone else. A rest or a revive brings it back.'}</div>`) : ''}
+
+        <div class="panel hpmp">
+          ${raw(meter('HP', c.hp, hpMax, 'hp'))}
+          ${raw(meter('MP', c.mp, mpMax, 'mp'))}
+        </div>
+
+        <div class="pic-stats">
+          <div class="big-pic" ${isChar ? 'data-act="pic" role="button" aria-label="Change picture"' : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
+          <div class="stats">${raw(STATS.map(s => `<button class="stat ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}"><span class="label">${s}</span><b>${c.stats[s]}</b></button>`).join(''))}</div>
+        </div>
+
+        <div class="el-bar">${raw(barEls.map(e => `<div class="el-box ${aff[e].toLowerCase()}" title="${e}: ${aff[e]}">
+          <span class="el-name">${elIcon(e)}</span><span class="el-aff">${AFF_SHORT[aff[e]]}</span></div>`).join('') + reserve)}</div>
+
+        <div class="panel innate">
+          <div class="label">Innate</div>
+          <div><b>${innate ? innate.name : '–'}</b>${innate?.effect ? raw(`: ${esc(innate.effect)}`) : ''}</div>
+        </div>
+
+        <div class="label" style="margin:14px 0 6px">Skills ${skills.length}/${slots}</div>
+        <div class="skill-list">
+          <button class="skill-row ${view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''}" data-act="skill" data-n="Attack">
+            <span>Attack</span><small>${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · 1d4 + St</small></button>
+          ${raw(skills.map(s => `<button class="skill-row ${view.mode === 'skill' && view.skill === s.name ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
+            <span>${esc(s.name)}</span><small>${esc(tag(s))}</small></button>`).join(''))}
+          ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}
+        </div>
+
+        <div id="lower">${raw(view.mode === 'skill' ? '' : view.mode === 'stat' ? statPanel() : grid())}</div>
+      </div>`, actions, { keepScroll });
+    if (view.mode === 'skill') {
+      renderSkillPanel(document.getElementById('lower'), {
+        c, account, data, skillName: view.skill, state: view.panel, rulesText,
+        onChange: () => { save(); render(); },
+        onClose: () => { view.mode = 'grid'; render(); },
+      });
+    }
+  };
+
+  const meter = (label, v, max, cls) => `
+    <div class="meter ${cls}">
+      <span class="label">${label}</span>
+      <div class="bar ${cls === 'mp' ? 'mp' : ''}"><i style="width:${Math.round(100 * Math.max(0, v) / Math.max(1, max))}%"></i></div>
+      <button class="btn mini" data-act="dec" data-k="${cls}" aria-label="${label} −1">−</button>
+      <button class="num" data-act="set" data-k="${cls}">${v}/${max}</button>
+      <button class="btn mini" data-act="inc" data-k="${cls}" aria-label="${label} +1">+</button>
+    </div>`;
+
+  const grid = () => {
+    const buffs = ['Attack', 'Defense', 'Accuracy'].map(k => {
+      const v = c.buffs[k] || 0;
+      return `<div class="cond buff ${v > 0 ? 'up' : v < 0 ? 'down' : ''}">
+        <span class="cname">${k === 'Accuracy' ? 'Acc/Eva' : k}</span><b>${v > 0 ? '+' : ''}${v}</b>
+        <span class="steppers"><button data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>`;
+    }).join('');
+    const ailmentList = [...AILMENTS, ...(hidden.includes('Psy') ? ['Madness'] : [])];
+    const ails = ailmentList.map(a => `<button class="cond ${c.ailments.includes(a) ? 'on ail' : ''}" data-act="ail" data-a="${a}">${a}</button>`).join('');
+    const ongoing = ONGOING_KEYS.map(k => `<button class="cond ${c.ongoing[k] ? 'on' : ''}" data-act="ongo" data-k="${k}">${ONGOING_LABEL[k]}</button>`).join('');
+    const wall = `<button class="cond ${c.ongoing.wall ? 'on' : ''}" data-act="wall" data-k="wall">${c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall'}</button>`;
+    const brk = `<button class="cond ${c.ongoing.broken ? 'on ail' : ''}" data-act="wall" data-k="broken">${c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break'}</button>`;
+    return `<div class="label" style="margin:14px 0 6px">Conditions</div><div class="cond-grid">${buffs}${ails}${ongoing}${wall}${brk}</div>`;
+  };
+
+  const statPanel = () => {
+    const s = view.stat;
+    const bonuses = checkBonuses(c, data, s);
+    const total = c.stats[s] + bonuses.filter(b => b.auto || view.check.on[b.key]).reduce((a, b) => a + b.value, 0);
+    const r = view.check.result;
+    return `<div class="panel col skill-panel">
+      <div class="row" style="justify-content:space-between"><b class="mono">${s} check</b><button class="btn mini" data-act="closeStat">✕</button></div>
+      <div class="note">${STAT_COVERS[s]}</div>
+      <div class="mono">Roll d20 + ${total}</div>
+      <div class="list">${bonuses.map(b => b.auto
+        ? `<div class="note">+${b.value} ${esc(b.label)}</div>`
+        : `<label class="switch"><input type="checkbox" data-in="checkOn" data-k="${esc(b.key)}" ${view.check.on[b.key] ? 'checked' : ''}> +${b.value} ${esc(b.label)}</label>`).join('') || '<div class="note">No skills add to this check.</div>'}</div>
+      <div class="label">Target number</div>
+      <div class="chips">${CHECK_TARGETS.map(([n, l]) => `<button class="chip ${view.check.tn === n ? 'on' : ''}" data-act="tn" data-n="${n}">${n} ${l}</button>`).join('')}</div>
+      <button class="btn primary" data-act="rollCheck">Roll</button>
+      ${r ? `<div class="result ${r.total >= view.check.tn ? 'good' : 'bad'}"><div class="big">${r.total}</div>
+        <div class="mono">d20 ${r.natural}${r.parts.map(p => ` ${p.value >= 0 ? '+' : '−'} ${Math.abs(p.value)} ${esc(p.label.split(' (')[0])}`).join('')}</div>
+        <div>${r.total >= view.check.tn ? 'Success' : 'Failure'} against ${view.check.tn}</div></div>` : ''}
+    </div>`;
+  };
+
+  const askNumber = async (label, current, max) => {
+    const v = await dialog({ title: `Set ${label}`, body: `<input id="num-in" class="field" type="number" inputmode="numeric" min="0" max="${max}" value="${current}">`, buttons: [{ label: 'Cancel', value: null }, { label: 'Set', value: 'ok', primary: true }] });
+    if (v !== 'ok') return null;
+    const n = parseInt(dialog.values['num-in'] ?? '', 10);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const actions = {
+    back: () => onBack(),
+    rest: async () => {
+      const ok = await dialog({ title: `Rest ${c.name}?`, body: '<p>Full HP and MP, ailments cleared, and a knocked-out demon is revived. Only this one character.</p>', buttons: [{ label: 'Cancel', value: false }, { label: 'Rest', value: true, primary: true }] });
+      if (ok) { rest(c, data); save(); render(); toast(`${c.name} rested.`); }
+    },
+    dec: el => { el.dataset.k === 'hp' ? changeHp(c, -1, data) : changeMp(c, -1, data); save(); render(); },
+    inc: el => { if (el.dataset.k === 'hp') { if (c.down && c.hp === 0) return toast('Down: only a revive or a rest brings it back.'); changeHp(c, 1, data); } else changeMp(c, 1, data); save(); render(); },
+    set: async el => {
+      const k = el.dataset.k, max = k === 'hp' ? maxHp(c, data) : maxMp(c, data);
+      const n = await askNumber(k.toUpperCase(), c[k], max);
+      if (n == null) return;
+      if (k === 'hp') { if (c.down && n > 0) c.down = false; c.hp = Math.max(0, Math.min(max, n)); if (c.hp === 0) c.down = true; }
+      else c.mp = Math.max(0, Math.min(max, n));
+      save(); render();
+    },
+    pic: () => pickImage(c, () => { save(); render(); }),
+    stat: el => { view.mode = view.mode === 'stat' && view.stat === el.dataset.s ? 'grid' : 'stat'; view.stat = el.dataset.s; view.check.result = null; render(); },
+    closeStat: () => { view.mode = 'grid'; render(); },
+    checkOn: el => { view.check.on[el.dataset.k] = el.checked; render(); },
+    tn: el => { view.check.tn = +el.dataset.n; render(); },
+    rollCheck: () => {
+      view.check.result = rollCheck(c, data, view.stat, view.check.on);
+      if (view.check.result.usedCriticalEye) { delete c.ongoing.criticalEye; save(); }
+      render();
+    },
+    skill: el => {
+      const n = el.dataset.n;
+      if (view.mode === 'skill' && view.skill === n) { view.mode = 'grid'; } else { view.mode = 'skill'; view.skill = n; view.panel = {}; }
+      render();
+      if (view.mode === 'skill') document.getElementById('lower')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    buff: el => { const k = el.dataset.k; c.buffs[k] = Math.max(-2, Math.min(2, (c.buffs[k] || 0) + +el.dataset.d)); save(); render(); },
+    ail: el => { const a = el.dataset.a; c.ailments = c.ailments.includes(a) ? c.ailments.filter(x => x !== a) : [...c.ailments, a]; save(); render(); },
+    ongo: el => { const k = el.dataset.k; if (c.ongoing[k]) delete c.ongoing[k]; else c.ongoing[k] = true; save(); render(); },
+    wall: el => {
+      const k = el.dataset.k; const i = WALL_CYCLE.indexOf(c.ongoing[k] || null);
+      const next = WALL_CYCLE[(i + 1) % WALL_CYCLE.length];
+      if (next) c.ongoing[k] = next; else delete c.ongoing[k];
+      save(); render();
+    },
+  };
+  render();
+}
+
+const STAT_COVERS = {
+  St: 'Physical acts: forcing a door, lifting, climbing, holding someone down.',
+  Vi: 'Passive endurance: poison gas, cold, heat, hunger, staying awake.',
+  Ma: 'Knowledge and negotiation: recalling lore, reading a ritual, talking a demon round.',
+  Ag: 'Physical acts that need dexterity: sneaking, balancing, catching, picking a lock, throwing.',
+  Lu: 'Seeing and finding things: spotting an ambush, searching a room, finding the way.',
+};
+
+function tag(s) {
+  const bits = [];
+  if (s.kind === 'passive') bits.push('Passive');
+  else if (s.element) bits.push(s.element);
+  else bits.push(cap(s.kind || ''));
+  if (s.mp != null) bits.push(`${s.mp} MP`);
+  return bits.join(' · ');
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Element icon: the image file if present, else a short label. */
+function elIcon(e) {
+  const short = { Slash: 'Sla', Thrust: 'Thr', Bludgeon: 'Blu', Fire: 'Fir', Ice: 'Ice', Elec: 'Ele', Force: 'For', Light: 'Lig', Dark: 'Dar', Psy: 'Psy', Nuclear: 'Nuc' }[e] || e;
+  return `<span class="el-ph">${short}<img src="images/elements/${e.toLowerCase()}.png" alt="" style="visibility:hidden" onload="this.style.visibility='visible'" onerror="this.remove()"></span>`;
+}
+
+/** Lets the player pick a PNG or JPG for their character; stored shrunk to 256 px. */
+function pickImage(c, done) {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/png,image/jpeg';
+  input.onchange = () => {
+    const f = input.files?.[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const size = 256, cv = document.createElement('canvas');
+      const s = Math.min(img.width, img.height);
+      cv.width = cv.height = size;
+      cv.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      c.image = cv.toDataURL('image/jpeg', 0.85);
+      URL.revokeObjectURL(img.src); done();
+    };
+    img.onerror = () => toast('That file could not be read as a picture.');
+    img.src = URL.createObjectURL(f);
+  };
+  input.click();
+}

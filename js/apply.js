@@ -1,0 +1,153 @@
+// What a support, recovery or item effect does to one of the player's own combatants.
+// Effects on foes (debuffs, Breaks) aren't tracked: the app only keeps the player's own side.
+
+import { maxHp, maxMp } from './model.js';
+import { rollList, diceText } from './engine/dice.js';
+
+const clampStage = v => Math.max(-2, Math.min(2, v));
+
+/**
+ * Reads a support/recovery skill's effect into things the app can do to an ally.
+ * Returns {buffs:{Attack:+1}, ongoing:['charge'], cure:true, revive:'half'|'full', fullHeal, allAllies, self, foe, text}
+ */
+export function supportEffect(skill) {
+  const t = `${skill.effect || ''}`;
+  const name = skill.name;
+  const e = { buffs: {}, ongoing: [], text: t };
+  const target = (skill.target || '').toLowerCase();
+  e.self = /^self$/.test(target);
+  e.allAllies = /all allies/.test(target);
+  e.foe = /foe/.test(target) || /^remove all buffs/i.test(t);
+  let m;
+  const stage = (kind, v) => { e.buffs[kind] = (e.buffs[kind] || 0) + v; };
+  if ((m = /^(Attack|Defense) ([+−-])(\d) stage/.exec(t))) stage(m[1], (m[2] === '+' ? 1 : -1) * +m[3]);
+  if ((m = /Accuracy and Evasion ([+−-])(\d) stage/.exec(t))) stage('Accuracy', (m[1] === '+' ? 1 : -1) * +m[2]);
+  if ((m = /^All three ([+−-])(\d) stage/.exec(t))) ['Attack', 'Defense', 'Accuracy'].forEach(k => stage(k, (m[1] === '+' ? 1 : -1) * +m[2]));
+  if (/plus Rakukaja on yourself/i.test(t)) stage('Defense', 1);
+  if (/^Remove all debuffs/i.test(t)) e.clearDebuffs = true;
+  if (/^Remove all buffs/i.test(t)) e.clearBuffs = true;
+  if (/^charge$/i.test(name) || /^Charge, cast on an ally/.test(t)) e.ongoing.push('charge');
+  if (/^concentrate$/i.test(name) || /^Concentrate, cast on an ally/.test(t)) e.ongoing.push('concentrate');
+  if (/next physical attack gets \+3 crit range/i.test(t)) e.ongoing.push('criticalEye');
+  if (/next healing skill rolls its dice twice/i.test(t)) e.ongoing.push('hygeianCup');
+  if (/^Taunt\b|the GM targets you/i.test(t) || /^taunt/i.test(name)) e.ongoing.push('taunt');
+  if (/^Repels the next non-Almighty physical hit/.test(t)) e.ongoing.push('tetrakarn');
+  if (/^Repels the next non-Almighty magic hit/.test(t)) e.ongoing.push('makarakarn');
+  if ((m = /^Raises the ally's affinity/.exec(t))) e.wall = name.split(' ')[0];
+  if (/cure all ailments|cure its ailments|cure every ailment/i.test(t)) e.cure = true;
+  if (/^Revive .* at half/i.test(t)) e.revive = 'half';
+  if (/^Revive .* at full/i.test(t)) e.revive = 'full';
+  if (/to full HP/i.test(t) && !/revive/i.test(t)) e.fullHeal = true;
+  return e;
+}
+
+/** Applies a support effect to one own combatant. Returns lines describing what changed. */
+export function applySupport(c, e, data) {
+  const out = [];
+  if (e.revive) {
+    if (!c.down) out.push(`${c.name} wasn't down.`);
+    else { c.down = false; c.hp = e.revive === 'full' ? maxHp(c, data) : Math.floor(maxHp(c, data) / 2); out.push(`${c.name} is back with ${c.hp} HP.`); }
+  }
+  for (const [k, v] of Object.entries(e.buffs)) {
+    c.buffs[k] = clampStage((c.buffs[k] || 0) + v);
+    out.push(`${c.name}: ${k === 'Accuracy' ? 'Accuracy/Evasion' : k} ${c.buffs[k] > 0 ? '+' : ''}${c.buffs[k]}`);
+  }
+  if (e.clearDebuffs) { for (const k of Object.keys(c.buffs)) if (c.buffs[k] < 0) c.buffs[k] = 0; out.push(`${c.name}: debuffs removed`); }
+  for (const o of e.ongoing) { c.ongoing[o] = true; out.push(`${c.name}: ${ONGOING_LABEL[o] || o}`); }
+  if (e.wall) { c.ongoing.wall = e.wall; out.push(`${c.name}: ${e.wall} Wall`); }
+  if (e.cure) {
+    const keep = c.ailments.filter(a => a === 'Mud' || a === 'Shroud');
+    if (c.ailments.length !== keep.length) out.push(`${c.name}: ailments cured${keep.length ? ` (not ${keep.join(', ')})` : ''}`);
+    c.ailments = keep;
+  }
+  if (e.fullHeal && !c.down) { c.hp = maxHp(c, data); out.push(`${c.name}: full HP`); }
+  return out;
+}
+
+export const ONGOING_LABEL = {
+  charge: 'Charge', concentrate: 'Concentrate', criticalEye: 'Critical Eye', hygeianCup: 'Hygeian Cup',
+  taunt: 'Taunt', tetrakarn: 'Tetrakarn', makarakarn: 'Makarakarn',
+};
+
+/** HP change with the rules for 0 HP: a demon is knocked out, the character is Dying. */
+export function changeHp(c, delta, data, { overMax = false } = {}) {
+  const max = maxHp(c, data);
+  c.hp = Math.max(0, c.hp + delta);
+  if (!overMax) c.hp = Math.min(max, c.hp);
+  if (c.hp === 0) c.down = true;
+  return c.hp;
+}
+export function changeMp(c, delta, data) {
+  c.mp = Math.max(0, Math.min(maxMp(c, data), c.mp + delta));
+  return c.mp;
+}
+
+/** Rest: full HP and MP, ailments cleared, a knocked-out demon revived. */
+export function rest(c, data) {
+  c.hp = maxHp(c, data); c.mp = maxMp(c, data); c.ailments = []; c.down = false;
+}
+
+// ---------- items ----------
+
+/**
+ * Reads an item's effect. Returns {heal:{count,size}|'quarter'|'full', mp:{count,size}|'full', cure, shard:{element}, overMax, extra}
+ */
+export function itemEffect(item) {
+  const t = item.effect || '';
+  const e = { text: t };
+  let m;
+  if ((m = /Heal 1 ally (\d+)d(\d+) HP/.exec(t))) e.heal = { count: +m[1], size: +m[2] };
+  if (/Heal 1 ally a quarter of its max HP/.test(t)) e.heal = 'quarter';
+  if (/Heal 1 ally to full HP/.test(t) || /regains all its HP/.test(t)) e.heal = 'full';
+  if ((m = /regains (\d+)d(\d+) MP/.exec(t))) e.mp = { count: +m[1], size: +m[2] };
+  if (/regains all its MP|all its HP and MP/.test(t)) e.mp = 'full';
+  if (/all its HP and MP/.test(t)) e.heal = 'full';
+  if (/even past its max HP/.test(t)) e.overMax = true;
+  if ((m = /Then roll d6: (.+)$/.exec(t))) e.after = m[1];
+  if (/Cure every ailment/.test(t)) { e.cure = true; e.allAllies = /every ally on the field/.test(t); }
+  if (/^Revive/.test(t)) e.revive = /half/.test(t) ? 'half' : 'full';
+  if ((m = /^(\d+)d(\d+) damage of that element/.exec(t)) || /^The same, in Light or Dark/.test(t)) e.shard = { count: 2, size: 6, element: item.element };
+  return e;
+}
+
+/** Uses an item on one own combatant (or rolls a shard). Returns {lines, rolls}. */
+export function useItem(item, target, data) {
+  const e = itemEffect(item);
+  const lines = [];
+  if (e.shard) {
+    const hit = rollList([20]);
+    const dmg = rollList(Array(e.shard.count).fill(e.shard.size));
+    lines.push(`To hit: d20 ${hit.total} + Ag (whoever throws it) vs each target's Evasion`);
+    lines.push(`${diceText(Array(e.shard.count).fill(e.shard.size))} ${e.shard.element} damage: ${dmg.total} (no stat added)`);
+    if (['Light', 'Dark'].includes(e.shard.element)) lines.push('The Light and Dark instakill rule applies.');
+    lines.push("Everyone inside the element's tier 1 shape is hit, allies too.");
+    return { lines };
+  }
+  if (!target) return { lines: ['Pick who gets it.'] };
+  if (e.revive) { lines.push(...applySupport(target, { buffs: {}, ongoing: [], revive: e.revive }, data)); return { lines }; }
+  if (target.down) return { lines: [`${target.name} is down: only a revive helps.`], blocked: true };
+  if (e.heal) {
+    const max = maxHp(target, data);
+    let amount;
+    if (e.heal === 'full') amount = max;
+    else if (e.heal === 'quarter') amount = Math.floor(max / 4);
+    else { const r = rollList(Array(e.heal.count).fill(e.heal.size)); amount = r.total; lines.push(`Rolled ${e.heal.count}d${e.heal.size}: ${r.total}`); }
+    const before = target.hp;
+    changeHp(target, amount, data, { overMax: e.overMax });
+    lines.push(`${target.name}: HP ${before} → ${target.hp}`);
+  }
+  if (e.mp) {
+    const before = target.mp;
+    const amount = e.mp === 'full' ? maxMp(target, data) : rollList(Array(e.mp.count).fill(e.mp.size)).total;
+    changeMp(target, amount, data);
+    lines.push(`${target.name}: MP ${before} → ${target.mp}`);
+  }
+  if (e.cure) lines.push(...applySupport(target, { buffs: {}, ongoing: [], cure: true }, data));
+  if (e.after) {
+    const d6 = rollList([6]).total;
+    const table = e.after;
+    lines.push(`Afterwards d6: ${d6} (${table})`);
+    if (e.overMax) lines.push('The extra HP above max lasts until the fight ends.');
+  }
+  return { lines };
+}

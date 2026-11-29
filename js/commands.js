@@ -1,0 +1,260 @@
+// Admin commands: parsing, checking (before sending) and applying (on the player's phone).
+// Format: /command "player" arguments. Names with spaces are fine: the app matches them against the rules.
+//
+//   /level "player" [n]                     /demon "player" demon level [skill, skill]
+//   /remove "player" demon                  /item "player" item [n]      /take "player" item [n]
+//   /macca "player" ±n                      /hp "player" ±n [who]        /mp "player" ±n [who]
+//   /skill "player" [who] skill             /slot "player"               /bag "player" n
+//   /rest "player" [who]                    /get "player"                /set "player" (edited save)
+//   /msg "player" text                      /players                     /help
+
+import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount } from './model.js';
+import { rest, changeHp, changeMp } from './apply.js';
+import { HIDDEN_ELEMENTS } from './rules/constants.js';
+
+export const HELP = [
+  ['/level "player" [n]', 'Gives n levels, or 1'],
+  ['/demon "player" demon level [skills]', 'Gives a demon at that level, optionally with named skills (comma-separated)'],
+  ['/remove "player" demon', 'Takes a demon away'],
+  ['/item "player" item [n]', 'Gives items, as far as the bag has room'],
+  ['/take "player" item [n]', 'Takes items away'],
+  ['/macca "player" ±n', 'Gives or takes Macca'],
+  ['/hp "player" ±n [who]', 'Gives or takes HP from the character or a named demon'],
+  ['/mp "player" ±n [who]', 'Gives or takes MP from the character or a named demon'],
+  ['/skill "player" [who] skill', 'Offers a unique skill'],
+  ['/slot "player"', 'Opens the next demon slot'],
+  ['/bag "player" n', 'Sets how many items the bag holds'],
+  ['/rest "player" [who]', 'Rests a character (everyone if nobody is named)'],
+  ['/get "player"', "Shows the player's whole set from their latest upload, in an editor"],
+  ['/set "player"', 'Sends the edited set back (from the /get editor)'],
+  ['/msg "player" text', "Pops up a message on the player's phone"],
+  ['/players', 'Lists all accounts'],
+  ['/help', 'Lists all commands'],
+];
+
+const NEEDS_PLAYER = ['level', 'demon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'get', 'set', 'msg'];
+
+/** Splits '/cmd "player" rest' into parts. */
+export function splitCommand(text) {
+  const t = text.trim().replace(/[“”„]/g, '"');
+  const m = /^\/(\w+)\s*(?:"([^"]+)")?\s*([\s\S]*)$/.exec(t);
+  if (!m) return null;
+  return { name: m[1].toLowerCase(), player: m[2] ? m[2].trim() : null, rest: (m[3] || '').trim() };
+}
+
+/** Longest name at the start of `text` found in `map` (a Map keyed by lowercase name). */
+function matchPrefix(text, map) {
+  const words = text.split(/\s+/);
+  for (let n = words.length; n > 0; n--) {
+    const cand = words.slice(0, n).join(' ');
+    const hit = map.get(cand.toLowerCase());
+    if (hit) return { item: hit, rest: words.slice(n).join(' ').trim() };
+  }
+  return null;
+}
+function matchSuffix(text, map) {
+  const words = text.split(/\s+/);
+  for (let n = 0; n < words.length; n++) {
+    const cand = words.slice(n).join(' ');
+    const hit = map.get(cand.toLowerCase());
+    if (hit) return { item: hit, before: words.slice(0, n).join(' ').trim() };
+  }
+  return null;
+}
+
+/**
+ * Checks a command before it's sent. `players` = known account names; `saves` = {name: save} (latest uploads).
+ * Returns {ok, error, cmd} where cmd = {name, player, args}.
+ */
+export function parseCommand(text, data, { players = null, saves = {} } = {}) {
+  const s = splitCommand(text);
+  if (!s) return { ok: false, error: 'Commands start with / — type /help for the list.' };
+  const known = HELP.some(([h]) => h.startsWith(`/${s.name} `) || h === `/${s.name}`) || ['hp', 'mp'].includes(s.name);
+  if (!known) return { ok: false, error: `Unknown command /${s.name}. Type /help.` };
+  if (NEEDS_PLAYER.includes(s.name)) {
+    if (!s.player) return { ok: false, error: `Put the player's name in quotes: /${s.name} "Name" …` };
+    if (players && !players.some(p => p.toLowerCase() === s.player.toLowerCase())) return { ok: false, error: `No account called "${s.player}". /players lists them.` };
+    if (players) s.player = players.find(p => p.toLowerCase() === s.player.toLowerCase());
+  }
+  const save = s.player ? saves[s.player] : null;
+  const whoOk = who => {
+    if (!who || !save) return true;
+    return allCombatants(save).some(c => c.name.toLowerCase() === who.toLowerCase() || (c.demon || '').toLowerCase() === who.toLowerCase());
+  };
+  const int = v => /^[+-]?\d+$/.test(v) ? parseInt(v, 10) : null;
+  const args = {};
+  const r = s.rest;
+  switch (s.name) {
+    case 'level': {
+      const n = r ? int(r) : 1;
+      if (!n || n < 1) return { ok: false, error: 'Levels must be a whole number of 1 or more.' };
+      args.n = n; break;
+    }
+    case 'demon': {
+      const m = matchPrefix(r, data.demons);
+      if (!m) return { ok: false, error: 'Unknown demon. Check the spelling against the roster.' };
+      const lv = /^(\d+)\s*(.*)$/.exec(m.rest);
+      if (!lv) return { ok: false, error: `Give a level after the demon: /demon "${s.player}" ${m.item.name} ${m.item.level}` };
+      args.demon = m.item.name; args.level = +lv[1];
+      if (args.level < m.item.level) return { ok: false, error: `${m.item.name} can't be below its card level (${m.item.level}).` };
+      if (save && args.level > save.character.level) args.warn = `${m.item.name} will be above ${s.player}'s level ${save.character.level}.`;
+      if (lv[2]) {
+        args.skills = lv[2].split(',').map(x => x.trim()).filter(Boolean);
+        const bad = args.skills.filter(n => !data.skills.has(n.toLowerCase()));
+        if (bad.length) return { ok: false, error: `Unknown skill${bad.length > 1 ? 's' : ''}: ${bad.join(', ')}` };
+        args.skills = args.skills.map(n => data.skills.get(n.toLowerCase()).name);
+        if (args.skills.length > slotsFor(args.level)) return { ok: false, error: `Too many skills: ${slotsFor(args.level)} slots at level ${args.level}.` };
+      }
+      break;
+    }
+    case 'remove': {
+      if (!r) return { ok: false, error: 'Name the demon to remove.' };
+      if (save && !save.demons.some(d => d && (d.name.toLowerCase() === r.toLowerCase() || (d.demon || '').toLowerCase() === r.toLowerCase()))) return { ok: false, error: `${s.player} has no demon called ${r}.` };
+      args.demon = r; break;
+    }
+    case 'item': case 'take': {
+      const m = matchPrefix(r, data.items);
+      if (!m) return { ok: false, error: 'Unknown item. Check the spelling against the item tables.' };
+      const n = m.rest ? int(m.rest) : 1;
+      if (!n || n < 1) return { ok: false, error: 'The number of items must be 1 or more.' };
+      args.item = m.item.name; args.n = n; break;
+    }
+    case 'macca': {
+      const n = int(r);
+      if (n == null) return { ok: false, error: 'Give an amount like +500 or -200.' };
+      args.n = n; break;
+    }
+    case 'hp': case 'mp': {
+      const m = /^([+-]?\d+)\s*(.*)$/.exec(r);
+      if (!m) return { ok: false, error: `Give an amount like +10 or -5, then optionally who: /${s.name} "${s.player}" -5 Jack Frost` };
+      args.n = +m[1]; args.who = m[2] || null;
+      if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` };
+      break;
+    }
+    case 'skill': {
+      const m = matchSuffix(r, data.skills);
+      if (!m) return { ok: false, error: 'Unknown skill.' };
+      args.skill = m.item.name; args.who = m.before || null;
+      if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` };
+      break;
+    }
+    case 'slot': break;
+    case 'bag': {
+      const n = int(r);
+      if (!n || n < 1) return { ok: false, error: 'Give the bag size, like /bag "Name" 8.' };
+      args.n = n; break;
+    }
+    case 'rest': args.who = r || null; if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` }; break;
+    case 'get': break;
+    case 'set': {
+      try { args.save = JSON.parse(r); } catch { return { ok: false, error: '/set needs the edited save. Use /get first.' }; }
+      if (!args.save?.character) return { ok: false, error: "That doesn't look like a save." };
+      break;
+    }
+    case 'msg': if (!r) return { ok: false, error: 'Type the message after the name.' }; args.text = r; break;
+    case 'players': case 'help': break;
+  }
+  return { ok: true, cmd: { name: s.name, player: s.player, args } };
+}
+
+// ---------- applying on the player's phone ----------
+
+function findWho(account, who) {
+  if (!who) return account.character;
+  const w = who.toLowerCase();
+  return allCombatants(account).find(c => c.name.toLowerCase() === w || (c.demon || '').toLowerCase() === w) || null;
+}
+
+/** Turns on Psy or Nuclear for this account when something given mentions them. */
+export function unlockFor(account, { demon = null, skills = [] }, data) {
+  account.unlocked = account.unlocked || {};
+  const mention = new Set();
+  if (demon) {
+    for (const e of HIDDEN_ELEMENTS) if ((demon.baseAffinities || {})[e]) mention.add(e);
+    const card = data.demons.get((demon.demon || demon.name).toLowerCase());
+    if (card?.gmOnly) mention.add('Psy');
+    skills = [...skills, ...demon.skills];
+  }
+  for (const n of skills) { const s = data.skills.get(n.toLowerCase()); if (s && HIDDEN_ELEMENTS.includes(s.element)) mention.add(s.element); }
+  const added = [...mention].filter(e => !account.unlocked[e]);
+  for (const e of mention) account.unlocked[e] = true;
+  return added;
+}
+
+/**
+ * Applies one command to the account. Returns {popups:[text], log:[text]}.
+ * Commands that only make sense on the admin side (/get, /players, /help) do nothing here.
+ */
+export function applyCommand(account, text, data) {
+  const out = { popups: [], log: [] };
+  const p = parseCommand(text, data);
+  if (!p.ok) { out.log.push(`Skipped "${text}": ${p.error}`); return out; }
+  const { name, args } = p.cmd;
+  switch (name) {
+    case 'level': account.pendingLevels = (account.pendingLevels || 0) + args.n; out.popups.push(args.n > 1 ? `${args.n} level-ups are waiting.` : 'A level-up is waiting.'); break;
+    case 'demon': {
+      const slot = account.demons.findIndex((d, i) => !d && i < account.slotsOpen);
+      if (slot < 0) { out.popups.push(`${args.demon} wants to join, but every open demon slot is full. Tell the GM.`); break; }
+      const { demon } = createDemon(data, args.demon, args.level, args.skills || null);
+      account.demons[slot] = demon;
+      const unlocked = unlockFor(account, { demon }, data);
+      out.popups.push(`${demon.name} has been befriended and can now be summoned.`);
+      if (unlocked.length) out.log.push(`Unlocked: ${unlocked.join(', ')}`);
+      break;
+    }
+    case 'remove': {
+      const i = account.demons.findIndex(d => d && (d.name.toLowerCase() === args.demon.toLowerCase() || (d.demon || '').toLowerCase() === args.demon.toLowerCase()));
+      if (i >= 0) { const d = account.demons[i]; if (account.field === d.id) account.field = 'character'; account.demons[i] = null; out.popups.push(`${d.name} has left your stock.`); }
+      break;
+    }
+    case 'item': {
+      const room = account.bag.capacity - bagCount(account);
+      const n = Math.min(room, args.n);
+      if (n > 0) account.bag.items[args.item] = (account.bag.items[args.item] || 0) + n;
+      out.popups.push(n === args.n ? `Received ${n}× ${args.item}.` : `Received ${n}× ${args.item}. The bag had no room for ${args.n - n} more.`);
+      break;
+    }
+    case 'take': {
+      const have = account.bag.items[args.item] || 0;
+      const n = Math.min(have, args.n);
+      if (n) { account.bag.items[args.item] = have - n; if (!account.bag.items[args.item]) delete account.bag.items[args.item]; }
+      out.log.push(`${n}× ${args.item} taken from the bag.`);
+      break;
+    }
+    case 'macca': account.macca = Math.max(0, account.macca + args.n); out.log.push(`Macca ${args.n >= 0 ? '+' : ''}${args.n}`); break;
+    case 'hp': case 'mp': {
+      const c = findWho(account, args.who);
+      if (!c) { out.log.push(`Nobody called ${args.who}.`); break; }
+      if (name === 'hp') changeHp(c, args.n, data); else changeMp(c, args.n, data);
+      out.log.push(`${c.name}: ${name.toUpperCase()} ${args.n >= 0 ? '+' : ''}${args.n}`);
+      break;
+    }
+    case 'skill': {
+      const c = findWho(account, args.who);
+      if (!c) { out.log.push(`Nobody called ${args.who}.`); break; }
+      account.skillOffers = [...(account.skillOffers || []), { id: c.id, skill: args.skill }];
+      unlockFor(account, { skills: [args.skill] }, data);
+      out.popups.push(`A new skill is on offer for ${c.name}: ${args.skill}.`);
+      break;
+    }
+    case 'slot': account.slotsOpen = Math.min(6, account.slotsOpen + 1); out.popups.push('A new demon slot has opened.'); break;
+    case 'bag': account.bag.capacity = args.n; out.log.push(`Bag size: ${args.n}`); break;
+    case 'rest': {
+      const who = args.who ? [findWho(account, args.who)].filter(Boolean) : allCombatants(account);
+      for (const c of who) rest(c, data);
+      out.log.push(`Rested: ${who.map(c => c.name).join(', ')}`);
+      break;
+    }
+    case 'set': {
+      const keepName = account.name, v = account.version || 0;
+      for (const k of Object.keys(account)) delete account[k];
+      Object.assign(account, args.save, { name: keepName, version: Math.max(v, args.save.version || 0) });
+      out.popups.push('The GM updated your save.');
+      break;
+    }
+    case 'msg': out.popups.push(args.text); break;
+  }
+  return out;
+}
+
+export { maxHp, maxMp };
