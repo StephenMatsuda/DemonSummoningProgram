@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-11-29-2332';
+const VERSION = 'comp-2026-11-30-0005';
 // @version-end
 
 // @files-start
@@ -24,19 +24,42 @@ const FILES = [
   'images/icons/maskable-512.png',
   'images/ui/active.png',
   'images/ui/aff-bludgeon.png',
+  'images/ui/aff-bludgeon-mask.png',
   'images/ui/aff-dark.png',
+  'images/ui/aff-dark-mask.png',
   'images/ui/aff-elec.png',
+  'images/ui/aff-elec-mask.png',
   'images/ui/aff-fire.png',
+  'images/ui/aff-fire-mask.png',
   'images/ui/aff-force.png',
+  'images/ui/aff-force-mask.png',
   'images/ui/aff-ice.png',
+  'images/ui/aff-ice-mask.png',
   'images/ui/aff-light.png',
+  'images/ui/aff-light-mask.png',
   'images/ui/aff-nuclear.png',
   'images/ui/aff-nuclear-locked.png',
+  'images/ui/aff-nuclear-mask.png',
   'images/ui/aff-psy.png',
   'images/ui/aff-psy-locked.png',
+  'images/ui/aff-psy-mask.png',
   'images/ui/aff-slash.png',
+  'images/ui/aff-slash-mask.png',
   'images/ui/aff-thrust.png',
+  'images/ui/aff-thrust-mask.png',
+  'images/ui/chart-bludgeon.png',
+  'images/ui/chart-dark.png',
+  'images/ui/chart-elec.png',
+  'images/ui/chart-fire.png',
+  'images/ui/chart-force.png',
+  'images/ui/chart-ice.png',
+  'images/ui/chart-light.png',
+  'images/ui/chart-nuclear.png',
+  'images/ui/chart-psy.png',
+  'images/ui/chart-slash.png',
+  'images/ui/chart-thrust.png',
   'images/ui/frame.png',
+  'images/ui/frame-mask.png',
   'images/ui/inactive.png',
   'images/ui/stat-ag.png',
   'images/ui/stat-lu.png',

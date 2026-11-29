@@ -176,17 +176,21 @@ input, select { font: inherit; }
 .field-active span { position: absolute; left: 41%; top: 44%; transform: translate(-50%, -50%); font-size: 16px; }
 
 /* Detail screen sheet: picture frame, stat row and affinity chart in one picture-true layout (detail.js: SHEET) */
-.sheet { position: relative; aspect-ratio: 1609 / 1263; margin-bottom: 12px; }
+.sheet { position: relative; aspect-ratio: 1678 / 1001; margin-bottom: 12px; }
 .sheet > img { position: absolute; pointer-events: none; }
-/* The picture is cut to the frame's inside (its four inner corners, a hair wider so no gap shows under the rim) */
-.sheet-pic { position: absolute; clip-path: polygon(2.5% 2.8%, 92.8% 19.3%, 97% 97%, 10.8% 88.4%); }
+/* The picture sits on the filled frame, cut to the frame inside by its mask; with no picture the frame pattern shows behind the initials */
+.sheet-pic { position: absolute; -webkit-mask: url("../images/ui/frame-mask.png") 0 0 / 100% 100% no-repeat; mask: url("../images/ui/frame-mask.png") 0 0 / 100% 100% no-repeat; }
 .sheet-pic[role=button] { cursor: pointer; }
 .sheet-pic .pic.big { width: 100%; height: 100%; border-radius: 0; font-size: 30px; }
+.sheet-pic .ph { background: transparent; }
 .sheet-pic .pic-hint { left: 16%; right: 6%; bottom: 16%; border-radius: 4px; }
 .sheet .sheet-stats { position: absolute; aspect-ratio: auto; }
 .aff-cell { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
 .aff-cell .el-ph { min-width: 17px; height: 17px; line-height: 17px; font: 600 9px var(--mono); color: var(--dim); }
 .aff-txt { font-size: 11px; }
+/* Big chart icons, cut to the box inside by its mask so the beige rim trims them */
+.aff-icon { position: absolute; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.aff-icon img { position: absolute; object-fit: contain; }
 
 /* Stat boxes: five interlocking shapes, each its own picture at its place in the row; the tap areas sit over their middles */
 .stats-art { position: relative; aspect-ratio: 1544 / 805; align-self: center; }

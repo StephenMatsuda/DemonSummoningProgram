@@ -47,8 +47,8 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         </div>
 
         <div class="sheet">
-          <div class="sheet-pic" style="${sheetAt(SHEET.frame)}" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
           <img src="images/ui/frame.png" alt="" style="${sheetAt(SHEET.frame)}">
+          <div class="sheet-pic" style="${sheetAt(SHEET.frame)}" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
           <img src="images/ui/wedge.png" alt="" style="${sheetAt(SHEET.wedge)}">
           ${raw(affinityChart(aff, hidden))}
           <div class="stats-art sheet-stats" style="${sheetAt(SHEET.stats)}">${raw(STATS.map(s => { const b = STAT_BOXES[s], on = view.mode === 'stat' && view.stat === s ? 'on' : '';
@@ -210,19 +210,28 @@ function tag(s, data) {
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-// The picture frame, stat row and affinity chart, laid out as on the design sheet (sheet pixels, 1609 × 1263):
-// [left, top, right, bottom] of each piece; chart boxes also give the middle of their inside for the icon and text.
+// The picture frame, stat row and affinity chart, laid out as on the design sheet (sheet pixels, 1678 × 1001):
+// [left, top, right, bottom] of each piece.
 const SHEET = {
-  w: 1609, h: 1263,
-  frame: [0, 0, 640, 663], wedge: [0, 676, 855, 746], stats: [629, 225, 1598, 733],
+  w: 1678, h: 1001,
+  frame: [0, 0, 675, 659], wedge: [7, 606, 899, 678], stats: [663, 135, 1677, 664],
   boxes: {
-    Slash: [0, 757, 167, 1035, 76, 879], Thrust: [131, 756, 333, 1053, 224, 900], Bludgeon: [282, 756, 451, 1051, 369, 891],
-    Fire: [439, 744, 680, 1049, 533, 914], Ice: [593, 740, 789, 1042, 685, 912], Elec: [725, 739, 894, 1041, 821, 885],
-    Force: [778, 718, 1034, 1032, 952, 861], Light: [1008, 714, 1184, 1020, 1084, 879], Dark: [1120, 729, 1294, 1019, 1221, 854],
-    Psy: [1284, 729, 1489, 1141, 1372, 887], Nuclear: [1425, 729, 1608, 1262, 1517, 885],
+    Slash: [5, 692, 178, 983], Thrust: [149, 691, 347, 1000], Bludgeon: [294, 691, 467, 1000],
+    Fire: [483, 685, 657, 965], Ice: [629, 686, 798, 965], Elec: [785, 669, 937, 964],
+    Force: [818, 648, 1083, 964], Light: [1049, 645, 1242, 979], Dark: [1223, 654, 1398, 981],
+    Psy: [1369, 659, 1517, 961], Nuclear: [1522, 659, 1651, 962],
+  },
+  // The inside of each box (inside its beige rim), from its mask: [left, top, right, bottom, mask width, mask height]
+  inside: {
+    Slash: [16, 16, 82, 150, 104, 175], Thrust: [16, 16, 98, 168, 119, 186], Bludgeon: [16, 16, 88, 170, 104, 186],
+    Fire: [16, 16, 88, 154, 105, 169], Ice: [20, 16, 86, 152, 102, 168], Elec: [18, 16, 74, 154, 92, 178],
+    Force: [74, 18, 144, 166, 160, 190], Light: [18, 16, 100, 182, 116, 201], Dark: [18, 16, 90, 176, 106, 197],
+    Psy: [16, 16, 72, 164, 89, 182], Nuclear: [16, 16, 62, 166, 78, 182],
   },
   // Psy and Nuclear before the account knows them: the gray boxes, in the same places
-  locked: { Psy: [1284, 729, 1490, 1143], Nuclear: [1425, 729, 1605, 1263] },
+  locked: { Psy: [1369, 659, 1516, 962], Nuclear: [1522, 659, 1647, 962] },
+  // The icon fills the top of the inside; the affinity text sits at this share of the inside's height
+  iconShare: 0.8, textAt: 0.9,
 };
 const pc = (v, of) => `${(v / of * 100).toFixed(2)}%`;
 const sheetAt = ([x0, y0, x1, y1]) => `left:${pc(x0, SHEET.w)};top:${pc(y0, SHEET.h)};width:${pc(x1 - x0 + 1, SHEET.w)};height:${pc(y1 - y0 + 1, SHEET.h)}`;
@@ -231,8 +240,17 @@ const sheetAt = ([x0, y0, x1, y1]) => `left:${pc(x0, SHEET.w)};top:${pc(y0, SHEE
 function affinityChart(aff, unlocked) {
   return Object.entries(SHEET.boxes).map(([e, b]) => {
     if (HIDDEN_ELEMENTS.includes(e) && !unlocked.includes(e)) return `<img src="images/ui/aff-${e.toLowerCase()}-locked.png" alt="" style="${sheetAt(SHEET.locked[e])}">`;
-    return `<img src="images/ui/aff-${e.toLowerCase()}.png" alt="" style="${sheetAt(b)}">`
-      + `<div class="aff-cell" style="left:${pc(b[4], SHEET.w)};top:${pc(b[5], SHEET.h)}" title="${e}: ${aff[e]}">${elIcon(e)}<span class="glow-text aff-txt">${AFF_SHORT[aff[e]]}</span></div>`;
+    // The chart icon (drawn for these boxes) fills the top of the box's inside; the box's mask trims anything that
+    // reaches the beige rim. The affinity sits near the bottom of the inside.
+    const [x0, y0, x1, y1] = b, bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    const [ix0, iy0, ix1, iy1, mw, mh] = SHEET.inside[e];
+    const name = e.toLowerCase(), mask = `url(images/ui/aff-${name}-mask.png)`;
+    const slot = `left:${pc(ix0, mw)};top:${pc(iy0, mh)};width:${pc(ix1 - ix0, mw)};height:${pc((iy1 - iy0) * SHEET.iconShare, mh)}`;
+    const tx = x0 + (ix0 + ix1) / 2 / mw * bw, ty = y0 + (iy0 + (iy1 - iy0) * SHEET.textAt) / mh * bh;
+    return `<img src="images/ui/aff-${name}.png" alt="" style="${sheetAt(b)}">`
+      + `<div class="aff-icon" style="${sheetAt(b)};-webkit-mask-image:${mask};mask-image:${mask}" aria-hidden="true">`
+      + `<img src="images/ui/chart-${name}.png" alt="" onerror="this.remove()" style="${slot}"></div>`
+      + `<div class="aff-cell" style="left:${pc(tx, SHEET.w)};top:${pc(ty, SHEET.h)}" title="${e}: ${aff[e]}"><span class="glow-text aff-txt">${AFF_SHORT[aff[e]]}</span></div>`;
   }).join('');
 }
 
