@@ -1,20 +1,41 @@
 /* COMP – Devil Summoning Program. Colours from the boot sequence design. */
+/* The app's text font, bundled so it works offline (both SIL Open Font License, see fonts/OFL-*.txt):
+   Oranienbaum for letters, and Gilda Display for the digits 0–9, because Oranienbaum's 1 looks like
+   a lowercase l ("1d4" would read "ld4"). One family name, split by character range. */
+@font-face {
+  font-family: "COMP Serif";
+  src: url("../fonts/Oranienbaum-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "COMP Serif";
+  src: url("../fonts/GildaDisplay-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
 :root {
   --bg: #102E25;
   --bg-deep: #0a1f19;
   --panel: #133a2f;
   --panel-2: #174538;
   --line: #24584a;
-  --text: #E6F2EC;
-  --dim: #9db8ad;
+  --text: #D8C8A5;
+  --dim: #A6A285;
   --accent: #00B2B2;
   --accent-soft: rgba(0, 178, 178, .18);
   --warn: #A71C40;
   --warn-soft: rgba(167, 28, 64, .25);
   --gold: #9A8D56;
   --good: #6fd39a;
-  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* All app text uses COMP Serif. --term keeps a fixed-width font for the boot screen and the admin
+     command line, whose dotted lines only line up in one. */
+  --term: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --mono: "COMP Serif", Georgia, serif;
+  --sans: "COMP Serif", Georgia, serif;
   --radius: 10px;
   --gap: 12px;
   color-scheme: dark;
@@ -26,6 +47,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 15px/1.45 var(--sans);
+  /* Oranienbaum is narrow with small lowercase letters: scale every size to a readable x-height. */
+  font-size-adjust: 0.5;
+  font-variant-numeric: lining-nums;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
@@ -61,7 +85,7 @@ input, select { font: inherit; }
 
 /* ---------- boot ---------- */
 .boot { position: fixed; inset: 0; background: var(--bg); overflow: hidden; cursor: pointer; user-select: none; }
-.boot-console { position: absolute; left: min(24px, 3.5vw); top: 24px; right: 0; font: min(13.5px, 2.9vw)/1.4 var(--mono); color: var(--text); white-space: pre; overflow: hidden; }
+.boot-console { font-size-adjust: none; position: absolute; left: min(24px, 3.5vw); top: 24px; right: 0; font: min(13.5px, 2.9vw)/1.4 var(--term); color: var(--text); white-space: pre; overflow: hidden; }
 @media (min-width: 700px) { .boot-console { font-size: 16px; } }
 .boot-console .ok { color: var(--accent); }
 .boot-console .warn { color: var(--warn); }
@@ -78,8 +102,8 @@ input, select { font: inherit; }
 @keyframes breathe { 50% { filter: brightness(1.15); } }
 .boot-title { width: min(80vw, 380px); opacity: 0; transform: translateY(12px); }
 .boot-title.on { opacity: 1; transform: none; transition: opacity .4s, transform .4s; }
-.boot-welcome { font: 15px/1.4 var(--mono); text-align: center; min-height: 1.4em; margin-top: 18px; }
-.boot-tap { font: 12px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); opacity: 0; margin-top: 14px; }
+.boot-welcome { font-size-adjust: none; font: 15px/1.4 var(--term); text-align: center; min-height: 1.4em; margin-top: 18px; }
+.boot-tap { font-size-adjust: none; font: 12px/1 var(--term); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); opacity: 0; margin-top: 14px; }
 .boot-tap.on { opacity: 1; animation: tap 2s ease-in-out infinite; }
 @keyframes tap { 50% { opacity: .35; } }
 .boot.skip .boot-emblem, .boot.skip .boot-title { transition: none; }
@@ -244,7 +268,7 @@ input, select { font: inherit; }
 .term-log .err { color: #ff9cb2; }
 .term-log .ok { color: var(--good); }
 .term-in { display: flex; gap: 6px; }
-.term-in .field { font-family: var(--mono); font-size: 14px; }
+.term-in .field { font-size-adjust: none; font-family: var(--term); font-size: 14px; }
 .editor textarea { font: 12px/1.4 var(--mono); min-height: 280px; resize: vertical; }
 .gm-link { align-self: center; background: none; border: none; color: var(--dim); font: 12px var(--mono); letter-spacing: .15em; padding: 10px; cursor: pointer; }
 
