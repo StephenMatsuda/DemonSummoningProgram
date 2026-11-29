@@ -11,13 +11,16 @@
 
 import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount } from './model.js';
 import { rest, changeHp, changeMp } from './apply.js';
+import { levelUpDemon } from './levelup.js';
+import { parseEssence } from './essences.js';
 import { HIDDEN_ELEMENTS } from './rules/constants.js';
 
 export const HELP = [
   ['/level "player" [n]', 'Gives n levels, or 1'],
   ['/demon "player" demon level [skills]', 'Gives a demon at that level, optionally with named skills (comma-separated)'],
   ['/remove "player" demon', 'Takes a demon away'],
-  ['/item "player" item [n]', 'Gives items, as far as the bag has room'],
+  ['/demonlevel "player" demon [n]', "Gives one of the player's demons n levels, or 1 (growth rolls and list skills as usual)"],
+  ['/item "player" item [n]', 'Gives items, as far as the bag has room. Essences: Skill Essence: Agi, Affinity Essence: Jack Frost'],
   ['/take "player" item [n]', 'Takes items away'],
   ['/macca "player" ±n', 'Gives or takes Macca'],
   ['/hp "player" ±n [who]', 'Gives or takes HP from the character or a named demon'],
@@ -34,7 +37,7 @@ export const HELP = [
   ['/help', 'Lists all commands'],
 ];
 
-const NEEDS_PLAYER = ['level', 'demon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'get', 'set', 'msg', 'deleteaccount'];
+const NEEDS_PLAYER = ['level', 'demon', 'demonlevel', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'get', 'set', 'msg', 'deleteaccount'];
 
 /** Splits '/cmd "player" rest' into parts. */
 export function splitCommand(text) {
@@ -114,7 +117,29 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
       if (save && !save.demons.some(d => d && (d.name.toLowerCase() === r.toLowerCase() || (d.demon || '').toLowerCase() === r.toLowerCase()))) return { ok: false, error: `${s.player} has no demon called ${r}.` };
       args.demon = r; break;
     }
+    case 'demonlevel': {
+      const m = /^(.*?)(?:\s+(\d+))?$/.exec(r);
+      if (!m || !m[1]) return { ok: false, error: `Name the demon, then optionally the levels: /demonlevel "${s.player}" Jack Frost 2` };
+      args.demon = m[1].trim(); args.n = m[2] ? +m[2] : 1;
+      if (args.n < 1) return { ok: false, error: 'Levels must be 1 or more.' };
+      if (save) {
+        const w = args.demon.toLowerCase();
+        const d = save.demons.find(x => x && (x.name.toLowerCase() === w || (x.demon || '').toLowerCase() === w));
+        if (!d) return { ok: false, error: `${s.player} has no demon called ${args.demon}.` };
+        if (d.level + args.n > save.character.level) args.warn = `${d.name} will be level ${d.level + args.n}, above ${s.player}'s level ${save.character.level}.`;
+      }
+      break;
+    }
     case 'item': case 'take': {
+      if (/^(Skill|Affinity) Essence\b/i.test(r)) {
+        const em = /^(.*?)(?:\s+(\d+))?$/.exec(r);
+        const e = parseEssence(em[1], data);
+        if (!e) return { ok: false, error: 'Write it as Skill Essence: Agi or Affinity Essence: Jack Frost.' };
+        if (e.error) return { ok: false, error: e.error };
+        args.item = e.name; args.n = em[2] ? +em[2] : 1;
+        if (args.n < 1) return { ok: false, error: 'The number of items must be 1 or more.' };
+        break;
+      }
       const m = matchPrefix(r, data.items);
       if (!m) return { ok: false, error: 'Unknown item. Check the spelling against the item tables.' };
       const n = m.rest ? int(m.rest) : 1;
@@ -209,6 +234,19 @@ export function applyCommand(account, text, data) {
     case 'remove': {
       const i = account.demons.findIndex(d => d && (d.name.toLowerCase() === args.demon.toLowerCase() || (d.demon || '').toLowerCase() === args.demon.toLowerCase()));
       if (i >= 0) { const d = account.demons[i]; if (account.field === d.id) account.field = 'character'; account.demons[i] = null; out.popups.push(`${d.name} has left your stock.`); }
+      break;
+    }
+    case 'demonlevel': {
+      const w = args.demon.toLowerCase();
+      const d = account.demons.find(x => x && (x.name.toLowerCase() === w || (x.demon || '').toLowerCase() === w));
+      if (!d) { out.log.push(`Nobody called ${args.demon}.`); break; }
+      const learned = [], waiting = [];
+      for (let i = 0; i < args.n; i++) {
+        const r = levelUpDemon(d, data);
+        learned.push(...r.learned);
+        for (const sk of r.waiting) { account.skillOffers = [...(account.skillOffers || []), { id: d.id, skill: sk }]; waiting.push(sk); }
+      }
+      out.popups.push(`${d.name} is now level ${d.level}.${learned.length ? ` Learned: ${learned.join(', ')}.` : ''}${waiting.length ? ` No free slot for ${waiting.join(', ')}: pick what to replace on the New skill screen.` : ''}`);
       break;
     }
     case 'item': {

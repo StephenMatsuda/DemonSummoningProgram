@@ -221,8 +221,8 @@ Mud and Shroud still can't be cured by items.
 
 | Item | Effect |
 | --- | --- |
-| Skill Essence | Gives 1 skill, the one named on the essence. If the slots are full, it replaces a skill, as with any new skill. Used up when used |
-| Defense Essence | Gives the defenses named on the essence. Used up when used |
+| Skill Essence | Gives 1 skill to a player character or a demon, the one named on the essence (Skill Essence: Agi). If the slots are full, it replaces a skill, as with any new skill. Used up when used |
+| Affinity Essence | Player characters only. Named after a demon (Affinity Essence: Jack Frost): the character takes that demon's affinities, ailment affinities included, in place of their own, as in SMT V. Used up when used |
 
 **Revive items** are very rare. No shop sells them, and the GM hands them out as special loot.
 
@@ -466,7 +466,8 @@ The player's own skills take and give back MP automatically.
 | /level "player" \[n\] | Gives n levels, or 1 if n is left out |
 | /demon "player" demon level \[skills\] | Gives a demon at that level, optionally with named skills, and shows the befriended pop-up |
 | /remove "player" demon | Takes a demon away |
-| /item "player" item \[n\] | Gives items, as far as the bag has room |
+| /demonlevel "player" demon \[n\] | Gives one of the player's demons n levels, or 1 if n is left out, with growth rolls and its list skills as usual. It can take the demon above the player's level |
+| /item "player" item \[n\] | Gives items, as far as the bag has room. Essences name what they give: Skill Essence: Agi, Affinity Essence: Jack Frost |
 | /take "player" item \[n\] | Takes items away |
 | /macca "player" ±n | Gives or takes Macca |
 | /hp or /mp "player" ±n \[who\] | Gives or takes HP or MP from the character or a named demon |
@@ -477,6 +478,7 @@ The player's own skills take and give back MP automatically.
 | /get "player" | Asks for the player's whole character set |
 | /set "player" | Replaces it with the edited set, with a warning if that copy is out of date |
 | /msg "player" text | Sends a message that pops up on the player's phone |
+| /deleteaccount "player" | Deletes the account after a confirm: it leaves the list at once and the player's phone at its next sync. A copy stays in the mailbox sheet's Deleted tab |
 | /players, /help | Lists all accounts, or all commands |
 
 **Later:** compendium, fusion, a Press Turn tracker and a negotiation helper.

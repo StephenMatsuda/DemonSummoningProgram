@@ -560,7 +560,11 @@ function parseItems(blocks, data) {
     if (!inItems) continue;
     if (b.type === 'text') { const m = /^\*\*([^*]+)\*\*\s*$/.exec(b.text.trim()); if (m) label = m[1]; else if (/^\*\*Revive items\*\*/.test(b.text)) label = 'Revive items'; continue; }
     if (b.type !== 'table' || b.headers[0] !== 'Item') continue;
-    if (/essence/i.test(label)) continue; // essences are parked for later versions
+    // Essences are named per skill or demon ("Skill Essence: Agi"), so only their rules text is kept here (see essences.js).
+    if (/essence/i.test(label)) {
+      for (const o of rowsAsObjects(b)) data.essences[/skill/i.test(o['Item']) ? 'skill' : 'affinity'] = { name: o['Item'], effect: o['Effect'] };
+      continue;
+    }
     for (const o of rowsAsObjects(b)) {
       const price = o['Price'] || '';
       for (const name of expandNames(o['Item'])) {
@@ -657,7 +661,7 @@ export function buildData(texts) {
   const blocks = Object.fromEntries(Object.entries(texts).map(([k, t]) => [k, parseMarkdown(t || '')]));
   const issues = [];
   const data = {
-    skills: new Map(), demons: new Map(), innates: new Map(), innateFamilies: new Map(), items: new Map(), origins: new Map(),
+    skills: new Map(), demons: new Map(), innates: new Map(), innateFamilies: new Map(), items: new Map(), origins: new Map(), essences: {},
     shapes: new Map(), gmAilments: [], issues,
   };
   parseSkillTables(blocks.skills, data, issues, { file: 'Skills tab' });

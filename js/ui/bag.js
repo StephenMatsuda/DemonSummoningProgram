@@ -4,17 +4,24 @@
 import { mount, html, raw, esc, dialog, toast } from './dom.js';
 import { bagCount, allCombatants, maxHp, maxMp } from '../model.js';
 import { itemEffect, useItem } from '../apply.js';
+import { findItem, useEssence } from '../essences.js';
 
 export function showBag({ account, data, save, onBack }) {
-  const view = { open: null, result: null, target: account.character.id };
+  const view = { open: null, result: null, target: account.character.id, replacing: false };
   let first = true;
   const render = () => {
     const keepScroll = !first; first = false;
     const entries = Object.entries(account.bag.items).filter(([, n]) => n > 0).sort((a, b) => a[0].localeCompare(b[0]));
-    const party = allCombatants(account);
-    const openItem = view.open ? data.items.get(view.open.toLowerCase()) : null;
-    const eff = openItem ? itemEffect(openItem) : null;
-    const needsTarget = eff && !eff.shard;
+    const openItem = view.open ? findItem(data, view.open) : null;
+    const essence = openItem?.essence || null;
+    // An Affinity Essence only works on the player character
+    const party = essence?.kind === 'affinity' ? [account.character] : allCombatants(account);
+    if (!party.some(p => p.id === view.target)) view.target = account.character.id;
+    const eff = openItem && !essence ? itemEffect(openItem) : null;
+    const needsTarget = !!essence || (eff && !eff.shard);
+    const target = party.find(p => p.id === view.target);
+    // Takes the used item out of the bag
+    const usedUp = () => { account.bag.items[view.open] -= 1; if (account.bag.items[view.open] <= 0) delete account.bag.items[view.open]; };
     mount(html`
       <div class="screen">
         <div class="topbar"><button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button><h1>Bag</h1><span class="mono">${bagCount(account)}/${account.bag.capacity}</span></div>
@@ -24,25 +31,33 @@ export function showBag({ account, data, save, onBack }) {
           <div class="row" style="justify-content:space-between"><b class="mono">${openItem.name}</b><span class="note">${openItem.lootOnly ? 'Loot only' : `${openItem.price?.toLocaleString()} Macca`}</span></div>
           <div>${openItem.effect}</div>
           ${needsTarget ? raw(`<div><div class="note">Who gets it</div><div class="chips">${party.map(p => `<button class="chip ${view.target === p.id ? 'on' : ''}" data-act="target" data-id="${p.id}">${esc(p.name)} <span class="dim">${p.hp}/${maxHp(p, data)}</span></button>`).join('')}</div></div>`) : ''}
-          <button class="btn primary" data-act="use">Use</button>
+          ${view.replacing ? raw(`<p>${esc(target.name)}'s slots are full. Pick a skill to replace, or Cancel.</p><div class="list">${target.skills.map(n => `<button class="btn skill-option" data-act="replace" data-n="${esc(n)}"><span>${esc(n)}</span><small>replace</small></button>`).join('')}</div><button class="btn" data-act="cancelReplace">Cancel</button>`) : raw('<button class="btn primary" data-act="use">Use</button>')}
           ${view.result ? raw(`<div class="result">${view.result.map(l => `<div class="applied">✓ ${esc(l)}</div>`).join('')}</div>`) : ''}
         </div>`) : ''}
       </div>`, {
       back: () => onBack(),
-      open: el => { view.open = view.open === el.dataset.n ? null : el.dataset.n; view.result = null; render(); },
-      target: el => { view.target = el.dataset.id; render(); },
+      open: el => { view.open = view.open === el.dataset.n ? null : el.dataset.n; view.result = null; view.replacing = false; render(); },
+      target: el => { view.target = el.dataset.id; view.replacing = false; render(); },
       use: async () => {
-        const target = party.find(p => p.id === view.target);
-        const ok = await dialog({ title: `Use ${openItem.name}?`, body: `<p>${needsTarget ? `On ${esc(target.name)}. ` : ''}It's removed from the bag.</p>`, buttons: [{ label: 'Cancel', value: false }, { label: 'Use', value: true, primary: true }] });
+        const warn = essence?.kind === 'affinity' ? ' Your current affinities are replaced.' : '';
+        const ok = await dialog({ title: `Use ${openItem.name}?`, body: `<p>${needsTarget ? `On ${esc(target.name)}. ` : ''}It's removed from the bag.${warn}</p>`, buttons: [{ label: 'Cancel', value: false }, { label: 'Use', value: true, primary: true }] });
         if (!ok) return;
-        const res = useItem(openItem, needsTarget ? target : null, data);
+        const res = essence ? useEssence(openItem, target, data) : useItem(openItem, needsTarget ? target : null, data);
+        if (res.full) { view.replacing = true; view.result = null; render(); return; }
         if (res.blocked) { view.result = res.lines; render(); return; }
-        account.bag.items[view.open] -= 1;
-        if (account.bag.items[view.open] <= 0) delete account.bag.items[view.open];
+        usedUp();
         view.result = res.lines;
         save(); render();
         toast(`${openItem.name} used.`);
       },
+      replace: el => {
+        const res = useEssence(openItem, target, data, el.dataset.n);
+        view.replacing = false;
+        if (res.blocked || res.full) { view.result = res.lines; render(); return; }
+        usedUp(); view.result = res.lines; save(); render();
+        toast(`${openItem.name} used.`);
+      },
+      cancelReplace: () => { view.replacing = false; render(); },
     }, { keepScroll });
   };
   render();
