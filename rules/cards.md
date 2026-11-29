@@ -174,7 +174,7 @@ These shapes follow how each skill looks in SMT, as the combat map rules say. A 
 | King Bufula | King Frost | Cone 4 | A wave of ice rolling out from him |
 | Hell Burner | Hell Biker | Wide line 10 | He rides straight through the foes, trailing fire |
 | Hell Exhaust | Hell Biker | Cone 4 | The exhaust blast fans out from the bike |
-| Death Flies | Beelzebub | Circle 4 | The swarm settles over an area |
+| Death Flies | Beelzebub | All foes | The swarm finds every foe, wherever they are |
 | Judgment Light | Cherub | Circle 3 | Light falls from above onto the foes |
 | Babylon Goblet | Mother Harlot | Cone 6 | The goblet's contents pour out over the foes |
 | Evil Melody | Trumpeter | The whole field | Everyone hears the trumpet |

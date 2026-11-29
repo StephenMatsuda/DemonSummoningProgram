@@ -1,6 +1,7 @@
 // Short plain-language summaries of skills for pick lists, e.g. "Low fire damage to one foe. Medium burn chance."
 // The full rules text stays available next to it ("More").
 
+import { reachOf } from './engine/reach.js';
 import { skillExtras, elementalSecondary, passiveEffects } from './engine/effects.js';
 import { PHYS } from './rules/constants.js';
 
@@ -145,10 +146,10 @@ function firstSentences(t, n) {
 }
 
 /** The full rules text of a skill, for the "More" view. */
-export function fullText(s) {
+export function fullText(s, data = null) {
   const bits = [];
   if (s.damageText || s.damage) bits.push(`${s.damageText || s.damage.text}${s.hits && s.hits.text !== '1' ? ` · ${s.hits.text} hits` : ''}`);
-  if (s.target) bits.push(`Target: ${s.target}`);
+  { const r = data ? reachOf(s, data) : ''; if (r) bits.push(`Reach: ${r}`); else if (s.target && !data) bits.push(`Target: ${s.target}`); }
   if (s.mp != null) bits.push(`${s.mp} MP`);
   if (s.extra) bits.push(s.extra);
   if (s.effect && !s.damage) bits.push(s.effect);

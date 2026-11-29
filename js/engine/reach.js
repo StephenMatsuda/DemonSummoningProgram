@@ -1,0 +1,47 @@
+// Reach (Core Rules: Combat map): what a skill shows instead of its target text.
+//   Melee, Ranged, or an AoE shape and size ("Circle 2", "Cone 4", "Wide line 8", "Radius 1").
+// Order of authority, as the rules say:
+//   1. the unique skills' own shapes (Cards & Fusion tab: Unique skill shapes),
+//   2. the named exceptions: Breath skills are cones; Almighty is one size up; all-foes ailment skills
+//      are a circle 2; Tetra and Makara skills reach radius 3; physical random-target skills hit
+//      random adjacent foes,
+//   3. the table: shape by element, size by tier. Psy is a circle and Nuclear a radius (GM Notes).
+// Support skills ignore the map and reach anyone on the field.
+
+import { PHYS } from '../rules/constants.js';
+
+const SHAPES = [
+  { elements: ['Fire', 'Almighty', 'Psy'], text: tier => `Circle ${[1, 2, 3, 4][tier - 1]}` },
+  { elements: ['Force', 'Ice', 'Dark'], text: tier => `Cone ${[3, 4, 6, 8][tier - 1]}` },
+  { elements: ['Elec', 'Light', 'Thrust'], text: tier => `Wide line ${[6, 8, 10, 12][tier - 1]}` },
+  { elements: ['Bludgeon', 'Slash', 'Nuclear'], text: tier => `Radius ${[1, 2, 3, 4][tier - 1]}` },
+];
+const TETRA_MAKARA = /^(Tetrakarn|Makarakarn|Tetraja|Tetra Break|Makara Break)$/i;
+
+/** The skill's reach as a short text, or '' for passives. `c` (the user) decides a basic attack's gun. */
+export function reachOf(s, data, c = null) {
+  if (!s || s.kind === 'passive') return '';
+  const own = data?.shapes?.get(s.name.toLowerCase());
+  if (own) return own.replace(/,\s*1 foe$/i, '');
+  if (s.basicAttack) return c?.gunAttack ? 'Ranged' : 'Melee';
+  if (TETRA_MAKARA.test(s.name)) return 'Radius 3';
+  const t = (s.target || '').toLowerCase();
+  const damaging = !!(s.damage || s.damageText);
+  const ailmentOnly = s.kind === 'ailment' && !damaging;
+  if (!damaging && !ailmentOnly) return /^self$/.test(t) || /^(Charge|Concentrate)$/i.test(s.name) ? 'Self' : 'Anyone on the field';
+  const random = s.random || /random/.test(t);
+  const all = s.allFoes || /all foes|foes within/.test(t);
+  if (!all && !random) return s.kind === 'physical' && !s.gun ? 'Melee' : 'Ranged';
+  if (random && s.kind === 'physical' && PHYS.includes(s.element)) return 'Random adjacent foes';
+  const shape = aoeShape(s, ailmentOnly);
+  return random ? `${shape}, random foes inside` : shape;
+}
+
+function aoeShape(s, ailmentOnly) {
+  const tier = Math.min(4, Math.max(1, typeof s.tier === 'number' ? s.tier : 1));
+  if (ailmentOnly) return 'Circle 2';
+  if (/\bBreath$/i.test(s.name)) return SHAPES[1].text(tier);
+  if (s.element === 'Almighty') return `Circle ${Math.min(4, tier + 1)}`;
+  const row = SHAPES.find(r => r.elements.includes(s.element));
+  return row ? row.text(tier) : 'All foes';
+}

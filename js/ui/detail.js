@@ -2,6 +2,7 @@
 // Top to bottom: back + rest, name and level, HP/MP, picture + stats, element bar, innate, skills,
 // then the condition grid. Tapping a skill swaps the grid for the skill panel; tapping a stat opens a check.
 
+import { reachOf } from '../engine/reach.js';
 import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName } from './dom.js';
 import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
 import { STATS, BAR_ELEMENTS, AILMENTS } from '../rules/constants.js';
@@ -67,9 +68,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         <div class="label" style="margin:14px 0 6px">Skills ${skills.length}/${slots}</div>
         <div class="skill-list">
           <button class="skill-row ${view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''}" data-act="skill" data-n="Attack">
-            <span>${raw(elIconInline(c.attackType))}Attack</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · 1d4 + St`))}</small></button>
+            <span>${raw(elIconInline(c.attackType))}Attack</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · 1d4 + St`))}</small></button>
           ${raw(skills.map(s => `<button class="skill-row ${view.mode === 'skill' && view.skill === s.name ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
-            <span>${skillName(s)}</span><small>${colorElements(tag(s))}</small></button>`).join(''))}
+            <span>${skillName(s)}</span><small>${colorElements(tag(s, data))}</small></button>`).join(''))}
           ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}
         </div>
 
@@ -200,10 +201,11 @@ const STAT_COVERS = {
   Lu: 'Seeing and finding things: spotting an ambush, searching a room, finding the way.',
 };
 
-function tag(s) {
+function tag(s, data) {
   const bits = [];
   if (s.kind === 'passive') bits.push('Passive');
   else if (s.element) bits.push(s.element);
+  if (s.kind !== 'passive') { const r = reachOf(s, data); if (r && r !== 'Anyone on the field') bits.push(r); }
   else bits.push(cap(s.kind || ''));
   if (s.mp != null) bits.push(`${s.mp} MP`);
   return bits.join(' · ');

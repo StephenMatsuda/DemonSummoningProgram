@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-11-29-2224';
+const VERSION = 'comp-2026-11-29-2236';
 // @version-end
 
 // @files-start
@@ -37,6 +37,7 @@ const FILES = [
   'js/engine/dice.js',
   'js/engine/effects.js',
   'js/engine/oocheck.js',
+  'js/engine/reach.js',
   'js/engine/resolve.js',
   'js/essences.js',
   'js/levelup.js',

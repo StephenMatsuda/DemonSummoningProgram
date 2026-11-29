@@ -18,7 +18,7 @@ export function showOffer({ account, data, save, onDone }) {
       <div class="panel col">
         <div><b>${raw(skillName(s))}</b> <span class="dim">for ${c ? c.name : 'someone who left'}</span></div>
         <div>${raw(colorElements(summarize(s, data)))}</div>
-        <div class="note full-text">${raw(colorElements(fullText(s)))}</div>
+        <div class="note full-text">${raw(colorElements(fullText(s, data)))}</div>
       </div>
       ${view.replacing ? raw(html`<p>${c.name}'s ${slotsFor(c.level)} slots are full. Pick a skill to replace.</p>
         <div class="list">${raw(c.skills.map(n => `<button class="btn skill-option" data-act="replace" data-n="${esc(n)}"><span>${skillName(n, data)}</span><small>replace</small></button>`).join(''))}</div>`) : ''}
