@@ -24,6 +24,13 @@ export function pickableInnates(data) {
     if (!out.has(key)) out.set(key, { name: d.innate, effect: inn.effect, from: d.name, about: `${innateElementWords(inn)} ${(inn.element || '').toLowerCase()}` });
     else if (!/template/.test(out.get(key).from)) out.get(key).from += `, ${d.name}`;
   }
+  // Innates in the table that no demon or template has yet: the GM's homebrewed ones.
+  for (const inn of data.innates.values()) {
+    const key = inn.name.toLowerCase();
+    if (inn.gmOnly || out.has(key)) continue;
+    const owners = (inn.owners || []).filter(o => o && !/^[–—-]$/.test(o));
+    out.set(key, { name: inn.name, effect: inn.effect, from: owners.length ? owners.join(', ') : 'Homebrew', about: innateElementWords(inn) });
+  }
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
