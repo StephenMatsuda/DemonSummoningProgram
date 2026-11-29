@@ -107,7 +107,8 @@ input, select { font: inherit; }
 .chip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; min-height: 38px; cursor: pointer; font: 13px var(--mono); }
 .chip.weak.on { background: var(--warn); border-color: var(--warn); color: var(--text); }
 .chip:disabled { opacity: .35; }
-.skill-option { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; }
+.skill-option { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; white-space: normal; }
+.skill-option > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .skill-option.on { border-color: var(--accent); background: var(--accent-soft); }
 .skill-option small { color: var(--dim); }
 .skill-option > small { white-space: nowrap; }
@@ -223,6 +224,8 @@ input, select { font: inherit; }
 .lv-stats small { color: var(--accent); }
 .offer .label, .offer-card .label { color: var(--gold); }
 .offer-card { gap: 8px; }
+.offer-wrap { display: flex; flex-direction: column; gap: 4px; }
+.offer-slot { color: var(--gold); padding-left: 2px; }
 .offer-name { font: 700 16px var(--mono); }
 .full-text { border-left: 2px solid var(--line); padding-left: 8px; }
 .innate-option { flex-direction: column; align-items: flex-start; }
