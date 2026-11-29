@@ -348,6 +348,22 @@ An auto passive casts its buff or debuff for free the first time its owner enter
 | Auto-Mataru / Auto-Maraku / Auto-Masuku | Attack / Defense / Accuracy and Evasion +1 stage on every ally on the field | 2 |
 | Auto-Tarunda / Auto-Rakunda / Auto-Sukunda | Attack / Defense / Accuracy and Evasion −1 stage on every foe on the field | 2 |
 
+### Qi (homebrew)
+
+Qi lets a melee fighter strike from a distance. A combatant can hold several Qi passives, but only one applies to an attack: the player picks it when attacking.
+
+| Skill | Effect | Tier |
+| --- | --- | --- |
+| Dao Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, crits, Charge, Slash Pleroma) | 2 |
+| Qiang Qi | Your single-target melee Thrust skills, and your basic attack if it's Thrust, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, crits, Thrust's +1 crit range, Charge, Thrust Pleroma) | 2 |
+| Chui Qi | Your single-target melee Bludgeon skills, and your basic attack if it's Bludgeon, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, Bludgeon's dice, crits, Charge, Bludgeon Pleroma) | 2 |
+| Divine Dao Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Charge, Slash Pleroma). You can hold it next to Dao Qi | 3 |
+| Divine Qiang Qi | Your single-target melee Thrust skills, and your basic attack if it's Thrust, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Thrust's +1 crit range, Charge, Thrust Pleroma). You can hold it next to Qiang Qi | 3 |
+| Divine Chui Qi | Your single-target melee Bludgeon skills, and your basic attack if it's Bludgeon, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, Bludgeon's dice, crits, Charge, Bludgeon Pleroma). You can hold it next to Chui Qi | 3 |
+| Hellish Dao Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Dark damage: the target's Dark affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Charge, Slash Pleroma). You can hold it next to Dao Qi | 3 |
+| Hellish Qiang Qi | Your single-target melee Thrust skills, and your basic attack if it's Thrust, can be used at range. Used at range, the hit deals Dark damage: the target's Dark affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Thrust's +1 crit range, Charge, Thrust Pleroma). You can hold it next to Qiang Qi | 3 |
+| Hellish Chui Qi | Your single-target melee Bludgeon skills, and your basic attack if it's Bludgeon, can be used at range. Used at range, the hit deals Dark damage: the target's Dark affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, Bludgeon's dice, crits, Charge, Bludgeon Pleroma). You can hold it next to Chui Qi | 3 |
+
 ## Dracostrikes, Raptorstrikes and homebrew skills
 
 Dracostrikes are SMT V skills: elemental hits that use St instead of Ma, like White Dracostrike above. Raptorstrikes are their homebrew lesser versions, one tier down. Skills marked (homebrew) come from no SMT game.
@@ -387,3 +403,18 @@ All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St fo
 The arrows are Thrust (Gun), so they're Ranged and get Thrust's +1 crit range. Random-target skills use their element's AoE shape, as usual. Tesla and Alb's Visit are late-game skills, at the level of Thunder Reign and Mudobarion plus the premium for their ailment.
 
 **Who learns them:** Raptorstrikes go to Onmoraki, Feng Huang, Naga, Koppa Tengu, Jack Frost, Archangel and Inugami. Dracostrikes go to Feng Huang, Naga, Koppa Tengu, King Frost and Eligor, and Power already has White Dracostrike. Lasso goes to Matador and Berith, Cowboy Catcher to Matador and Eligor, Nameless Shooter to Neko Shogun and Mandrake, and both Kirke skills to Halphas. Each one replaced an extra (\*) at the same level on the Demons tab.
+
+### Conjured weapons (homebrew)
+
+Ranged magic that deals Thrust or Bludgeon damage. They use Ma and count as magic: Concentrate doubles them and Makarakarn repels them. Unlike other magic, they can crit. They don't get Thrust's +1 crit range or Bludgeon's bigger dice, and Thrust or Bludgeon Pleroma doesn't add to them.
+
+| Skill | Type | Target | Damage | Hits | MP | Extra | Tier |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Cast Dagger | Thrust (magic) | 1 foe | 1d8 + Ma | 1 | 3 | Ranged. Can crit | 1 |
+| Summon Dagger | Thrust (magic) | 1 foe | 2d8 + Ma | 1 | 6 | Ranged. Can crit | 2 |
+| Conjure Dagger | Thrust (magic) | 1 foe | 4d8 + Ma | 1 | 12 | Ranged. Can crit | 3 |
+| Cast Hammer | Bludgeon (magic) | 1 foe | 1d8 + Ma | 1 | 3 | Ranged. Can crit | 1 |
+| Summon Hammer | Bludgeon (magic) | 1 foe | 2d8 + Ma | 1 | 6 | Ranged. Can crit | 2 |
+| Conjure Hammer | Bludgeon (magic) | 1 foe | 4d8 + Ma | 1 | 12 | Ranged. Can crit | 3 |
+
+**Who learns Qi and conjured weapons:** Cast Dagger goes to Pixie, Conjure Dagger to Leanan Sidhe, Summon and Conjure Hammer to Ippon-Datara, Qiang Qi to Neko Shogun, Chui Qi to Oni, Dao Qi and Hellish Dao Qi to Ose, Divine Dao Qi to Archangel, and Divine Qiang Qi to Hayataro. Each one replaced an extra (\*) at the same level on the Demons tab.

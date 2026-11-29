@@ -8,6 +8,7 @@ import { STATS, BAR_ELEMENTS, AILMENTS } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
 import { renderSkillPanel } from './skillpanel.js';
 import { checkBonuses, rollCheck, CHECK_TARGETS } from '../engine/oocheck.js';
+import { innateEffects } from '../engine/effects.js';
 
 const AFF_SHORT = { Weak: 'Wk', Neutral: '–', Resist: 'Res', Null: 'Nul', Repel: 'Rpl', Drain: 'Drn' };
 const ONGOING_KEYS = ['charge', 'concentrate', 'taunt', 'tetrakarn', 'makarakarn', 'criticalEye', 'hygeianCup'];
@@ -26,6 +27,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     const hpMax = maxHp(c, data), mpMax = maxMp(c, data);
     const aff = affinities(c, data);
     const innate = innateOf(c, data);
+    const endTurn = innateEffects(innate).flags.endTurnNoDamage;
     const skills = skillObjects(c, data);
     const slots = slotsFor(c.level);
     // 9 elements, then a slot each for Psy and Nuclear: empty until that element is unlocked for this account.
@@ -57,6 +59,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         <div class="panel innate">
           <div class="label">Innate</div>
           <div><b>${innate ? innate.name : '–'}</b>${innate?.effect ? raw(`: ${esc(innate.effect)}`) : ''}</div>
+          ${endTurn ? raw(`<button class="btn" data-act="endTurn" style="margin-top:8px">End of turn, no damage: +${endTurn.stages} ${endTurn.kind === 'Accuracy' ? 'Acc/Eva' : endTurn.kind} stage</button>`) : ''}
         </div>
 
         <div class="label" style="margin:14px 0 6px">Skills ${skills.length}/${slots}</div>
@@ -164,6 +167,17 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       if (view.mode === 'skill') document.getElementById('lower')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     buff: el => { const k = el.dataset.k; c.buffs[k] = Math.max(-2, Math.min(2, (c.buffs[k] || 0) + +el.dataset.d)); save(); render(); },
+    // Expert Pizza Carrier and similar: a stage at the end of a turn without damage. A debuff cancels stage for stage.
+    endTurn: () => {
+      const e = innateEffects(innateOf(c, data)).flags.endTurnNoDamage;
+      if (!e) return;
+      const before = c.buffs[e.kind] || 0;
+      const label = e.kind === 'Accuracy' ? 'Acc/Eva' : e.kind;
+      if (before >= 2) return toast(`${label} is already at +2.`);
+      c.buffs[e.kind] = Math.min(2, before + e.stages);
+      save(); render();
+      toast(`${label} ${before > 0 ? '+' : ''}${before} → ${c.buffs[e.kind] > 0 ? '+' : ''}${c.buffs[e.kind]}. It lasts 3 rounds.`);
+    },
     ail: el => { const a = el.dataset.a; c.ailments = c.ailments.includes(a) ? c.ailments.filter(x => x !== a) : [...c.ailments, a]; save(); render(); },
     ongo: el => { const k = el.dataset.k; if (c.ongoing[k]) delete c.ongoing[k]; else c.ongoing[k] = true; save(); render(); },
     wall: el => {

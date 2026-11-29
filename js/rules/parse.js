@@ -353,7 +353,8 @@ function parseSkillTables(blocks, data, issues, { gmOnly = false, file = 'skills
           const te = typeToElement(elemList && elemList.length === names.length ? elemList[n] : elemCell);
           if (te.element) element = te.element;
           gun = gun || te.gun;
-          if (PHYS.includes(element)) kind = 'physical';
+          // "Thrust (magic)": a physical damage type cast as magic (the conjured weapons)
+          if (PHYS.includes(element)) kind = /\(magic\)/i.test(elemCell) ? 'magic' : 'physical';
           else if (element) kind = kind === 'passive' ? kind : 'magic';
         }
         if (kindCell) {
@@ -427,8 +428,17 @@ function parseDemons(blocks, cardsBlocks, data, issues) {
   for (const b of blocks.filter(b => b.type === 'table' && b.headers[0] === 'Innate')) {
     for (const o of rowsAsObjects(b)) {
       const raw = cleanName(o['Innate']).name;
-      const ownersCell = o['Demons'] || '';
       const effect = o['Effect here'] || o['Effect'] || '';
+      // Player character innates: "Innate | Player character | Effect here". Kept apart from the demons' and
+      // the templates' innates; an innate a demon also has (Paw-to-Paw Combat) just gains the player as an owner.
+      if (o['Player character'] != null) {
+        const players = splitList(o['Player character']).map(p => p.replace(/\s*\(.*\)$/, '').trim());
+        const prev = data.innates.get(raw.toLowerCase());
+        if (prev) prev.players = [...(prev.players || []), ...players];
+        else data.innates.set(raw.toLowerCase(), { name: raw, owners: [], players, effect, player: true });
+        continue;
+      }
+      const ownersCell = o['Demons'] || '';
       const named = /^\[Element\]\s+(\w+)\s*\(([^)]*)\)/i.exec(o['Innate']);
       const generic = /^\[Element\]\s+(\w+)$/i.exec(raw);
       if (named) {

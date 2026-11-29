@@ -34,6 +34,7 @@ export function skillExtras(skill) {
   if ((m = /[−-](\d+) to hit/.exec(text))) out.mods.push({ source: src, label: `−${m[1]} to hit`, toHit: -m[1] });
   if (/crits roll the dice three times/i.test(text)) out.mods.push({ source: src, label: 'Crits roll the dice three times', critRolls: 3 });
   if (/always crits/i.test(text)) out.mods.push({ source: src, label: 'Always crits', critAlways: true });
+  if (/\bcan crit\b/i.test(text)) out.mods.push({ source: src, label: 'Can crit', canCrit: true });
   if (/\bpierce\b/i.test(text)) out.flags.pierce = true;
   if (/uses st instead of ma/i.test(text) || skill.stStrike) out.flags.stStrike = true;
   if (/instakill rule applies/i.test(text)) out.flags.instakill = true;
@@ -97,8 +98,19 @@ export function passiveEffects(skill) {
     if (/^heal$/i.test(m[2])) out.mods.push({ source: name, label, pleroma: frac, when: ctx => ctx.heal });
     else {
       const els = coveredElements(m[2]);
-      out.mods.push({ source: name, label, pleroma: frac, when: ctx => !ctx.heal && els.includes(hitElement(ctx)) });
+      // Slash, Thrust and Bludgeon Pleroma only add to physical hits: a conjured Thrust dagger is magic.
+      out.mods.push({ source: name, label, pleroma: frac, when: ctx => !ctx.heal && els.includes(hitElement(ctx)) && (!PHYS.includes(hitElement(ctx)) || isPhysicalHit(ctx)) });
     }
+    return out;
+  }
+  // Qi: single-target melee skills of one physical type used at range, hitting another affinity.
+  if ((m = /^Your single-target melee (Slash|Thrust|Bludgeon) skills, and your basic attack if it's \1, can be used at range\. Used at range, the hit deals (Force|Light|Dark) damage/.exec(effect))) {
+    const type = m[1], as = m[2];
+    out.mods.push({
+      source: name, kind: 'switch', label: `Use it at range: ${as} damage`, affinityAs: as,
+      instakill: as === 'Light' || as === 'Dark',
+      when: ctx => ctx.element === type && isPhysicalHit(ctx) && !ctx.ranged && /^1 foe$/i.test(ctx.basicAttack ? '1 foe' : (ctx.skill.target || '')),
+    });
     return out;
   }
   if ((m = /^\+(\d+) crit range on physical attacks/.exec(effect))) { out.mods.push({ source: name, label: `+${m[1]} crit range (physical)`, critRange: +m[1], when: isPhysicalHit }); return out; }
@@ -152,7 +164,20 @@ export function innateEffects(innate) {
     return out;
   }
   if (/^\+2 to hit and \+1 crit range against the target the previous ally attacked/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Target is the one the previous ally attacked', toHit: 2, critRange: 1 }); return out; }
-  if (/^Your dice step up 1 while another Paw-to-Paw demon is on the field/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Another Paw-to-Paw demon is on the field', diceSteps: 1 }); return out; }
+  if (/^Your dice step up 1 while another Paw-to-Paw (demon|combatant)/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Another Paw-to-Paw combatant on the field', stepLabel: 'Paw-to-Paw', diceSteps: 1 }); return out; }
+  // Expert Pizza Carrier: a stage at the end of a turn without damage. The app can't see the turn end,
+  // so the detail screen gets a button for it (and the skill panel a reminder after a no-damage Use).
+  if ((m = /^At the end of a turn in which you dealt no damage, you gain (Attack|Defense|Accuracy and Evasion) \+(\d) stage/.exec(effect))) {
+    out.flags.endTurnNoDamage = { kind: m[1] === 'Accuracy and Evasion' ? 'Accuracy' : m[1], stages: +m[2] };
+    return out;
+  }
+  // Rainbow Feathers: MP per weakness hit. The app rarely knows the target's affinities, so the skill panel
+  // offers a button after the roll; the reveal itself is for the GM.
+  if ((m = /^When you strike a weakness, you regain (\d+)d(\d+) MP( for each hit that struck it)?/.exec(effect))) {
+    out.flags.weaknessMp = { count: +m[1], size: +m[2], perHit: !!m[3] };
+    if (/the GM reveals all of the target's affinities/i.test(effect)) out.reminder = `${name}: the GM reveals all of the target's affinities.`;
+    return out;
+  }
   if (/^Its attacks, magic included, can crit against foes with lower Ag/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Target has lower Ag', canCrit: true, autoWhen: ctx => ctx.target.ag != null && ctx.target.ag < ctx.attacker.stats.Ag }); return out; }
   if (/^Its attacks always crit against a target that is Asleep or has Mirage/.test(effect)) { out.mods.push({ source: name, label: 'Always crits on a sleeping or Mirage target', critAlways: true, canCrit: true, when: ctx => ctx.target.ailments.includes('Sleep') || ctx.target.ailments.includes('Mirage') }); return out; }
   if (/^Its weakness hits and crits can instakill/.test(effect)) { out.flags.instakillAny = true; return out; }

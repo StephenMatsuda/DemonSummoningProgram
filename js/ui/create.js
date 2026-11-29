@@ -27,7 +27,7 @@ export function pickableInnates(data) {
   // Innates in the table that no demon or template has yet: the GM's homebrewed ones.
   for (const inn of data.innates.values()) {
     const key = inn.name.toLowerCase();
-    if (inn.gmOnly || out.has(key)) continue;
+    if (inn.gmOnly || inn.player || out.has(key)) continue; // player characters' own innates: the GM assigns them
     const owners = (inn.owners || []).filter(o => o && !/^[–—-]$/.test(o));
     out.set(key, { name: inn.name, effect: inn.effect, from: owners.length ? owners.join(', ') : 'Homebrew', about: innateElementWords(inn) });
   }

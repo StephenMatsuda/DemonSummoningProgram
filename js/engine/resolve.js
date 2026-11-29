@@ -41,7 +41,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   const stStrike = physical || extras.flags.stStrike;
   const heal = !!skill.heal;
   const damaging = !!skill.damage && !extras.flags.noDamage;
-  const ctx = { skill, element, weak: target.affinity === 'Weak' && element !== 'Almighty', target, attacker, heal, basicAttack, multiHit: !skill.hits?.fixed || skill.hits.fixed > 1, ailmentRoll: false };
+  const ranged = basicAttack ? !!attacker.gunAttack : !!skill.gun;
+  const ctx = { skill, element, weak: target.affinity === 'Weak' && element !== 'Almighty', target, attacker, heal, basicAttack, ranged, multiHit: !skill.hits?.fixed || skill.hits.fixed > 1, ailmentRoll: false };
   // Mods that apply to this use
   const active = allMods.filter(m => {
     if (m.convertTo) return false;
@@ -49,6 +50,9 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     return !m.when || m.when(ctx);
   });
   const countOf = m => (typeof switches[m.key] === 'number' ? Math.min(switches[m.key], m.count || 99) : 1);
+  // Qi: the hit uses another affinity (only one Qi per attack); everything else stays physical.
+  const qi = active.find(m => m.affinityAs) || null;
+  const hitAs = qi ? qi.affinityAs : element;
 
   // MP cost
   const half = active.find(m => m.halfMp);
@@ -104,7 +108,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   // ---------- crit range ----------
   const canCrit = stStrike || active.some(m => m.canCrit);
   const critParts = [];
-  if (element === 'Thrust' && !basicAttack) critParts.push({ label: 'Thrust', value: 1 });
+  if (element === 'Thrust' && physical && !basicAttack) critParts.push({ label: 'Thrust', value: 1 });
   for (const m of active) if (m.critRange) critParts.push({ label: m.source === skill.name ? m.label : m.source, value: m.critRange * countOf(m) });
   if (attacker.ongoing?.criticalEye && physical) critParts.push({ label: 'Critical Eye', value: 3 });
   if (target.lu != null && attacker.stats.Lu > target.lu) {
@@ -113,7 +117,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   }
   const critFrom = Math.max(2, 20 - critParts.reduce((s, p) => s + p.value, 0));
   const critAlways = active.some(m => m.critAlways);
-  const instakillEl = (element === 'Light' || element === 'Dark') && (kind === 'magic' || extras.flags.instakill || convert);
+  const instakillEl = ((element === 'Light' || element === 'Dark') && (kind === 'magic' || extras.flags.instakill || convert)) || !!qi?.instakill;
   const instakill = instakillEl || own.flags.instakillAny;
 
   // ---------- dice ----------
@@ -128,11 +132,12 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   }
   let steps = (attacker.buffs?.Attack || 0) - (target.defense || 0);
   const stepParts = [];
+  const modSteps = []; // innate and field bonuses, shown in the breakdown too
   if (attacker.buffs?.Attack) stepParts.push({ label: `Attack ${attacker.buffs.Attack > 0 ? '+' : ''}${attacker.buffs.Attack}`, value: attacker.buffs.Attack });
   if (target.defense) stepParts.push({ label: `Target Defense ${target.defense > 0 ? '+' : ''}${target.defense}`, value: -target.defense });
   for (const m of active) {
     const v = (m.diceSteps || 0) + (m.diceStepsPer || 0) * countOf(m);
-    if (v) { steps += v; stepParts.push({ label: m.source, value: v }); }
+    if (v) { steps += v; stepParts.push({ label: m.stepLabel || m.source, value: v }); modSteps.push({ label: m.stepLabel || m.source, value: v }); }
   }
   const zealot = active.find(m => m.zealot);
   const critRollsMod = active.find(m => m.critRolls);
@@ -163,6 +168,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     }
   }
   if (steps) out.reference.push(`Dice ladder: ${sign(steps)} step${Math.abs(steps) > 1 ? 's' : ''} (${stepParts.map(p => `${p.label} ${sign(p.value)}`).join(', ')})`);
+  if (qi) out.reference.push(`Used at range (${qi.source}): the target's ${hitAs} affinity applies${qi.instakill ? ', and so does the Light and Dark instakill rule' : ''}. Everything else stays physical.`);
   if (mode === 'plan') return finish(out, mode);
 
   // ---------- roll ----------
@@ -198,8 +204,10 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     out.damage = { total: attacker.stats.St, missDamage: true };
     line('Damage', 'Miss, but Brutal Mauler deals St', attacker.stats.St);
   } else if (!miss) {
+    for (const p of modSteps) line('Damage', `${p.label} ${sign(p.value)}`, `dice ${p.value > 0 ? 'up' : 'down'} ${Math.abs(p.value)}`);
     line('Damage', 'Dice', diceSum);
     line('Damage', statName, statValue);
+    if (qi) line('Damage', `${qi.source}: at range, hits ${hitAs} affinity`, '');
     let total = diceSum + statValue;
     const pl = bestPleroma(active);
     if (pl) { const add = Math.floor(diceSum * pl.pleroma); total += add; line('Damage', pl.label, add); }
@@ -211,9 +219,9 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (element === 'Almighty') aff = 'Neutral';
     if (extras.flags.pierce && ['Resist', 'Null', 'Drain'].includes(aff)) { line('Damage', `Pierce ignores ${aff}`, ''); aff = 'Neutral'; }
     if (aff === 'Resist') { total = Math.floor(total / 2); line('Damage', 'Resist: half, rounded down', total); }
-    out.damage = { total: aff === 'Null' ? 0 : total, affinity: aff, crit: anyCrit, instakill: killed, element };
+    out.damage = { total: aff === 'Null' ? 0 : total, affinity: aff, crit: anyCrit, instakill: killed, element: hitAs };
     if (aff === 'Null') line('Damage', 'Null', 0);
-    if (aff === 'Repel') out.notes.push(`Repelled: you take ${total} ${element} damage`);
+    if (aff === 'Repel') out.notes.push(`Repelled: you take ${total} ${hitAs} damage`);
     if (aff === 'Drain') out.notes.push(`Drained: the target heals ${total}`);
     if (killed) out.notes.push('Instakill: a demon is knocked out, a Nahobino is Dying. A boss spends a Death Ward instead and takes the damage.');
     // After-hit effects

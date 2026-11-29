@@ -3,6 +3,7 @@
 
 import { html, raw, esc, toast } from './dom.js';
 import { resolveSkill } from '../engine/resolve.js';
+import { rollDie } from '../engine/dice.js';
 import { innateEffects, passiveEffects } from '../engine/effects.js';
 import { getInnate } from '../rules/parse.js';
 import { maxHp, passivesOf, innateOf, allCombatants } from '../model.js';
@@ -29,7 +30,15 @@ function attackerOf(c, data) {
   return {
     name: c.name, level: c.level, stats: c.stats, buffs: c.buffs, ailments: c.ailments, ongoing: c.ongoing,
     passives: passivesOf(c, data), innate: innateOf(c, data), hp: c.hp, maxHp: maxHp(c, data), attackType: c.attackType,
+    gunAttack: !!c.gunAttack,
   };
+}
+
+/** Passive switches (the Qi passives) that fit this skill. */
+function passiveSwitches(c, data, skill, target) {
+  const basicAttack = !!skill.basicAttack;
+  const ctx = { skill, basicAttack, element: basicAttack ? c.attackType : skill.element, ranged: basicAttack ? !!c.gunAttack : !!skill.gun, target, attacker: c, heal: !!skill.heal };
+  return passivesOf(c, data).flatMap(p => passiveEffects(p).mods).filter(m => m.kind === 'switch' && (!m.when || m.when(ctx)));
 }
 
 export function renderSkillPanel(el, { c, account, data, skillName, state, rulesText, onChange, onClose }) {
@@ -48,6 +57,8 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const effect = support ? supportEffect(skill) : null;
   const fieldMods = allFieldMods(data);
   const ownSwitches = own.mods.filter(m => m.kind === 'switch');
+  const qiSwitches = isPassive ? [] : passiveSwitches(c, data, skill, t);
+  const qiOn = qiSwitches.find(m => state.switches[`passive:${m.source}`]);
   const party = allCombatants(account);
 
   const plan = isPassive ? null : resolveSkill({ skill, attacker, target: cleanTarget(t), switches: state.switches, fieldMods, rulesText, mode: 'plan' });
@@ -74,7 +85,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const targetUi = offensive ? `
     <details class="targets" ${state.openTarget ? 'open' : ''}><summary class="label">Target</summary>
       <div class="col" style="margin-top:8px">
-        ${skill.damage ? `<div><div class="note">Affinity to ${esc(skill.element || c.attackType || 'this')}</div>${seg('affinity', AFFS, t.affinity, ['Weak', '—', 'Res', 'Null', 'Rpl', 'Drn'])}</div>
+        ${skill.damage ? `<div><div class="note">Affinity to ${esc(qiOn ? qiOn.affinityAs : skill.element || c.attackType || 'this')}</div>${seg('affinity', AFFS, t.affinity, ['Weak', '—', 'Res', 'Null', 'Rpl', 'Drn'])}</div>
         <div><div class="note">Target's Defense stages</div>${seg('defense', [-2, -1, 0, 1, 2], t.defense, ['−2', '−1', '0', '+1', '+2'])}</div>` : ''}
         ${skill.kind === 'ailment' || /secondary|chance/i.test(skill.extra || '') || ['Fire', 'Ice', 'Elec'].includes(skill.element) ? `<div><div class="note">Target's affinity to the ailment</div>${seg('ailmentAffinity', ['Weak', 'Neutral', 'Resist', 'Null'], t.ailmentAffinity, ['Weak', '—', 'Res', 'Null'])}</div>` : ''}
         <div class="row"><label class="note grow">Target Ag <input class="field small" type="number" inputmode="numeric" data-num="ag" value="${t.ag ?? ''}" placeholder="?"></label>
@@ -85,8 +96,9 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
       </div></details>` : '';
 
   const relevantField = fieldMods.filter(m => offensive || heals || support);
-  const switchesUi = (ownSwitches.length || relevantField.length) ? `
-    <details class="targets" ${state.openSwitches ? 'open' : ''}><summary class="label">Situational</summary><div class="list" style="margin-top:8px">
+  const switchesUi = (ownSwitches.length || relevantField.length || qiSwitches.length) ? `
+    <details class="targets" ${state.openSwitches || qiSwitches.length ? 'open' : ''}><summary class="label">Situational</summary><div class="list" style="margin-top:8px">
+      ${qiSwitches.map(m => switchRow(`passive:${m.source}`, `${esc(m.label)} <span class="dim">(${esc(m.source)})</span>`, state.switches)).join('')}
       ${ownSwitches.map(m => switchRow(`innate:${m.source}`, `${m.label}${m.count ? '' : ''} <span class="dim">(${esc(m.source)})</span>`, state.switches, m.count)).join('')}
       ${relevantField.map(m => switchRow(`field:${m.source}`, esc(m.label), state.switches)).join('')}
     </div></details>` : '';
@@ -97,17 +109,39 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const reference = plan.reference.length ? `<div class="reference"><div class="label">What to roll</div>${plan.reference.map(r => `<div class="mono small">${esc(r)}</div>`).join('')}</div>` : '';
   const enough = c.mp >= cost;
 
+  // Rainbow Feathers: after a roll that landed, a button per weakness hit (the app usually can't know the affinity).
+  const wmp = own.flags.weaknessMp;
+  const landed = state.result ? state.result.hits.filter(h => h.hit !== false).length : 0;
+  const weakLeft = wmp && state.result && landed ? (wmp.perHit ? landed : 1) - (state.result.weakTaps || 0) : 0;
+  const weakUi = weakLeft > 0 ? `<button class="btn" data-weak>Hit a weakness: +${wmp.count}d${wmp.size} MP${wmp.perHit && landed > 1 ? ` (tap once per weakness hit, ${weakLeft} left)` : ''}</button>` : '';
+
   el.innerHTML = `<div class="panel col skill-panel">${header}${reference}${targetUi}${switchesUi}${allyUi}
     <button class="btn primary" data-use ${enough && !c.down ? '' : 'disabled'}>Use${cost ? ` (−${cost} MP)` : ''}</button>
     ${!enough ? `<div class="error">Not enough MP (${c.mp}/${cost}).</div>` : ''}${c.down ? '<div class="error">Down: can\'t act.</div>' : ''}
-    ${state.result ? resultHtml(state.result) : ''}</div>`;
+    ${state.result ? resultHtml(state.result) : ''}${weakUi}</div>`;
 
   // ---- wiring
   el.querySelector('[data-close]').onclick = onClose;
   el.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; t[k] = ['defense'].includes(k) ? +b.dataset.v : b.dataset.v; state.openTarget = true; rerender(); });
   el.querySelectorAll('[data-num]').forEach(i => i.onchange = () => { const v = i.value === '' ? undefined : +i.value; t[i.dataset.num] = v; state.openTarget = true; rerender(); });
   el.querySelectorAll('[data-tail]').forEach(b => b.onclick = () => { const a = b.dataset.tail; t.ailments = t.ailments.includes(a) ? t.ailments.filter(x => x !== a) : [...t.ailments, a]; state.openTarget = true; rerender(); });
-  el.querySelectorAll('[data-sw]').forEach(i => i.onchange = () => { state.switches[i.dataset.sw] = i.type === 'number' ? +i.value : i.checked; state.openSwitches = true; rerender(); });
+  el.querySelectorAll('[data-sw]').forEach(i => i.onchange = () => {
+    // Only one Qi applies to an attack: turning one on turns the others off.
+    if (i.checked && qiSwitches.some(m => `passive:${m.source}` === i.dataset.sw)) for (const m of qiSwitches) delete state.switches[`passive:${m.source}`];
+    state.switches[i.dataset.sw] = i.type === 'number' ? +i.value : i.checked; state.openSwitches = true; rerender();
+  });
+  const weak = el.querySelector('[data-weak]');
+  if (weak) weak.onclick = () => {
+    const r = state.result;
+    const roll = Array.from({ length: wmp.count }, () => rollDie(wmp.size)).reduce((a, b) => a + b, 0);
+    const before = c.mp;
+    changeMp(c, roll, data);
+    r.weakTaps = (r.weakTaps || 0) + 1;
+    r.lines.push({ group: 'After', label: `${own.source || innateOf(c, data).name}: ${wmp.count}d${wmp.size} MP (weakness hit)`, value: roll });
+    r.applied = [...(r.applied || []), `${c.name}: MP ${before} → ${c.mp}${c.mp - before < roll ? ' (max MP)' : ''}`];
+    if (own.reminder && !r.notes.includes(own.reminder)) r.notes.push(own.reminder);
+    onChange();
+  };
   el.querySelectorAll('[data-ally]').forEach(b => b.onclick = () => { state.ally = b.dataset.ally; rerender(); });
   const use = el.querySelector('[data-use]');
   if (use) use.onclick = () => doUse();
@@ -143,6 +177,11 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
       for (const p of who) applied.push(...applySupport(p, effect, data));
       if (state.ally === 'other' && !effect.self) applied.push('Tell the other player what it does; their phone tracks it.');
       if (effect.foe) applied.push('Lands on the foe side: the GM tracks it.');
+    }
+    // Expert Pizza Carrier: a turn without damage earns the stage at its end (a miss counts as no damage).
+    const endTurn = own.flags.endTurnNoDamage;
+    if (endTurn && (!res.damage || res.damage.total === 0 || ['Repel', 'Drain'].includes(res.damage.affinity))) {
+      res.notes.push(`${innateOf(c, data).name}: if you deal no damage this turn, tap "End of turn, no damage" under your innate when the turn ends (+${endTurn.stages} ${endTurn.kind === 'Accuracy' ? 'Acc/Eva' : endTurn.kind} stage).`);
     }
     state.result = { ...res, applied };
     onChange();

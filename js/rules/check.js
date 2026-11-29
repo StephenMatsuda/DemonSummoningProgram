@@ -27,7 +27,18 @@ export function effectGaps(data) {
     const e = innateEffects({ name: o.innate, effect: o.innateEffect });
     if (e.reminder) innates.push(`${e.reminder} (${o.name} template)`);
   }
-  return { passives, innates, skills };
+  // Player characters' innates: how much of each the app can apply by itself.
+  const players = [];
+  for (const inn of data.innates.values()) {
+    if (!inn.players?.length) continue;
+    const who = `${inn.name} (${inn.players.join(', ')})`;
+    const e = innateEffects(inn);
+    if (e.flags.endTurnNoDamage) players.push(`${who}: applied with a button under the innate on the detail screen, because the app can't see when a turn ends or whether damage was dealt. The stage's 3 rounds are counted at the table, like every buff.`);
+    else if (e.flags.weaknessMp) players.push(`${who}: the MP comes from a "Hit a weakness" button after a roll, because the app rarely knows the target's affinities.${e.reminder ? ' The affinity reveal is only a reminder line for the GM.' : ''}`);
+    else if (e.mods.some(m => m.kind === 'switch')) players.push(`${who}: a switch on the skill panel, because the app can't see who else is on the field.`);
+    else if (e.reminder) players.push(e.reminder);
+  }
+  return { passives, innates, skills, players };
 }
 
 export function checkData(data) {
@@ -107,6 +118,7 @@ export function reportMarkdown(data, result, extra = {}) {
     sec('Skill effects', extra.gaps.skills, i => i);
     sec('Passives', extra.gaps.passives, i => i);
     sec('Innates', extra.gaps.innates, i => i);
+    sec('Player character innates the app can only apply in part', extra.gaps.players || [], i => i);
   }
   if (result.parseIssues.length) sec('Other reading problems', result.parseIssues, i => i.text);
   return L.join('\n');
