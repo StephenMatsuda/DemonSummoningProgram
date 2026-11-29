@@ -5,6 +5,7 @@ import { mount, html, raw, esc, dialog, toast } from './dom.js';
 import { bagCount, allCombatants, maxHp, maxMp } from '../model.js';
 import { itemEffect, useItem } from '../apply.js';
 import { findItem, useEssence } from '../essences.js';
+import { unlockFor } from '../commands.js';
 
 export function showBag({ account, data, save, onBack }) {
   const view = { open: null, result: null, target: account.character.id, replacing: false };
@@ -21,7 +22,11 @@ export function showBag({ account, data, save, onBack }) {
     const needsTarget = !!essence || (eff && !eff.shard);
     const target = party.find(p => p.id === view.target);
     // Takes the used item out of the bag
-    const usedUp = () => { account.bag.items[view.open] -= 1; if (account.bag.items[view.open] <= 0) delete account.bag.items[view.open]; };
+    const usedUp = () => {
+      account.bag.items[view.open] -= 1; if (account.bag.items[view.open] <= 0) delete account.bag.items[view.open];
+      // A Psy or Nuclear skill learned from an essence unlocks that element for this account
+      if (essence?.kind === 'skill') unlockFor(account, { skills: [essence.target] }, data);
+    };
     mount(html`
       <div class="screen">
         <div class="topbar"><button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button><h1>Bag</h1><span class="mono">${bagCount(account)}/${account.bag.capacity}</span></div>

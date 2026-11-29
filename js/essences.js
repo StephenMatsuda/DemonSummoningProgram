@@ -2,7 +2,8 @@
 //   "Skill Essence: Agi"           anyone (player character or demon) learns that skill.
 //   "Affinity Essence: Jack Frost" a player character takes that demon's affinities and ailment
 //                                  affinities in place of their own, as in SMT V.
-// GM Notes: essences don't grant Psy to players for now (Nuclear is treated the same way).
+// Skill Essences may give Psy and Nuclear skills (learning one unlocks that element for the account).
+// Affinity Essences leave Psy and Nuclear affinities out (GM Notes).
 // Essences aren't sold: the GM gives them with /item.
 
 import { HIDDEN_ELEMENTS, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from './rules/constants.js';
@@ -16,7 +17,6 @@ export function parseEssence(text, data) {
   if (kind === 'skill') {
     const s = data.skills.get(what.toLowerCase());
     if (!s) return { error: `Unknown skill "${what}".` };
-    if (HIDDEN_ELEMENTS.includes(s.element)) return { error: `Essences don't grant ${s.element} skills for now (GM Notes).` };
     return { kind, target: s.name, name: `Skill Essence: ${s.name}` };
   }
   const d = data.demons.get(what.toLowerCase());

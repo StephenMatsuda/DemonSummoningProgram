@@ -9,7 +9,7 @@ GM only. Keep this doc away from players: it holds the hidden Psychic and Nuclea
 Psychic (Psy) is back as a hidden 11th element. Players don't know it exists, so it appears on no player sheet and in no player-facing doc.
 
 - **How it plays:** Psy is a magic element. It deals dice + Ma, never crits, and uses the normal affinity and Press Turn rules.
-- **Affinities:** everyone is neutral to Psy unless the GM gives a card a Psy affinity. Essences don't grant Psy skills or Psy affinities to players for now.
+- **Affinities:** everyone is neutral to Psy unless the GM gives a card a Psy affinity. Skill Essences can give Psy and Nuclear skills, which unlocks that element for the player. Affinity Essences don't grant Psy or Nuclear affinities for now.
 - **AoE shape:** all-foes Psy skills are a circle: a ball centred on any field the caster can see, radius 1, 2 or 3 by tier.
 - **Passives:** Psy Pleroma and High Psy Pleroma, plus Resist, Null, Repel and Drain Psy, work like their versions for the other elements, at the same tiers: Resist 1, Pleroma and Null 2, High Pleroma and Repel 3, Drain 4.
 
