@@ -44,7 +44,7 @@ export function skillExtras(skill) {
   }
   if ((m = /only (\d+)d(\d+) while you're below half hp/i.exec(text))) out.flags.lowHpDice = { count: +m[1], size: +m[2] };
   if ((m = /also casts (\w+) on (the target|all foes)/i.exec(text))) out.notes.push(`Also casts ${m[1]} on ${m[2] === 'the target' ? 'the target' : 'all foes'}`);
-  if ((m = /afterwards ([\w\s-]+?) gets (charge|concentrate)/i.exec(text))) out.flags.after = m[2].toLowerCase() === 'charge' ? 'charge' : 'concentrate';
+  if ((m = /afterwards ([\w\s-]+?) gets? (charge|concentrate)/i.exec(text))) out.flags.after = m[2].toLowerCase() === 'charge' ? 'charge' : 'concentrate';
   if (/removes the targets' buffs/i.test(text)) out.notes.push("Removes the targets' buffs");
   if (/heal that much hp/i.test(text)) out.flags.drainHp = true;
   if (/drained as both hp and mp/i.test(text)) { out.flags.drainHp = true; out.flags.drainMp = true; }
@@ -178,12 +178,12 @@ export function innateEffects(innate) {
     if (/the GM reveals all of the target's affinities/i.test(effect)) out.reminder = `${name}: the GM reveals all of the target's affinities.`;
     return out;
   }
-  if (/^Its attacks, magic included, can crit against foes with lower Ag/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Target has lower Ag', canCrit: true, autoWhen: ctx => ctx.target.ag != null && ctx.target.ag < ctx.attacker.stats.Ag }); return out; }
-  if (/^Its attacks always crit against a target that is Asleep or has Mirage/.test(effect)) { out.mods.push({ source: name, label: 'Always crits on a sleeping or Mirage target', critAlways: true, canCrit: true, when: ctx => ctx.target.ailments.includes('Sleep') || ctx.target.ailments.includes('Mirage') }); return out; }
-  if (/^Its weakness hits and crits can instakill/.test(effect)) { out.flags.instakillAny = true; return out; }
-  if (/^While its Accuracy and Evasion are raised/.test(effect)) { out.mods.push({ source: name, label: '+1 crit range (Accuracy and Evasion raised)', critRange: 1, when: ctx => (ctx.attacker.buffs.Accuracy || 0) >= 1 }); return out; }
-  if (/^While it has an ailment, its Ice skills deal double damage/.test(effect)) { out.mods.push({ source: name, label: 'Double damage (has an ailment)', double: true, when: ctx => ctx.element === 'Ice' && ctx.attacker.ailments.length > 0 }); return out; }
-  if (/^Each time it uses a physical skill, its player may make it a (Dark|Light)/.test(effect) || /^The same as Absolute Wicker, but the hit becomes (Light|Dark)/.test(effect)) {
+  if (/^(Its|Your) attacks, magic included, can crit against foes with lower Ag/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Target has lower Ag', canCrit: true, autoWhen: ctx => ctx.target.ag != null && ctx.target.ag < ctx.attacker.stats.Ag }); return out; }
+  if (/^(Its|Your) attacks always crit against a target that is Asleep or has Mirage/.test(effect)) { out.mods.push({ source: name, label: 'Always crits on a sleeping or Mirage target', critAlways: true, canCrit: true, when: ctx => ctx.target.ailments.includes('Sleep') || ctx.target.ailments.includes('Mirage') }); return out; }
+  if (/^(Its|Your) weakness hits and crits can instakill/.test(effect)) { out.flags.instakillAny = true; return out; }
+  if (/^While (its|your) Accuracy and Evasion are raised/.test(effect)) { out.mods.push({ source: name, label: '+1 crit range (Accuracy and Evasion raised)', critRange: 1, when: ctx => (ctx.attacker.buffs.Accuracy || 0) >= 1 }); return out; }
+  if (/^While (it has|you have) an ailment, (its|your) Ice skills deal double damage/.test(effect)) { out.mods.push({ source: name, label: 'Double damage (has an ailment)', double: true, when: ctx => ctx.element === 'Ice' && ctx.attacker.ailments.length > 0 }); return out; }
+  if (/^Each time (it uses|you use) a physical skill, (its player|you) may make it a (Dark|Light)/.test(effect) || /^The same as Absolute Wicker, but the hit becomes (Light|Dark)/.test(effect)) {
     const to = /becomes Light|make it a Light/.test(effect) ? 'Light' : 'Dark';
     out.mods.push({ source: name, kind: 'switch', label: `Make this physical skill a ${to} skill`, convertTo: to, when: ctx => ctx.skill.kind === 'physical' });
     return out;

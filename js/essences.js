@@ -47,11 +47,11 @@ export function describeAffinities({ elements, ailments }) {
 export function essenceItem(data, name) {
   const p = parseEssence(name, data);
   if (!p || p.error) return null;
-  const rule = data.essences?.[p.kind]?.effect || '';
-  const extra = p.kind === 'affinity'
-    ? `${p.target}: ${describeAffinities(essenceAffinities(data.demons.get(p.target.toLowerCase())))}.`
-    : `Gives ${p.target}.`;
-  return { name: p.name, effect: `${extra} ${rule}`.trim(), group: 'Essence', price: null, lootOnly: true, essence: p };
+  // Just what it gives (the rules' general wording would only repeat the name)
+  const effect = p.kind === 'affinity'
+    ? `Gives ${p.target}'s affinities: ${describeAffinities(essenceAffinities(data.demons.get(p.target.toLowerCase())))}. They replace your current ones.`
+    : `Gives ${p.target}. If the slots are full, it replaces a skill.`;
+  return { name: p.name, effect, group: 'Essence', price: null, lootOnly: true, essence: p };
 }
 
 /** Any item by name: the rules' item tables, then essences. */

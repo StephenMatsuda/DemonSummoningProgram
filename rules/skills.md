@@ -390,7 +390,7 @@ All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St fo
 | Lasso | Slash | 1 foe | 1d8 + St | 1 | 4 | Secondary Trapped, medium chance | 1 |
 | Cowboy Catcher | Slash | 1 foe | 2d8 + St | 1 | 7 | Secondary Trapped, high chance | 2 |
 | Nameless Shooter | Thrust (Gun) | 1 foe | 1d6 + St | 1 | 5 | +1 more crit range, so +2 with Thrust's. When it hits, roll a separate d20: on a natural 20 the target dies outright. Like a crit range, this widens by 1 for every 3 points of Lu over the target. A boss spends a Death Ward instead | 2 |
-| Burn Bridges Rush (unique: Zhu Tun She) | Thrust | 1 foe | 1d8 + St | 1 | 6 | Afterwards Zhu Tun She gets Charge | unique |
+| Burn Bridges Rush (unique: Zhu Tun She) | Thrust | 1 foe | 1d8 + St | 1 | 6 | Afterwards you get Charge | unique |
 | Kirke Potion | Force | 1 foe | 1d8 + Ma | 1 | 5 | Secondary ailment, medium chance. Roll d6 for which: 1 Poison · 2 Sleep · 3 Confusion · 4 Charm · 5 Seal · 6 Mirage | 1 |
 | Kirke Cauldron | Force | All foes, cone 6 | 4d6 + Ma | 1 | 18 | Secondary ailment, medium chance, rolled for each target. Roll d6 for which: 1 Poison · 2 Sleep · 3 Confusion · 4 Charm · 5 Seal · 6 Mirage | 3 |
 | Burning Arrow | Thrust (Gun) | 1 foe | 1d8 + St | 1 | 4 | Burning (1d4), medium chance | 1 |

@@ -76,11 +76,11 @@ Hastur is a level 28 Psy caster who spreads Madness, both when he attacks and wh
 | Basic attack | Bludgeon, 1d4 + St, Melee |
 | Personality | Proud (placeholder) |
 
-**Innate – Whisperer of Darkness:** when an attack hits Hastur, roll d20. On 11+ (medium chance) the attacker gets Madness (1d6). An attacker that Resists ailments gives −5 to that roll, and one that Nulls them is safe.
+**Innate – Whisperer of Darkness:** when an attack hits you, roll d20. On 11+ (medium chance) the attacker gets Madness (1d6). An attacker that Resists ailments gives −5 to that roll, and one that Nulls them is safe.
 
 | Skill | Effect | Reach | MP |
 | --- | --- | --- | --- |
-| The Yellow Symbol (unique) | Psy, 1d6 + Ma to every combatant that can see Hastur, his own allies included but not himself. Then a Madness (1d6) ailment roll on each target hit | Everyone with line of sight | 8 |
+| The Yellow Symbol (unique) | Psy, 1d6 + Ma to every combatant that can see you, your own allies included but not yourself. Then a Madness (1d6) ailment roll on each target hit | Everyone with line of sight | 8 |
 | Mapsiodyne | Psy, 4d6 + Ma to all foes inside | Circle, radius 3 | 15 |
 | Debilitate | Attack, Defense and Accuracy/Evasion each −1 stage on 1 foe | Any target | 15 |
 | Fogna | Mirage (−5 to attack rolls) on all foes inside | Circle, radius 2 | 4 |

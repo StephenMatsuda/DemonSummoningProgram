@@ -95,26 +95,26 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Willpower / Frontline Adaptability | Daisoujou / Berith, Power | While on the field, Charmed / Confused allies act normally on 1–4 |
 | Unending Nightmare | Sandman, Incubus | Your hits don't wake a sleeper. Only the first hit on it counts as a crit |
 | Demonic Mediation | Pixie, Mothman | Once per negotiation, while on the field, turn one Bad answer into Neutral |
-| Forager (homebrew) | Tsuchigumo, Pyro Jack | When it defeats an enemy, it may learn one of that enemy's skills that isn't unique. If its slots are full, it replaces one |
-| One-Foot Hop | Ippon-Datara | While on the field, a Taunting ally, Ippon-Datara included, gets +4 Evasion |
-| Guardian Beast | Shiisaa | When it Resists or Nulls a hit, a d20 roll of 16+ counters with 2d8 + Ma Elec. A natural 20 also instakills |
-| Crippling Blow | Matador | Its weakness hits and crits can instakill, using the Light and Dark rule |
-| Curious Dance | Ame-no-Uzume | When switched out, its buffs and debuffs move to the demon coming in |
+| Forager (homebrew) | Tsuchigumo, Pyro Jack | When you defeat an enemy, you may learn one of that enemy's skills that isn't unique. If your slots are full, it replaces one |
+| One-Foot Hop | Ippon-Datara | While on the field, every Taunting ally gets +4 Evasion, you included |
+| Guardian Beast | Shiisaa | When you Resist or Null a hit, a d20 roll of 16+ counters with 2d8 + Ma Elec. A natural 20 also instakills |
+| Crippling Blow | Matador | Your weakness hits and crits can instakill, using the Light and Dark rule |
+| Curious Dance | Ame-no-Uzume | When you're switched out, your buffs and debuffs move to whoever comes in |
 | Trickery | Oni | While on the field, allies get +4 on innate trigger rolls |
-| Speed Star | Hell Biker | Its attacks, magic included, can crit against foes with lower Ag |
+| Speed Star | Hell Biker | Your attacks, magic included, can crit against foes with lower Ag |
 | Scales of Dominion | Dominion | While on the field, allies' Light attacks can crit |
-| Seven-Headed Beast | Mother Harlot | While on the field, at the end of a round where an ally switched in, 11+ on a d20 gives all allies 1d8 MP. While it's on the field, allies can't be Trapped |
+| Seven-Headed Beast | Mother Harlot | While on the field, at the end of a round where an ally switched in, 11+ on a d20 gives all allies 1d8 MP. While you're on the field, allies can't be Trapped |
 | Trumpets of Judgment | Trumpeter | When switched in, removes every buff and debuff on everyone else |
-| Biondetta | Beelzebub | Its debuffs count double while no Herald, Megami, Femme or Lady demon is on its side's field |
+| Biondetta | Beelzebub | Your debuffs count double while no Herald, Megami, Femme or Lady demon is on your side's field |
 | Flame of 12,000 Angels | Seraph | While on the field, Divine, Herald and Fury allies step their dice up 2 on weakness hits |
-| Fickle Personality (homebrew) | Jack Frost | While it has an ailment, its Ice skills deal double damage: the final damage is doubled, after weakness and crit dice |
+| Fickle Personality (homebrew) | Jack Frost | While you have an ailment, your Ice skills deal double damage: the final damage is doubled, after weakness and crit dice |
 | Pandemonic Feast (homebrew) | Mermaid, Yakshini, Cherub | While on the field, every multi-hit skill on your side steps its dice up 1 |
-| Virus Carrier (homebrew) | Halphas | When one of its ailment rolls lands, it gets back the MP that skill cost |
-| Forgotten Snake (homebrew) | Zhu Tun She | Its attacks always crit against a target that is Asleep or has Mirage, magic included |
-| Absolute Wicker (homebrew) | Daemon | Each time it uses a physical skill, its player may make it a Dark skill instead. It then counts as Dark in every way: Dark affinity, Dark Block and Makarakarn, Dark Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
-| Absolute Purity (homebrew) | Unicorn | Each time it uses a physical skill, its player may make it a Light skill instead. It then counts as Light in every way: Light affinity, Light Block and Makarakarn, Light Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
+| Virus Carrier (homebrew) | Halphas | When one of your ailment rolls lands, you get back the MP that skill cost |
+| Forgotten Snake (homebrew) | Zhu Tun She | Your attacks always crit against a target that is Asleep or has Mirage, magic included |
+| Absolute Wicker (homebrew) | Daemon | Each time you use a physical skill, you may make it a Dark skill instead. It then counts as Dark in every way: Dark affinity, Dark Block and Makarakarn, Dark Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
+| Absolute Purity (homebrew) | Unicorn | Each time you use a physical skill, you may make it a Light skill instead. It then counts as Light in every way: Light affinity, Light Block and Makarakarn, Light Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
 | Helmsman | Turdak | When the next player in seat order attacks while they have Mirage, roll a d20: on 16+ Mirage's −5 doesn't apply to that attack |
-| Lightning Speed | Hayataro | While its Accuracy and Evasion are raised (+1 stage or more), its attacks get +1 crit range |
+| Lightning Speed | Hayataro | While your Accuracy and Evasion are raised (+1 stage or more), your attacks get +1 crit range |
 
 ## Player character innates
 
