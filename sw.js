@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-11-29-2236';
+const VERSION = 'comp-2026-11-29-2332';
 // @version-end
 
 // @files-start
@@ -23,12 +23,27 @@ const FILES = [
   'images/icons/icon-512.png',
   'images/icons/maskable-512.png',
   'images/ui/active.png',
+  'images/ui/aff-bludgeon.png',
+  'images/ui/aff-dark.png',
+  'images/ui/aff-elec.png',
+  'images/ui/aff-fire.png',
+  'images/ui/aff-force.png',
+  'images/ui/aff-ice.png',
+  'images/ui/aff-light.png',
+  'images/ui/aff-nuclear.png',
+  'images/ui/aff-nuclear-locked.png',
+  'images/ui/aff-psy.png',
+  'images/ui/aff-psy-locked.png',
+  'images/ui/aff-slash.png',
+  'images/ui/aff-thrust.png',
+  'images/ui/frame.png',
   'images/ui/inactive.png',
   'images/ui/stat-ag.png',
   'images/ui/stat-lu.png',
   'images/ui/stat-ma.png',
   'images/ui/stat-st.png',
   'images/ui/stat-vi.png',
+  'images/ui/wedge.png',
   'index.html',
   'js/app.js',
   'js/apply.js',
