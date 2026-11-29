@@ -28,8 +28,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     const innate = innateOf(c, data);
     const skills = skillObjects(c, data);
     const slots = slotsFor(c.level);
-    const barEls = [...BAR_ELEMENTS, ...hidden.filter(h => h === 'Psy' || h === 'Nuclear')];
-    const reserve = barEls.length < 10 ? '<div class="el-box reserve" aria-hidden="true"></div>' : '';
+    // 9 elements, then a slot each for Psy and Nuclear: empty until that element is unlocked for this account.
+    const barEls = BAR_ELEMENTS;
+    const hiddenSlots = ['Psy', 'Nuclear'].map(h => hidden.includes(h) ? h : null);
 
     mount(html`
       <div class="screen detail">
@@ -46,12 +47,12 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         </div>
 
         <div class="pic-stats">
-          <div class="big-pic" ${isChar ? 'data-act="pic" role="button" aria-label="Change picture"' : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
+          <div class="big-pic" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
           <div class="stats">${raw(STATS.map(s => `<button class="stat ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}"><span class="label">${s}</span><b>${c.stats[s]}</b></button>`).join(''))}</div>
         </div>
 
-        <div class="el-bar">${raw(barEls.map(e => `<div class="el-box ${aff[e].toLowerCase()}" title="${e}: ${aff[e]}">
-          <span class="el-name">${elIcon(e)}</span><span class="el-aff">${AFF_SHORT[aff[e]]}</span></div>`).join('') + reserve)}</div>
+        <div class="el-bar">${raw([...barEls, ...hiddenSlots].map(e => e ? `<div class="el-box ${aff[e].toLowerCase()}" title="${e}: ${aff[e]}">
+          <span class="el-name">${elIcon(e)}</span><span class="el-aff">${AFF_SHORT[aff[e]]}</span></div>` : '<div class="el-box reserve" aria-hidden="true"></div>').join(''))}</div>
 
         <div class="panel innate">
           <div class="label">Innate</div>
@@ -203,8 +204,10 @@ function elIcon(e) {
 function pickImage(c, done) {
   const input = document.createElement('input');
   input.type = 'file'; input.accept = 'image/png,image/jpeg';
+  input.style.display = 'none';
+  document.body.appendChild(input); // some phone browsers only open the picker for inputs on the page
   input.onchange = () => {
-    const f = input.files?.[0]; if (!f) return;
+    const f = input.files?.[0]; input.remove(); if (!f) return;
     const img = new Image();
     img.onload = () => {
       const size = 256, cv = document.createElement('canvas');
