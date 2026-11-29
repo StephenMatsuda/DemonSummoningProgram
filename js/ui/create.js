@@ -1,22 +1,41 @@
-// Character creation: name, origin, stats, starting affinities, starting skills.
+// Character creation: name, origin, stats, starting affinities, innate, starting skills.
 // Rules: every stat starts at 1, the player adds 8 points, no stat above 5; 1 weakness and 2 resists from the
-// 9 elements on the element bar; any 2 skills of tier 1 or 2. Picking an origin fills in its template.
+// 9 elements on the element bar; any innate that exists (the templates' and the demons'); any 2 skills of tier 1
+// or 2. Picking an origin fills in its template, and every part can still be changed.
 
 import { mount, html, raw, esc } from './dom.js';
 import { STATS, BAR_ELEMENTS, ORIGINS } from '../rules/constants.js';
+import { getInnate } from '../rules/parse.js';
+import { summarize, searchText, innateElementWords } from '../summary.js';
 import { NAME_MAX } from './login.js';
 
 const POINTS = 8, MAX_STAT = 5;
 const KINDS = [['physical', 'Physical'], ['magic', 'Magic'], ['ailment', 'Ailment'], ['support', 'Support'], ['recovery', 'Recovery'], ['passive', 'Passive']];
 
+/** Every innate a player may pick: the templates' and every roster demon's (GM-only ones stay out). */
+export function pickableInnates(data) {
+  const out = new Map();
+  for (const og of data.origins.values()) out.set(og.innate.toLowerCase(), { name: og.innate, effect: og.innateEffect, from: `${og.name} template` });
+  for (const d of data.demons.values()) {
+    if (d.gmOnly || !d.innate) continue;
+    const inn = getInnate(data, d.innate);
+    if (!inn) continue;
+    const key = d.innate.toLowerCase();
+    if (!out.has(key)) out.set(key, { name: d.innate, effect: inn.effect, from: d.name, about: `${innateElementWords(inn)} ${(inn.element || '').toLowerCase()}` });
+    else if (!/template/.test(out.get(key).from)) out.get(key).from += `, ${d.name}`;
+  }
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export function showCreate({ name, data, onDone, onBack }) {
   const origins = ORIGINS.map(o => data.origins.get(o.toLowerCase())).filter(Boolean);
-  const state = { step: 0, name, originIdx: 1, stats: null, weak: null, resists: [], skills: [], kind: 'physical', search: '' };
+  const state = { step: 0, name, originIdx: 1, stats: null, weak: null, resists: [], innate: null, skills: [], kind: 'physical', search: '', innateSearch: '' };
   const applyTemplate = () => {
     const og = origins[state.originIdx];
     state.stats = { ...og.stats };
     state.weak = og.weak[0] || null;
     state.resists = og.resist.slice(0, 2);
+    state.innate = og.innate;
     state.skills = og.skills ? og.skills.slice(0, 2) : [og.skillChoice.oneOf[0], ...og.skillChoice.plus].slice(0, 2);
   };
   applyTemplate();
@@ -24,16 +43,20 @@ export function showCreate({ name, data, onDone, onBack }) {
   const pickable = [...data.skills.values()]
     .filter(s => !s.gmOnly && !s.unique && !s.basicAttack && typeof s.tier === 'number' && s.tier <= 2)
     .sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name));
+  const searchIndex = new Map(pickable.map(s => [s.name, searchText(s, data)]));
+  const innates = pickableInnates(data);
   const spent = () => STATS.reduce((s, k) => s + state.stats[k] - 1, 0);
 
-  const steps = ['Name', 'Origin', 'Stats', 'Affinities', 'Skills'];
+  const steps = ['Name', 'Origin', 'Stats', 'Affinities', 'Innate', 'Skills'];
   const valid = () => {
     if (state.step === 0) return state.name.trim().length > 0 && state.name.length <= NAME_MAX;
     if (state.step === 2) return spent() === POINTS;
     if (state.step === 3) return state.weak && state.resists.length === 2;
-    if (state.step === 4) return state.skills.length === 2;
+    if (state.step === 4) return !!state.innate;
+    if (state.step === 5) return state.skills.length === 2;
     return true;
   };
+  const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
 
   const body = () => {
     const og = origins[state.originIdx];
@@ -47,7 +70,7 @@ export function showCreate({ name, data, onDone, onBack }) {
         <div class="origin-pick">${raw(origins.map((o, i) => `<button class="btn ${i === state.originIdx ? 'on' : ''}" data-act="originBtn" data-i="${i}">${esc(o.name)}</button>`).join(''))}</div>
         <div class="panel col" style="margin-top:12px">
           <div><b class="mono">${og.name}</b> <span class="dim">· ${og.playsAs}</span></div>
-          <div class="note">Origin is flavor only. Picking it fills in its template: stats, affinities and starting skills, all of which you can change in the next steps.</div>
+          <div class="note">Origin is flavor only. Picking it fills in its template: stats, affinities, innate and starting skills, all of which you can change in the next steps.</div>
           <div class="mono" style="font-size:13px">${STATS.map(s => `${s} ${og.stats[s]}`).join(' · ')}</div>
           <div class="note">Basic attack: ${og.attackText}</div>
           <div><span class="label">Innate</span><div><b>${og.innate}:</b> ${og.innateEffect}</div></div>
@@ -65,17 +88,34 @@ export function showCreate({ name, data, onDone, onBack }) {
         <div class="label">Resists (pick 2)</div>
         <div class="chips" style="margin-top:8px">${raw(BAR_ELEMENTS.map(e => `<button class="chip ${state.resists.includes(e) ? 'on' : ''}" data-act="resist" data-e="${e}" ${state.weak === e ? 'disabled' : ''}>${e}</button>`).join(''))}</div>`;
       case 4: {
-        const q = state.search.toLowerCase();
-        const list = pickable.filter(s => (q ? s.name.toLowerCase().includes(q) : s.kind === state.kind));
+        const q = words(state.innateSearch);
+        const list = innates.filter(i => q.every(w => `${i.name} ${i.effect} ${i.from} ${i.about || ''}`.toLowerCase().includes(w)));
+        const chosen = innates.find(i => i.name === state.innate);
+        return html`
+          <div class="label">Innate (pick 1)</div>
+          <div class="note">Your innate is always on and doesn't use a skill slot. It starts as your template's; you can pick any innate instead.</div>
+          ${chosen ? raw(`<div class="panel"><b class="mono">${esc(chosen.name)}</b><div class="small">${esc(chosen.effect)}</div></div>`) : ''}
+          <input class="field" placeholder="Search innates, e.g. fire, crit, heal" value="${state.innateSearch}" data-in="innateSearch">
+          <div class="list">${raw(list.map(i => `<button class="btn skill-option innate-option ${state.innate === i.name ? 'on' : ''}" data-act="innate" data-n="${esc(i.name)}">
+            <b>${esc(i.name)}</b><small>${esc(i.effect)}</small><small class="dim">${esc(i.from)}</small></button>`).join('') || '<div class="note">No innates match.</div>')}</div>`;
+      }
+      case 5: {
+        const q = words(state.search);
+        const list = pickable.filter(s => (q.length ? q.every(w => searchIndex.get(s.name).includes(w)) : s.kind === state.kind));
         return html`
           <div class="row" style="justify-content:space-between"><div class="label">Starting skills: any 2 of tier 1 or 2</div><div class="mono">${state.skills.length}/2</div></div>
           <div class="chips" style="margin:8px 0">${raw(state.skills.map(n => `<button class="chip on" data-act="skill" data-n="${esc(n)}">${esc(n)} ✕</button>`).join(''))}</div>
-          <input class="field" placeholder="Search skills" value="${state.search}" data-in="search" style="margin-bottom:8px">
-          ${q ? '' : raw(`<div class="chips" style="margin-bottom:8px">${KINDS.map(([k, l]) => `<button class="chip ${state.kind === k ? 'on' : ''}" data-act="kind" data-k="${k}">${l}</button>`).join('')}</div>`)}
+          <input class="field" placeholder="Search skills, e.g. fire, poison, heal" value="${state.search}" data-in="search" style="margin-bottom:8px">
+          ${q.length ? '' : raw(`<div class="chips" style="margin-bottom:8px">${KINDS.map(([k, l]) => `<button class="chip ${state.kind === k ? 'on' : ''}" data-act="kind" data-k="${k}">${l}</button>`).join('')}</div>`)}
           <div class="list">${raw(list.map(s => `<button class="btn skill-option ${state.skills.includes(s.name) ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
-            <span>${esc(s.name)}<br><small>${esc(describe(s))}</small></span><small class="mono">T${s.tier}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></button>`).join('')) || raw('<div class="note">No skills match.</div>')}</div>`;
+            <span>${esc(s.name)}<br><small>${esc(summarize(s, data))}</small></span><small class="mono">T${s.tier}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></button>`).join('')) || raw('<div class="note">No skills match.</div>')}</div>`;
       }
     }
+  };
+
+  const keepFocus = (selector, fn) => el => {
+    const pos = el.selectionStart; fn(el); render();
+    const f = document.querySelector(selector); if (f) { f.focus(); f.setSelectionRange(pos, pos); }
   };
 
   const render = () => {
@@ -92,7 +132,7 @@ export function showCreate({ name, data, onDone, onBack }) {
       next: () => {
         if (!valid()) return;
         if (state.step < steps.length - 1) { state.step++; render(); return; }
-        onDone({ name: state.name.trim(), origin: origins[state.originIdx].name, stats: state.stats, weak: state.weak, resists: state.resists, skills: state.skills });
+        onDone({ name: state.name.trim(), origin: origins[state.originIdx].name, stats: state.stats, weak: state.weak, resists: state.resists, innate: state.innate, skills: state.skills });
       },
       name: el => { state.name = el.value; refreshNext(); },
       origin: el => { state.originIdx = +el.value; applyTemplate(); render(); },
@@ -114,8 +154,10 @@ export function showCreate({ name, data, onDone, onBack }) {
         else state.resists = [state.resists[1], e];
         render();
       },
+      innate: el => { state.innate = el.dataset.n; render(); },
+      innateSearch: keepFocus('[data-in="innateSearch"]', el => { state.innateSearch = el.value; }),
       kind: el => { state.kind = el.dataset.k; render(); },
-      search: el => { state.search = el.value; const pos = el.selectionStart; render(); const f = document.querySelector('[data-in="search"]'); f.focus(); f.setSelectionRange(pos, pos); },
+      search: keepFocus('[data-in="search"]', el => { state.search = el.value; }),
       skill: el => {
         const n = el.dataset.n;
         if (state.skills.includes(n)) state.skills = state.skills.filter(x => x !== n);
@@ -123,16 +165,10 @@ export function showCreate({ name, data, onDone, onBack }) {
         else state.skills = [state.skills[1], n];
         render();
       },
-    });
+    }, { keepScroll: true });
     // keep the range thumb following the cap
     const r = document.querySelector('[data-in="origin"]'); if (r) r.value = state.originIdx;
   };
   const refreshNext = () => { const b = document.querySelector('[data-act="next"]'); if (b) b.disabled = !valid(); };
   render();
-}
-
-/** One-line summary of a skill for pick lists. */
-export function describe(s) {
-  if (s.damage) return `${s.element || ''} ${s.damageText || s.damage.text}${s.hits && !s.hits.fixed ? ` · ${s.hits.text} hits` : ''} · ${s.target || ''}`.trim();
-  return (s.effect || s.extra || s.target || '').slice(0, 90);
 }

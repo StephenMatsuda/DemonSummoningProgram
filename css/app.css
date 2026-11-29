@@ -221,7 +221,12 @@ input, select { font: inherit; }
 .lv-stats { grid-template-columns: repeat(5, 1fr); }
 .lv-stats .stat { min-height: 96px; }
 .lv-stats small { color: var(--accent); }
-.offer .label { color: var(--gold); }
+.offer .label, .offer-card .label { color: var(--gold); }
+.offer-card { gap: 8px; }
+.offer-name { font: 700 16px var(--mono); }
+.full-text { border-left: 2px solid var(--line); padding-left: 8px; }
+.innate-option { flex-direction: column; align-items: flex-start; }
+.innate-option b { font-family: var(--mono); }
 
 /* ---------- admin ---------- */
 .admin { padding-bottom: 260px; }

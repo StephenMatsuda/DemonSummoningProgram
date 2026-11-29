@@ -29,6 +29,7 @@ async function start() {
   try {
     app.data = await loadRules(fetchText);
     app.rulesText = await fetchText('rules/skills.md');
+    app.data.rulesText = app.rulesText;
   } catch (e) {
     mount(`<div class="screen"><h1 class="mono">COMP can't read its rules</h1><pre class="note">${esc(e.message)}</pre></div>`);
     return;

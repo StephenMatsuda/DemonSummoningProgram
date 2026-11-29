@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-11-29-1357';
+const VERSION = 'comp-2026-11-29-1416';
 // @version-end
 
 // @files-start
@@ -36,6 +36,7 @@ const FILES = [
   'js/rules/markdown.js',
   'js/rules/parse.js',
   'js/store.js',
+  'js/summary.js',
   'js/sync.js',
   'js/ui/admin.js',
   'js/ui/bag.js',

@@ -5,11 +5,12 @@ import { mount, html, raw, esc } from './dom.js';
 import { STATS } from '../rules/constants.js';
 import { slotsFor, maxHp, maxMp, LOOP } from '../model.js';
 import { buildOffers, learnSkill, levelUpCharacter, levelUpDemon, demonsToLevel, tierCap } from '../levelup.js';
-import { describe } from './create.js';
+import { summarize, fullText } from '../summary.js';
 
 export function showLevelUp({ account, data, save, onDone }) {
   const c = account.character;
   const ls = () => account.levelUp || (account.levelUp = { stage: 'stat' });
+  const moreOpen = new Set();
 
   const render = () => {
     const st = ls();
@@ -28,7 +29,14 @@ export function showLevelUp({ account, data, save, onDone }) {
           <p>Pick one new skill. Offers go up to tier ${tierCap(c.level)} at level ${c.level}.</p>
           <div class="list">${raw(st.offers.map((o, i) => {
             const s = data.skills.get(o.name.toLowerCase());
-            return `<button class="btn skill-option offer" data-act="offer" data-i="${i}"><span><small class="label">${esc(o.slot)}</small><br><b>${esc(s.name)}</b><br><small>${esc(describe(s))}</small></span><small class="mono">T${s.tier}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></button>`;
+            const more = moreOpen.has(i);
+            return `<div class="panel col offer-card">
+              <div class="row" style="justify-content:space-between"><small class="label">${esc(o.slot)}</small><small class="mono">${s.kind === 'passive' ? 'Passive' : esc(s.element || (s.kind.charAt(0).toUpperCase() + s.kind.slice(1)))} · T${s.tier}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></div>
+              <b class="offer-name">${esc(s.name)}</b>
+              <div>${esc(summarize(s, data))}</div>
+              ${more ? `<div class="note full-text">${esc(fullText(s))}</div>` : ''}
+              <div class="row"><button class="btn ghost" data-act="more" data-i="${i}">${more ? 'Less' : 'More'}</button><button class="btn primary grow" data-act="offer" data-i="${i}">Pick ${esc(s.name)}</button></div>
+            </div>`;
           }).join('') || '<div class="note">No skill fits right now.</div>')}</div>
           ${st.offers.length ? '' : raw('<button class="btn" data-act="skipSkill">Continue</button>')}`;
         break;
@@ -89,6 +97,7 @@ export function showLevelUp({ account, data, save, onDone }) {
       save(); render();
     },
     offer: el => {
+      moreOpen.clear();
       const st = ls();
       const name = st.offers[+el.dataset.i].name;
       const r = learnSkill(c, name, data);
@@ -96,6 +105,7 @@ export function showLevelUp({ account, data, save, onDone }) {
       else { st.learned = r.replaced ? `${name} (replaces ${r.replaced})` : name; toDemons(); }
       save(); render();
     },
+    more: el => { const i = +el.dataset.i; if (moreOpen.has(i)) moreOpen.delete(i); else moreOpen.add(i); render(); },
     skipSkill: () => { toDemons(); save(); render(); },
     replace: el => { const st = ls(); learnSkill(c, st.chosen, data, el.dataset.n); st.learned = `${st.chosen} (replaces ${el.dataset.n})`; toDemons(); save(); render(); },
     keep: () => { toDemons(); save(); render(); },
