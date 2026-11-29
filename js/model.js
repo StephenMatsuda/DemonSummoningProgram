@@ -68,6 +68,20 @@ export function ailmentAffinities(c, data) {
   return out;
 }
 
+/**
+ * False for a Resist/Null/Repel/Drain passive that wouldn't change any of the combatant's affinities
+ * (its card or earlier passives already cover it), so it's never offered. Other skills: true.
+ */
+export function improvesDefense(c, skill, data) {
+  if (!/^(Resist|Null|Repel|Drain) /.test(skill.name)) return true;
+  const { elements, ailments } = passiveEffects(skill).defense;
+  if (!Object.keys(elements).length && !Object.keys(ailments).length) return true; // not understood: don't hide it
+  const el = affinities(c, data), ail = ailmentAffinities(c, data);
+  const better = (now, a) => now === 'Weak' || RANK[a] > RANK[now || 'Neutral'];
+  return Object.entries(elements).some(([e, a]) => better(el[e], a))
+    || Object.entries(ailments).some(([a, v]) => better(ail[a], v === 'Resist' ? 'Resist' : 'Null'));
+}
+
 export function innateOf(c, data) {
   if (!c.innate) return null;
   return getInnate(data, c.innate) || { name: c.innate, effect: '' };

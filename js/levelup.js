@@ -8,7 +8,7 @@
 // levels) and the skills their list gives at that level.
 
 import { PHYS, ELEMENTS, AILMENTS, AILMENT_ALIASES, BUFF_WORDS, HIDDEN_ELEMENTS } from './rules/constants.js';
-import { slotsFor, maxHp, maxMp, rollGrowth, LOOP, innateOf } from './model.js';
+import { slotsFor, maxHp, maxMp, rollGrowth, LOOP, innateOf, improvesDefense } from './model.js';
 import { rollDie } from './engine/dice.js';
 
 export function tierCap(level) {
@@ -118,7 +118,7 @@ export function buildOffers(c, data, account, level = c.level) {
   const tags = tagsOfCombatant(c, data);
   const base = [...data.skills.values()].filter(s => !s.unique && !s.basicAttack && typeof s.tier === 'number'
     && s.tier <= cap && !known.has(s.name.toLowerCase()) && hiddenOk(s, account)
-    && (s.kind !== 'passive' || familyCheck(c, s, data) !== null));
+    && (s.kind !== 'passive' || (familyCheck(c, s, data) !== null && improvesDefense(c, s, data))));
   const fits = s => [...tagsOfSkill(s)].some(t => tags.has(t));
   const active = pick(base.filter(s => s.kind !== 'passive' && fits(s)));
   const passive = pick(base.filter(s => s.kind === 'passive' && fits(s) && s !== active));
