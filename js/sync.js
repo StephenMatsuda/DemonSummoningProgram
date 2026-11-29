@@ -4,7 +4,7 @@
 
 import { getCommands, ackCommands, uploadSave, mailboxReady } from './mailbox.js';
 import { applyCommand } from './commands.js';
-import { saveAccount } from './store.js';
+import { saveAccount, removeAccount } from './store.js';
 import { SYNC_EVERY } from './config.js';
 
 let timer = null, running = false;
@@ -31,13 +31,20 @@ export function stopSync() { if (timer) clearInterval(timer); timer = null; }
 export async function syncOnce(account, data) {
   const { commands } = await getCommands(account.name);
   const done = new Set(account.doneCommands || []);
-  const popups = [], log = [], ids = [];
+  const popups = [], log = [], ids = commands.map(c => c.id);
+  let deleted = false;
   for (const c of commands) {
-    ids.push(c.id);
     if (done.has(c.id)) continue; // applied before, but the acknowledgement didn't arrive
     const r = applyCommand(account, c.command, data);
     popups.push(...r.popups); log.push(...r.log);
     done.add(c.id);
+    if (r.deleted) { deleted = true; break; }
+  }
+  // The GM deleted this account: remove it here, clear its waiting commands, and upload nothing.
+  if (deleted) {
+    removeAccount(account.name);
+    await ackCommands(account.name, ids).catch(() => {});
+    return { changed: true, popups, log, deleted: true };
   }
   account.doneCommands = [...done].slice(-300);
   if (ids.length) saveAccount(account);

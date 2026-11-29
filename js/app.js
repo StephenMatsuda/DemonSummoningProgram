@@ -77,7 +77,15 @@ function enter() {
   party();
 }
 
-async function onSync({ popups }) {
+async function onSync({ popups, deleted }) {
+  if (deleted) {
+    // The GM deleted the open account: it's already gone from this phone.
+    stopSync();
+    app.account = null;
+    for (const p of popups) await dialog({ title: 'Demon Summoning Program', body: `<p>${esc(p)}</p>` });
+    login();
+    return;
+  }
   for (const p of popups) await dialog({ title: 'Demon Summoning Program', body: `<p>${esc(p)}</p>` });
   if (app.screen === 'party') party();
   else if (popups.length === 0) toast('Updated by the GM.');

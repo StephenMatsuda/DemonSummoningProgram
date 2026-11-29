@@ -1,5 +1,5 @@
 // Talks to the mailbox: a Google Sheet with an Apps Script web app on top (see mailbox/Code.gs).
-// Endpoints: getCommands, ackCommands, uploadSave (players); listPlayers, postCommand, checkAdmin (admin).
+// Endpoints: getCommands, ackCommands, uploadSave (players); listPlayers, postCommand, checkAdmin, deleteAccount (admin).
 // All calls are JSON over HTTPS. A 'local' mailbox keeps the same data in this browser, for testing.
 
 import { MAILBOX_URL } from './config.js';
@@ -23,6 +23,7 @@ export const uploadSave = (player, save, version) => call('uploadSave', { player
 export const listPlayers = adminCode => call('listPlayers', { adminCode });
 export const postCommand = (adminCode, player, command) => call('postCommand', { adminCode, player, command });
 export const checkAdmin = adminCode => call('checkAdmin', { adminCode });
+export const deleteAccount = (adminCode, player, characterId) => call('deleteAccount', { adminCode, player, characterId });
 
 // ---------- local test mailbox (same browser only) ----------
 
@@ -43,6 +44,9 @@ async function localCall(action, p) {
       for (const c of commands) if (p.ids.includes(c.id)) { c.status = 'delivered'; c.delivered = new Date().toISOString(); }
       write(LS.commands, commands); return { ok: true };
     case 'uploadSave': {
+      let charId = ''; try { charId = JSON.parse(p.save).character.id || ''; } catch { /* unreadable */ }
+      const blocked = commands.some(c => same(c.player, p.player) && c.status === 'waiting' && (m => m && (!m[1] || m[1] === charId))(/^\/deleteaccount\s+"[^"]*"\s*([\w-]*)/i.exec(c.command)));
+      if (blocked) return { ok: true };
       const row = players.find(r => same(r.name, p.player));
       const v = { name: p.player, lastSync: new Date().toISOString(), version: p.version, save: p.save };
       if (row) Object.assign(row, v); else players.push(v);
@@ -54,6 +58,15 @@ async function localCall(action, p) {
       admin();
       const c = { id: Math.random().toString(36).slice(2, 12), time: new Date().toISOString(), player: p.player, command: p.command, status: 'waiting', delivered: '' };
       commands.push(c); write(LS.commands, commands); return { ok: true, id: c.id };
+    }
+    case 'deleteAccount': {
+      admin();
+      const id = String(p.characterId || '').replace(/[^\w-]/g, '');
+      const c = { id: Math.random().toString(36).slice(2, 12), time: new Date().toISOString(), player: p.player, command: `/deleteaccount "${p.player}"${id ? ` ${id}` : ''}`, status: 'waiting', delivered: '' };
+      commands.push(c); write(LS.commands, commands);
+      const i = players.findIndex(r => same(r.name, p.player));
+      if (i >= 0) { const deleted = read('mock.deleted'); deleted.push({ ...players[i], deletedAt: new Date().toISOString() }); write('mock.deleted', deleted); players.splice(i, 1); write(LS.players, players); }
+      return { ok: true, id: c.id, moved: i >= 0 };
     }
     default: throw new Error(`Unknown action ${action}`);
   }

@@ -7,6 +7,7 @@
 //   /skill "player" [who] skill             /slot "player"               /bag "player" n
 //   /rest "player" [who]                    /get "player"                /set "player" (edited save)
 //   /msg "player" text                      /players                     /help
+//   /deleteaccount "player"   (admin screen asks first, then the mailbox moves the account to its Deleted tab)
 
 import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount } from './model.js';
 import { rest, changeHp, changeMp } from './apply.js';
@@ -28,11 +29,12 @@ export const HELP = [
   ['/get "player"', "Shows the player's whole set from their latest upload, in an editor"],
   ['/set "player"', 'Sends the edited set back (from the /get editor)'],
   ['/msg "player" text', "Pops up a message on the player's phone"],
+  ['/deleteaccount "player"', "Deletes the account on the player's phone and from this list (asks first; a copy stays in the sheet's Deleted tab)"],
   ['/players', 'Lists all accounts'],
   ['/help', 'Lists all commands'],
 ];
 
-const NEEDS_PLAYER = ['level', 'demon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'get', 'set', 'msg'];
+const NEEDS_PLAYER = ['level', 'demon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'get', 'set', 'msg', 'deleteaccount'];
 
 /** Splits '/cmd "player" rest' into parts. */
 export function splitCommand(text) {
@@ -152,6 +154,8 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
       break;
     }
     case 'msg': if (!r) return { ok: false, error: 'Type the message after the name.' }; args.text = r; break;
+    // The mailbox adds the character's id, so a later account with the same name isn't deleted by mistake.
+    case 'deleteaccount': args.characterId = r || null; break;
     case 'players': case 'help': break;
   }
   return { ok: true, cmd: { name: s.name, player: s.player, args } };
@@ -253,6 +257,12 @@ export function applyCommand(account, text, data) {
       break;
     }
     case 'msg': out.popups.push(args.text); break;
+    case 'deleteaccount': {
+      if (args.characterId && account.character?.id !== args.characterId) { out.log.push('Delete was for an earlier account with this name: skipped.'); break; }
+      out.deleted = true; // sync removes the account from this phone
+      out.popups.push(`The GM has deleted the account "${account.name}" (${account.character?.name}).`);
+      break;
+    }
   }
   return out;
 }

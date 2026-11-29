@@ -28,6 +28,13 @@ export function saveAccount(account) {
   return ok;
 }
 
+/** Removes an account from this phone (the GM deleted it). */
+export function removeAccount(name) {
+  try { localStorage.removeItem(KEY_SAVE(name)); } catch { /* storage blocked */ }
+  set(KEY_LIST, JSON.stringify(listAccounts().filter(n => n.toLowerCase() !== name.toLowerCase())));
+  if ((get(KEY_LAST) || '').toLowerCase() === name.toLowerCase()) { try { localStorage.removeItem(KEY_LAST); } catch { /* blocked */ } }
+}
+
 export function lastAccount() { return get(KEY_LAST); }
 export function hasBooted() { return get(KEY_BOOTED) === '1'; }
 export function markBooted() { set(KEY_BOOTED, '1'); }

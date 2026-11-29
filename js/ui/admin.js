@@ -2,7 +2,7 @@
 // along the bottom. Commands are checked before sending and wait in the mailbox until the phone collects them.
 
 import { mount, html, raw, esc, dialog, toast } from './dom.js';
-import { listPlayers, postCommand } from '../mailbox.js';
+import { listPlayers, postCommand, deleteAccount } from '../mailbox.js';
 import { parseCommand, HELP } from '../commands.js';
 import { maxHp, maxMp, bagCount } from '../model.js';
 
@@ -88,6 +88,27 @@ export function showAdmin({ data, adminCode, onExit }) {
       view.editor = { player, version: pl.version, save: structuredClone(pl.save) };
       print(`Opened ${player}'s save (v${pl.version}) in the editor.`);
       render(); return;
+    }
+    if (name === 'deleteaccount') {
+      const pl = view.players.find(x => x.name === player);
+      const c = pl?.save?.character;
+      const who = c ? `${esc(player)} (${esc(c.name)}, Lv ${c.level})` : esc(player);
+      const go = await dialog({
+        title: 'Delete account?',
+        body: `<p>Delete <b>${who}</b>?</p><p>It disappears from this list now and from the player's phone at its next sync. A copy stays in the Deleted tab of your mailbox sheet.</p>`,
+        buttons: [{ label: 'Cancel', value: false }, { label: 'Delete', value: true, primary: true }],
+      });
+      if (!go) { print('Cancelled.'); render(); return; }
+      try {
+        await deleteAccount(adminCode, player, c?.id || '');
+        print(`Deleted ${player}. Their phone removes it at its next sync.`, 'ok');
+        if (view.open === player) view.open = null;
+        await load();
+      } catch (e) {
+        print(/unknown action/i.test(e.message) ? "Couldn't delete: the mailbox script is an older version. Update it first (SETUP-MAILBOX.md, \"Updating the script\")." : `Couldn't delete: ${e.message}`, 'err');
+        render();
+      }
+      return;
     }
     if (args.warn) print(`Note: ${args.warn}`);
     try {
