@@ -211,7 +211,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 /** Element icon: the image file if present, else a short label. */
 function elIcon(e) {
   const short = { Slash: 'Sla', Thrust: 'Thr', Bludgeon: 'Blu', Fire: 'Fir', Ice: 'Ice', Elec: 'Ele', Force: 'For', Light: 'Lig', Dark: 'Dar', Psy: 'Psy', Nuclear: 'Nuc' }[e] || e;
-  return `<span class="el-ph">${short}<img src="images/elements/${e.toLowerCase()}.png" alt="" style="visibility:hidden" onload="this.style.visibility='visible'" onerror="this.remove()"></span>`;
+  return `<span class="el-ph">${short}<img src="images/elements/${e.toLowerCase()}.png" alt="" style="visibility:hidden" onload="this.style.visibility='visible';this.parentNode.classList.add('has-img')" onerror="this.remove()"></span>`;
 }
 
 /** Lets the player pick a PNG or JPG for their character; stored shrunk to 256 px. */
