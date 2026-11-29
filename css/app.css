@@ -182,7 +182,7 @@ input, select { font: inherit; }
 .stat-art { position: absolute; top: 18%; height: 66%; width: 18%; transform: translateX(-50%); padding: 0; border: 0; background: transparent; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
 .stat-art .s-label { font-size: 12px; }
-.stat-art .s-value { font-size: 26px; }
+.stat-art .s-value { font-size: 20px; }
 .stat-art.on .glow-text { text-shadow: 0 0 3px #00B1B1, 0 0 9px #00B1B1, 0 0 14px #00B1B1; }
 .field-dot { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--dim); background: transparent; padding: 0; cursor: pointer; }
 .field-dot.on { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
