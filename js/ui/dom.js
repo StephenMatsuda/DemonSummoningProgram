@@ -74,8 +74,36 @@ export const imageName = name => name.toLowerCase().replace(/\s+/g, '-');
 /** Picture for a demon: its image file if present, else the placeholder initials underneath. */
 export function demonPic(name, cls = 'pic') {
   const initials = (name || '?').split(/[\s-]+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  return `<div class="${cls} ph" aria-hidden="true">${esc(initials)}<img class="ph-img" src="images/demons/${imageName(name)}.png" alt="" style="visibility:hidden" onload="this.style.visibility='visible'" onerror="this.remove()"></div>`;
+  return `<div class="${cls} ph" aria-hidden="true">${esc(initials)}<img class="ph-img" src="images/demons/${imageName(name)}.png" alt="" style="visibility:hidden" onload="compFrame(this,'${esc(imageName(name))}')" onerror="this.remove()"></div>`;
 }
+
+// How each demon's picture sits in the square previews, so the face is always in view.
+// [x, y, size]: the square's centre as a share of the picture's width and height,
+// and its side as a share of the picture's shorter side (1 = as big as fits).
+// A picture not listed here shows its top part, as big as fits.
+const PIC_FRAMES = {
+  'aeros': [0.47, 0.33, 0.8], 'agathion': [0.5, 0.38, 0.85], 'angel': [0.4, 0.3, 0.75], 'aquans': [0.5, 0.25, 1],
+  'archangel': [0.45, 0.3, 0.6], 'bicorn': [0.5, 0.33, 1], 'cait-sith': [0.45, 0.4, 0.9], 'daemon': [0.6, 0.3, 0.6],
+  'erthys': [0.5, 0.5, 1], 'fortuna': [0.5, 0.3, 1], 'halphas': [0.55, 0.3, 0.75], 'hayataro': [0.35, 0.35, 0.75],
+  'kodama': [0.5, 0.3, 1], 'mandrake': [0.5, 0.3, 1], 'mermaid': [0.55, 0.35, 0.7], 'neko-shogun': [0.45, 0.42, 0.9],
+  'onmoraki': [0.5, 0.45, 0.9], 'pixie': [0.5, 0.4, 1], 'preta': [0.5, 0.33, 1], 'pyro-jack': [0.5, 0.35, 0.85],
+  'sandman': [0.5, 0.3, 1], 'slime': [0.5, 0.5, 1], 'tsuchigumo': [0.5, 0.42, 0.8], 'turdak': [0.55, 0.3, 0.7],
+  'unicorn': [0.5, 0.3, 1], 'zhu-tun-she': [0.65, 0.5, 1],
+};
+
+/** Called when a demon picture has loaded: crops it to its square and shows it. */
+window.compFrame = (img, key) => {
+  const [fx, fy, size] = PIC_FRAMES[key] || [0.5, 0, 1];
+  const W = img.naturalWidth, H = img.naturalHeight, s = size * Math.min(W, H);
+  const clamp = (v, max) => Math.max(0, Math.min(max, v));
+  const x0 = clamp(fx * W - s / 2, W - s), y0 = clamp(fy * H - s / 2, H - s);
+  Object.assign(img.style, {
+    objectFit: 'fill', maxWidth: 'none', right: 'auto', bottom: 'auto',
+    width: `${W / s * 100}%`, height: `${H / s * 100}%`, left: `${-x0 / s * 100}%`, top: `${-y0 / s * 100}%`,
+    visibility: 'visible',
+  });
+  img.parentNode.classList.add('has-img'); // hides the initials behind see-through parts
+};
 
 /** The player's own picture (a data URL they added), else the placeholder. */
 export function characterPic(c, cls = 'pic') {

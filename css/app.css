@@ -275,6 +275,7 @@ input, select { font: inherit; }
 
 /* ---------- placeholders ---------- */
 .ph { position: relative; overflow: hidden; display: grid; place-items: center; font: 700 18px var(--mono); color: var(--accent); background: linear-gradient(145deg, var(--panel-2), var(--bg-deep)); }
+.ph.has-img { color: transparent; }
 .ph-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; } /* tall full-body art keeps its head in view */
 
 /* ---------- dialogs ---------- */
