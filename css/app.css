@@ -17,6 +17,15 @@
   font-display: swap;
   unicode-range: U+0030-0039;
 }
+/* Lettering like the title (white with the blue glow) for ACTIVE and the stat boxes:
+   Source Sans 3 Bold Italic, SIL Open Font License (fonts/OFL-SourceSans3.txt). */
+@font-face {
+  font-family: "DSP Title";
+  src: url("../fonts/SourceSans3-BoldIt.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
 :root {
   --bg: #102E25;
   --bg-deep: #0a1f19;
@@ -143,7 +152,7 @@ input, select { font: inherit; }
 
 /* ---------- party ---------- */
 .player-name { font: 700 20px/1.2 var(--mono); letter-spacing: .06em; text-align: center; color: var(--accent); margin: 4px 0 14px; text-transform: uppercase; }
-.party-top { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-bottom: 14px; }
+.party-top { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; margin-bottom: 14px; }
 .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; cursor: pointer; display: flex; gap: 10px; align-items: center; min-height: 84px; }
 .card:active { background: var(--panel-2); }
 .card .pic { width: 56px; height: 56px; border-radius: 8px; flex: none; object-fit: cover; background: var(--bg-deep); }
@@ -154,6 +163,26 @@ input, select { font: inherit; }
 .bar { height: 6px; border-radius: 3px; background: var(--bg-deep); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--good); }
 .bar.mp i { background: var(--accent); }
+/* Title-style lettering: white with the title's blue (#00B1B1) as a soft glow */
+.glow-text { font-family: "DSP Title", sans-serif; font-weight: 700; font-style: italic; color: #fff; text-shadow: 0 0 2px #00B1B1, 0 0 6px #00B1B1; letter-spacing: 0.03em; line-height: 1; }
+
+/* Party cards: the small box marks a member who isn't on the field (tap it to put them on);
+   the three-piece emblem with ACTIVE marks the one who is, over the card's top-right corner. */
+.field-box { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; padding: 0; border: 0; cursor: pointer;
+  background: url("../images/ui/inactive.png") center / contain no-repeat; }
+.field-active { position: absolute; top: -34px; right: -6px; width: 66px; aspect-ratio: 325 / 264; padding: 0; border: 0; z-index: 2;
+  background: url("../images/ui/active.png") center / contain no-repeat; cursor: default; }
+.field-active span { position: absolute; left: 45.6%; top: 45.9%; transform: translate(-50%, -50%); font-size: 10.5px; }
+
+/* Stat boxes: five interlocking shapes, each its own picture at its place in the row; the tap areas sit over their middles */
+.stats-art { position: relative; aspect-ratio: 1544 / 805; align-self: center; }
+.stats-art img { position: absolute; pointer-events: none; transition: filter .15s; }
+.stats-art img.on { filter: brightness(1.35) drop-shadow(0 0 4px #00B1B1); }
+.stat-art { position: absolute; top: 18%; height: 66%; width: 18%; transform: translateX(-50%); padding: 0; border: 0; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.stat-art .s-label { font-size: 12px; }
+.stat-art .s-value { font-size: 26px; }
+.stat-art.on .glow-text { text-shadow: 0 0 3px #00B1B1, 0 0 9px #00B1B1, 0 0 14px #00B1B1; }
 .field-dot { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--dim); background: transparent; padding: 0; cursor: pointer; }
 .field-dot.on { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
 .card.down { border-color: var(--warn); }
@@ -162,7 +191,7 @@ input, select { font: inherit; }
 .bag-card { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 4px; }
 .bag-card .bag-count { font: 700 20px var(--mono); }
 .bag-card .macca { font: 12px var(--mono); color: var(--gold); }
-.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .slot-locked { background: var(--bg-deep); border: 1px dashed var(--line); border-radius: var(--radius); min-height: 84px; display: grid; place-items: center; color: var(--line); font: 700 28px var(--mono); }
 .slot-empty { background: transparent; border: 1px dashed var(--line); border-radius: var(--radius); min-height: 84px; display: grid; place-items: center; color: var(--dim); font: 12px var(--mono); }
 

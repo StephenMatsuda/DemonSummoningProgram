@@ -1,5 +1,6 @@
 // Party screen (from the user's sketch): the player's name, the character's card with the bag and Macca
-// to its right, then 6 demon slots (2 open at the start). A circle on each card marks who is on the field.
+// to its right, then 6 demon slots (2 open at the start). The ACTIVE emblem marks who is on the field;
+// the others carry a small box that puts them on the field.
 
 import { mount, html, raw, esc, demonPic, characterPic } from './dom.js';
 import { maxHp, maxMp, bagCount } from '../model.js';
@@ -10,7 +11,11 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
     const hpMax = maxHp(x, data), mpMax = maxMp(x, data);
     const onField = account.field === x.id || (isChar && account.field === 'character');
     const state = x.down ? (isChar ? 'dying' : 'down') : '';
-    return `<div class="card ${state}" data-act="open" data-id="${x.id}" role="button" tabindex="0" aria-label="${esc(x.name)}, level ${x.level}">
+    // On the field: the ACTIVE emblem. Otherwise the small box, which puts this member on the field.
+    const marker = onField
+      ? `<button class="field-active" aria-label="On the field"><span class="glow-text">ACTIVE</span></button>`
+      : `<button class="field-box" data-act="field" data-id="${isChar ? 'character' : x.id}" aria-label="Put on the field"></button>`;
+    return `<div class="card ${state} ${onField ? 'active' : ''}" data-act="open" data-id="${x.id}" role="button" tabindex="0" aria-label="${esc(x.name)}, level ${x.level}">
       ${isChar ? characterPic(x) : demonPic(x.demon || x.name)}
       <div class="info">
         <div class="name">${esc(x.name)}</div>
@@ -21,7 +26,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
         </div>
         <div class="lvl">HP ${x.hp}/${hpMax}<br>MP ${x.mp}/${mpMax}</div>
       </div>
-      <button class="field-dot ${onField ? 'on' : ''}" data-act="field" data-id="${isChar ? 'character' : x.id}" aria-label="${onField ? 'On the field' : 'Put on the field'}"></button>
+      ${marker}
     </div>`;
   };
 
