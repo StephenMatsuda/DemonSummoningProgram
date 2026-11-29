@@ -21,7 +21,7 @@ function consoleLines(rosterCount, returning) {
   ];
   if (returning) L.push(['> user profile ................... ', 'FOUND'], ['> restoring contract ............. ', 'DONE']);
   else L.push(['> user profile ................... ', 'NOT FOUND'], ['> creating new life .............. ', 'DONE']);
-  L.push([''], ['DEVIL SUMMONING PROGRAM v1.0 :: initializing']);
+  L.push([''], ['DEMON SUMMONING PROGRAM v1.0 :: initializing']);
   return L;
 }
 
@@ -37,7 +37,7 @@ export function playBoot({ rosterCount, name = null, allowSkip = true }) {
       <div class="boot-console" aria-hidden="true"></div>
       <div class="boot-logo">
         <img class="boot-emblem" src="images/boot/emblem.png" alt="">
-        <img class="boot-title" src="images/boot/title.png" alt="Devil Summoning Program v1.0">
+        <img class="boot-title" src="images/boot/title.png" alt="Demon Summoning Program v1.0">
         <div class="boot-welcome" aria-live="polite"></div>
         <div class="boot-tap">Tap to begin</div>
       </div>`;

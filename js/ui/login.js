@@ -9,7 +9,7 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
   const accounts = listAccounts();
   const render = (error = '') => mount(html`
     <div class="screen login">
-      <img class="brand" src="images/boot/title.png" alt="Devil Summoning Program">
+      <img class="brand" src="images/boot/title.png" alt="Demon Summoning Program">
       <div class="col">
         <label class="label" for="login-name">Your name</label>
         <input id="login-name" class="field" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="Name">
