@@ -180,11 +180,11 @@ Dia, Diarama, Diarahan, Media and Mediarama are on the main tab. As in SMT V, ev
 | Skill | Effect | Target | MP | Tier |
 | --- | --- | --- | --- | --- |
 | Critical Eye | Your next physical attack gets +3 crit range | Self | 5 | 2 |
-| Power Stremma | Charge, cast on an ally | 1 ally | 8 | 3 |
-| Mind Stremma | Concentrate, cast on an ally | 1 ally | 8 | 3 |
+| Power Stremma | One ally's next physical attack deals double damage | 1 ally | 8 | 3 |
+| Mind Stremma | One ally's next magic attack deals double damage | 1 ally | 8 | 3 |
 | Hygeian Cup | Your next healing skill rolls its dice twice | Self | 4 | 2 |
 | Taunt | Until your side's next round, the GM targets you whenever there's a choice | Self | 3 | 1 |
-| Roar | Taunt, plus Rakukaja on yourself | Self | 6 | 2 |
+| Roar | Until your side's next round, the GM targets you whenever there's a choice, and your Defense goes up 1 stage | Self | 6 | 2 |
 | Phys Block | Nulls every physical hit on your side until your side's next round | All allies | 14 | 3 |
 | Fire, Ice, Elec, Force, Light or Dark Block | Nulls every hit of that element on your side until your side's next round | All allies | 8 | 2 |
 | Tetrakarn | Repels the next non-Almighty physical hit, until your side's next round | Allies within radius 3 | 10 | 3 |
@@ -232,7 +232,7 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 | Berserker God | Bludgeon | 1 foe | 1d10 + St | 1 | 4 | +1 crit range | 1 |
 | Blinding Strike | Bludgeon | 1 foe | 1d10 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
 | Beatdown | Bludgeon | 1 foe | 1d10 + St; 2d10 above half your HP; 4d10 at full HP | 1 | 5 | – | 2 |
-| Buchikamashi | Bludgeon | 1 foe | Same as Beatdown, but counted by the target's HP | 1 | 5 | – | 2 |
+| Buchikamashi | Bludgeon | 1 foe | 1d10 + St; 2d10 above half the target's HP; 4d10 at full HP | 1 | 5 | – | 2 |
 | Puncture Punch | Bludgeon | 1 foe | 2d10 + St | 1 | 6 | Pierce | 2 |
 | Crusher Onslaught | Bludgeon | All foes | 2d8 + St | 1 | 6 | −5 to hit | 2 |
 | Hell Spin (unique: Hell Biker) | Bludgeon | All foes | 4d8 + St | 1 | 15 | – | unique |
@@ -243,7 +243,7 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 | Skill | Element | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Fire Breath, Ice Breath, Wind Breath | Fire, Ice, Force | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 8 | – | 2 |
-| Shockbound | Elec | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 8 | The Elec twin of the Breath skills | 2 |
+| Shockbound | Elec | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 8 | – | 2 |
 | Thunder Reign | Elec | A random foe per hit | 1d8 per hit + Ma | d4 + 1 | 20 | – | 3 |
 | Stormcaller Song (unique: Mermaid) | Ice | A random foe per hit | 1d4 per hit + Ma | d4 + 2 | 6 | – | unique |
 | Jack Bufula (unique: Jack Frost) | Ice | 1 foe | 2d8 + Ma | 1 | 7 | Also casts Rakunda on the target | unique |
@@ -270,7 +270,7 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 | Slumber Vortex | Ailment | All foes | Tries Sleep and Mirage on every foe, rolled separately | 10 | 2 |
 | Red Capote (unique: Matador) | Support | 1 ally | Accuracy and Evasion +2 stages | 6 | unique |
 | Sun's Radiance (unique: Hayataro) | Recovery | 1 ally | Heal 4d8 + Ma and cure all ailments | 9 | unique |
-| Witness Me (unique: Hayataro) | Support | Self | Taunt, plus Accuracy and Evasion +2 stages on yourself | 8 | unique |
+| Witness Me (unique: Hayataro) | Support | Self | Until your side's next round, the GM targets you whenever there's a choice, and your Accuracy and Evasion go up 2 stages | 8 | unique |
 
 ### Passives
 
@@ -291,9 +291,9 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | Skill | Effect | Tier |
 | --- | --- | --- |
 | \[Element\] Pleroma | Adds ¼ of all the damage dice the skill rolled, all hits together, rounded down. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty | 2 |
-| High \[Element\] Pleroma | Adds ½ of those dice instead, rounded down. Exists for the same elements | 3 |
-| Phys Pleroma | Like Slash, Thrust and Bludgeon Pleroma together, and replaces them | 3 |
-| High Phys Pleroma | Like High Slash, Thrust and Bludgeon Pleroma together, and replaces them | 4 |
+| High \[Element\] Pleroma | Adds ½ of all the damage dice the skill rolled, all hits together, rounded down. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty | 3 |
+| Phys Pleroma | Adds ¼ of all the damage dice a Slash, Thrust or Bludgeon skill rolled, all hits together, rounded down. Replaces Slash, Thrust and Bludgeon Pleroma | 3 |
+| High Phys Pleroma | Adds ½ of all the damage dice a Slash, Thrust or Bludgeon skill rolled, all hits together, rounded down. Replaces High Slash, Thrust and Bludgeon Pleroma | 4 |
 | Heal Pleroma / High Heal Pleroma | Adds ¼ or ½ of the healing dice, rounded down | 2 / 3 |
 | Bloody Glee | +1 crit range | 2 |
 | Murderous Glee | +2 crit range | 3 |
@@ -324,7 +324,7 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | Endure | Once per fight, a hit that would drop you to 0 HP leaves you at 1 HP | 2 |
 | Enduring Soul | Once per fight, a hit that would drop you to 0 HP leaves you at full HP | 4 |
 | Counter | When a physical attack hits you, roll d20. On 16+ you hit back for 1d8 + St, which can't crit and costs no icon | 2 |
-| Retaliate | Like Counter, but on 11+ | 3 |
+| Retaliate | When a physical attack hits you, roll d20. On 11+ you hit back for 1d8 + St, which can't crit and costs no icon | 3 |
 
 **Ailment groups:** Elemental covers Burning, Shock and Frozen. Mental covers Mirage, Confusion and Charm. Detrimental covers Poison, Seal and Sleep. Trapped, Mud and Shroud belong to no group.
 
@@ -376,7 +376,7 @@ All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St fo
 | Nameless Shooter | Thrust (Gun) | 1 foe | 1d6 + St | 1 | 5 | +1 more crit range, so +2 with Thrust's. When it hits, roll a separate d20: on a natural 20 the target dies outright. Like a crit range, this widens by 1 for every 3 points of Lu over the target. A boss spends a Death Ward instead | 2 |
 | Burn Bridges Rush (unique: Zhu Tun She) | Thrust | 1 foe | 1d8 + St | 1 | 6 | Afterwards Zhu Tun She gets Charge | unique |
 | Kirke Potion | Force | 1 foe | 1d8 + Ma | 1 | 5 | Secondary ailment, medium chance. Roll d6 for which: 1 Poison · 2 Sleep · 3 Confusion · 4 Charm · 5 Seal · 6 Mirage | 1 |
-| Kirke Cauldron | Force | All foes, cone 6 | 4d6 + Ma | 1 | 18 | Like Kirke Potion, with the d6 rolled for each target | 3 |
+| Kirke Cauldron | Force | All foes, cone 6 | 4d6 + Ma | 1 | 18 | Secondary ailment, medium chance, rolled for each target. Roll d6 for which: 1 Poison · 2 Sleep · 3 Confusion · 4 Charm · 5 Seal · 6 Mirage | 3 |
 | Burning Arrow | Thrust (Gun) | 1 foe | 1d8 + St | 1 | 4 | Burning (1d4), medium chance | 1 |
 | Burning Barrage | Thrust (Gun) | A random foe per hit | 1d4 per hit + St | d4 + 1 | 7 | Burning (1d4) on each hit, medium chance | 1 |
 | Heraclean Arrow | Thrust (Gun) | 1 foe | 4d8 + St | 1 | 14 | Burning (3d4), high chance | 3 |

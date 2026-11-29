@@ -107,12 +107,12 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Trumpets of Judgment | Trumpeter | When switched in, removes every buff and debuff on everyone else |
 | Biondetta | Beelzebub | Its debuffs count double while no Herald, Megami, Femme or Lady demon is on its side's field |
 | Flame of 12,000 Angels | Seraph | While on the field, Divine, Herald and Fury allies step their dice up 2 on weakness hits |
-| Fickle Personality (homebrew) | Jack Frost | While it has an ailment, its Ice skills deal double damage, applied like Concentrate |
+| Fickle Personality (homebrew) | Jack Frost | While it has an ailment, its Ice skills deal double damage: the final damage is doubled, after weakness and crit dice |
 | Pandemonic Feast (homebrew) | Mermaid, Yakshini, Cherub | While on the field, every multi-hit skill on your side steps its dice up 1 |
 | Virus Carrier (homebrew) | Halphas | When one of its ailment rolls lands, it gets back the MP that skill cost |
 | Forgotten Snake (homebrew) | Zhu Tun She | Its attacks always crit against a target that is Asleep or has Mirage, magic included |
 | Absolute Wicker (homebrew) | Daemon | Each time it uses a physical skill, its player may make it a Dark skill instead. It then counts as Dark in every way: Dark affinity, Dark Block and Makarakarn, Dark Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
-| Absolute Purity (homebrew) | Unicorn | The same as Absolute Wicker, but the hit becomes Light |
+| Absolute Purity (homebrew) | Unicorn | Each time it uses a physical skill, its player may make it a Light skill instead. It then counts as Light in every way: Light affinity, Light Block and Makarakarn, Light Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
 | Helmsman | Turdak | When the next player in seat order attacks while they have Mirage, roll a d20: on 16+ Mirage's −5 doesn't apply to that attack |
 | Lightning Speed | Hayataro | While its Accuracy and Evasion are raised (+1 stage or more), its attacks get +1 crit range |
 

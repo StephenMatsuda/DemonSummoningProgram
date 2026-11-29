@@ -54,7 +54,7 @@ export function skillExtras(skill) {
   if (sec && !/secondary ailment/i.test(text)) out.secondary.push({ ailment: ailmentName(sec[1]) || sec[1], bonus: CHANCE[(sec[2] || 'medium').toLowerCase()] });
   const el = /\b(Burning|Shock|Frozen)(?:\s*\((\d+)d(\d+)\))?(?: on each hit)?,\s*(low|medium|high) chance/.exec(text);
   if (el) out.secondary.push({ ailment: el[1], bonus: CHANCE[el[4]], dice: el[2] ? { count: +el[2], size: +el[3] } : null, eachHit: /on each hit/.test(text) });
-  if (/secondary ailment, (low|medium|high) chance\. roll d6 for which/i.test(text)) {
+  if (/secondary ailment, (low|medium|high) chance[^.]*\. roll d6 for which/i.test(text)) {
     const table = [...text.matchAll(/(\d)\s+(Poison|Sleep|Confusion|Charm|Seal|Mirage)/g)].map(x => x[2]);
     out.secondary.push({ random: table, bonus: CHANCE[/secondary ailment, (\w+)/i.exec(text)[1].toLowerCase()] });
   }

@@ -23,11 +23,12 @@ export function supportEffect(skill) {
   if ((m = /^(Attack|Defense) ([+−-])(\d) stage/.exec(t))) stage(m[1], (m[2] === '+' ? 1 : -1) * +m[3]);
   if ((m = /Accuracy and Evasion ([+−-])(\d) stage/.exec(t))) stage('Accuracy', (m[1] === '+' ? 1 : -1) * +m[2]);
   if ((m = /^All three ([+−-])(\d) stage/.exec(t))) ['Attack', 'Defense', 'Accuracy'].forEach(k => stage(k, (m[1] === '+' ? 1 : -1) * +m[2]));
-  if (/plus Rakukaja on yourself/i.test(t)) stage('Defense', 1);
+  if ((m = /Accuracy and Evasion go up (\d) stage/.exec(t))) stage('Accuracy', +m[1]);
+  if ((m = /Defense goes up (\d) stage/.exec(t))) stage('Defense', +m[1]);
   if (/^Remove all debuffs/i.test(t)) e.clearDebuffs = true;
   if (/^Remove all buffs/i.test(t)) e.clearBuffs = true;
-  if (/^charge$/i.test(name) || /^Charge, cast on an ally/.test(t)) e.ongoing.push('charge');
-  if (/^concentrate$/i.test(name) || /^Concentrate, cast on an ally/.test(t)) e.ongoing.push('concentrate');
+  if (/^charge$/i.test(name) || /next physical attack deals double damage/i.test(t)) e.ongoing.push('charge');
+  if (/^concentrate$/i.test(name) || /next magic attack deals double damage/i.test(t)) e.ongoing.push('concentrate');
   if (/next physical attack gets \+3 crit range/i.test(t)) e.ongoing.push('criticalEye');
   if (/next healing skill rolls its dice twice/i.test(t)) e.ongoing.push('hygeianCup');
   if (/^Taunt\b|the GM targets you/i.test(t) || /^taunt/i.test(name)) e.ongoing.push('taunt');
@@ -106,7 +107,7 @@ export function itemEffect(item) {
   if ((m = /Then roll d6: (.+)$/.exec(t))) e.after = m[1];
   if (/Cure every ailment/.test(t)) { e.cure = true; e.allAllies = /every ally on the field/.test(t); }
   if (/^Revive/.test(t)) e.revive = /half/.test(t) ? 'half' : 'full';
-  if ((m = /^(\d+)d(\d+) damage of that element/.exec(t)) || /^The same, in Light or Dark/.test(t)) e.shard = { count: 2, size: 6, element: item.element };
+  if (/^(\d+)d(\d+) (?:\w+ or \w+ )?damage/.test(t)) e.shard = { count: 2, size: 6, element: item.element };
   return e;
 }
 

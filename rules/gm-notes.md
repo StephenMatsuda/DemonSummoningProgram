@@ -49,7 +49,7 @@ Nuclear joins as a hidden element, the same way Psychic is: GM only, kept out of
 These rules name Psy or Nuclear, so they live here instead of the player docs.
 
 - **AoE shapes:** all-foes Psy skills are a circle (with Fire and Almighty), 1 to 4 by tier. All-foes Nuclear skills are a radius (with Bludgeon and Slash), 1 to 4 by tier.
-- **Psy and Nuclear Break and Wall:** like the other Breaks and Walls on the Skills tab. 1 target, 4 MP, tier 2.
+- **Psy and Nuclear Break and Wall:** a Psy or Nuclear Break makes 1 foe's Resist to that element count as neutral (Null, Repel and Drain still work). A Psy or Nuclear Wall raises 1 ally's affinity to that element one step: Weak becomes neutral, neutral becomes Resist. Both always land, last 3 of the affected side's rounds, cost 4 MP and are tier 2.
 
 ## Madness
 

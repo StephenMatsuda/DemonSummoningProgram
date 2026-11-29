@@ -212,7 +212,7 @@ Mud and Shroud still can't be cured by items.
 | Item | Effect | Price |
 | --- | --- | --- |
 | Fire, Ice, Elec or Force Shard | 2d6 damage of that element to everyone inside that element's tier 1 shape | 200 Macca |
-| Light or Dark Shard | The same, in Light or Dark. The Light and Dark instakill rule applies | 250 Macca |
+| Light or Dark Shard | 2d6 Light or Dark damage to everyone inside that element's tier 1 shape. The Light and Dark instakill rule applies | 250 Macca |
 
 - A shard rolls to hit like magic, d20 + Ag. No stat is added to its damage, and affinities and Press Turn work as usual.
 - Its shape is the tier 1 shape of its element: Fire is a circle 1, Ice, Force and Dark are a 3-long cone, and Elec and Light are a 6-long wide line. Friendly fire applies.

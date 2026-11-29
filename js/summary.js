@@ -125,7 +125,8 @@ function passiveSummary(s) {
     const verb = ails[0][1] === 'Resist' ? 'Resists' : 'Immune to';
     return `${verb} ${ails.map(([a]) => AILMENT_NOUN[a] || a.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
   }
-  if ((m = /^Auto-(Taru|Raku|Suku|Mataru|Maraku|Masuku|Tarunda|Rakunda|Sukunda)/.exec(name))) {
+  // Longest names first: "Rakunda" must not be read as "Raku".
+  if ((m = /^Auto-(Tarunda|Rakunda|Sukunda|Mataru|Maraku|Masuku|Tarukaja|Rakukaja|Sukukaja|Taru|Raku|Suku)$/.exec(name))) {
     const kind = /taru|tarunda/i.test(m[1]) ? 'attack' : /raku|rakunda/i.test(m[1]) ? 'defense' : 'accuracy and evasion';
     const down = /nda$/.test(m[1]);
     const who = down ? 'every foe' : /^Ma/.test(m[1]) ? 'every ally' : 'yourself';
