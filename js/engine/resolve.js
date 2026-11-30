@@ -122,6 +122,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
 
   // ---------- dice ----------
   let { count, size } = skill.damage;
+  if (basicAttack && attacker.gunAttack) { count = 1; size = 4; } // a gun basic attack rolls 1d4 + St (Skills tab: Attack)
   if (extras.flags.lowHpDice && attacker.hp != null && attacker.maxHp && attacker.hp < attacker.maxHp / 2) { ({ count, size } = extras.flags.lowHpDice); line('Damage', `Below half HP: ${count}d${size}`, ''); }
   const hpTiers = /(\d+)d(\d+) above half (your|the target's) hp; (\d+)d(\d+) at full hp/i.exec(skill.damageText || '') || (/counted by the target's hp/i.test(skill.damageText || '') ? 'target' : null);
   if (hpTiers) {

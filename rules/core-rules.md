@@ -81,7 +81,7 @@ Nahobino and demons share one stat block, so a demon card and a character sheet 
 - **HP** = 10 + (Vi × 2) + (Level × 4)
 - **MP** = 5 + (Ma × 2) + (Level × 2)
 
-**Building a Nahobino at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The Nahobino picks 1 weakness and 2 resists from Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. A level-1 Nahobino with Vi 3 has 20 HP.
+**Building a Nahobino at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The Nahobino picks 1 weakness and 2 resists from Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks the basic attack: SLASH, THRUST or BLUDGEON (1d6 + St, Melee), or a gun (THRUST, 1d4 + St, Ranged). The templates don't set it. A level-1 Nahobino with Vi 3 has 20 HP.
 
 **Origin:** each player picks Human, Nahobino, Fiend (a demon-human hybrid), Demon or Animal. Origin is flavor only and gives no mechanical benefit. Animal is allowed but tough: animals can't really talk, so negotiating is mostly out for them. Wherever these rules say Nahobino, they mean any player character, whatever the origin. A basic build for each origin follows below.
 

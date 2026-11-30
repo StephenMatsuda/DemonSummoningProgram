@@ -73,7 +73,7 @@ Hastur is a level 28 Psy caster who spreads Madness, both when he attacks and wh
 | HP / MP / Evasion | 146 / 89 / 13 |
 | Growth (d20) | St 1–3 · Vi 4–7 · Ma 8–12 · Ag 13–15 · Lu 16–20 |
 | Affinities | Weak Fire · Repel Force · Null Dark · Null Psy, which Drain Psy upgrades |
-| Basic attack | Bludgeon, 1d4 + St, Melee |
+| Basic attack | Bludgeon, 1d6 + St, Melee |
 | Personality | Proud (placeholder) |
 
 **Innate – Whisperer of Darkness:** when an attack hits you, roll d20. On 11+ (medium chance) the attacker gets Madness (1d6). An attacker that Resists ailments gives −5 to that roll, and one that Nulls them is safe.
@@ -103,7 +103,7 @@ Shiki-Ouji is a level 10 Psy caster that seals and debuffs. It's built from its 
 | Growth (d20) | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–16 · Lu 17–20 |
 | Affinities | Resist Slash, Thrust and Bludgeon · Resist Light · Resist Dark · Weak Fire · Weak Force · Psy neutral |
 | Ailments | Weak to Confusion only, as in SMT V |
-| Basic attack | Bludgeon, 1d4 + St, Melee |
+| Basic attack | Bludgeon, 1d6 + St, Melee |
 | Personality | Wise (placeholder) |
 
 **Innate – Ward Off Evil:** while on the field, allies get +5 on shake-off rolls. This is its real SMT V: Vengeance innate.

@@ -118,7 +118,7 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 
 ## Player character innates
 
-These belong to the players' own characters. The GM gives one to a character with the admin editor (/get, then /set). They aren't offered in character creation.
+These belong to the players' own characters. Players can pick them in character creation like any other innate skill, and the GM can also give one with the admin editor (/get, then /set).
 
 | Innate | Player character | Effect here |
 | --- | --- | --- |

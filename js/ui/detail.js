@@ -66,7 +66,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         <div class="label" style="margin:14px 0 6px">Skills ${skills.length}/${slots}</div>
         <div class="skill-list">
           <button class="skill-row ${view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''}" data-act="skill" data-n="Attack">
-            <span>${raw(elIconInline(c.attackType))}Attack</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · 1d4 + St`))}</small></button>
+            <span>${raw(elIconInline(c.attackType))}Attack</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · ${c.gunAttack ? '1d4' : '1d6'} + St`))}</small></button>
           ${raw(skills.map(s => `<button class="skill-row ${view.mode === 'skill' && view.skill === s.name ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
             <span>${skillName(s)}</span><small>${colorElements(tag(s, data))}</small></button>`).join(''))}
           ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}

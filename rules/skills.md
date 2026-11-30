@@ -10,7 +10,7 @@ Every skill has its own dice formula. Physical skills add St, magic adds Ma, and
 
 | Skill | Type | Target | Damage | MP |
 | --- | --- | --- | --- | --- |
-| Attack | The Nahobino's weapon type, or the type on the demon card | 1 foe | 1d4 + St, can crit | 0 |
+| Attack | The Nahobino's weapon type, or the type on the demon card | 1 foe | 1d6 + St, can crit. With a gun: 1d4 + St, Ranged | 0 |
 
 ## Physical skills
 
