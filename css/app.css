@@ -175,19 +175,6 @@ input, select { font: inherit; }
   background: url("../images/ui/active.png") center / contain no-repeat; cursor: default; }
 .field-active span { position: absolute; left: 41%; top: 44%; transform: translate(-50%, -50%); font-size: 16px; }
 
-/* Detail screen sheet: picture frame, stat row and affinity chart in one picture-true layout (detail.js: SHEET) */
-.sheet { position: relative; aspect-ratio: 1609 / 1263; margin-bottom: 12px; }
-.sheet > img { position: absolute; pointer-events: none; }
-/* The picture is cut to the frame's inside (its four inner corners, a hair wider so no gap shows under the rim) */
-.sheet-pic { position: absolute; clip-path: polygon(2.5% 2.8%, 92.8% 19.3%, 97% 97%, 10.8% 88.4%); }
-.sheet-pic[role=button] { cursor: pointer; }
-.sheet-pic .pic.big { width: 100%; height: 100%; border-radius: 0; font-size: 30px; }
-.sheet-pic .pic-hint { left: 16%; right: 6%; bottom: 16%; border-radius: 4px; }
-.sheet .sheet-stats { position: absolute; aspect-ratio: auto; }
-.aff-cell { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
-.aff-cell .el-ph { min-width: 17px; height: 17px; line-height: 17px; font: 600 9px var(--mono); color: var(--dim); }
-.aff-txt { font-size: 11px; }
-
 /* Stat boxes: five interlocking shapes, each its own picture at its place in the row; the tap areas sit over their middles */
 .stats-art { position: relative; aspect-ratio: 1544 / 805; align-self: center; }
 .stats-art img { position: absolute; pointer-events: none; transition: filter .15s; }

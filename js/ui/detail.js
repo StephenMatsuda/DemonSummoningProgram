@@ -5,7 +5,7 @@
 import { reachOf } from '../engine/reach.js';
 import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName } from './dom.js';
 import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
-import { STATS, AILMENTS, HIDDEN_ELEMENTS } from '../rules/constants.js';
+import { STATS, BAR_ELEMENTS, AILMENTS } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
 import { renderSkillPanel } from './skillpanel.js';
 import { checkBonuses, rollCheck, CHECK_TARGETS } from '../engine/oocheck.js';
@@ -31,6 +31,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     const endTurn = innateEffects(innate).flags.endTurnNoDamage;
     const skills = skillObjects(c, data);
     const slots = slotsFor(c.level);
+    // 9 elements, then a slot each for Psy and Nuclear: empty until that element is unlocked for this account.
+    const barEls = BAR_ELEMENTS;
+    const hiddenSlots = ['Psy', 'Nuclear'].map(h => hidden.includes(h) ? h : null);
 
     mount(html`
       <div class="screen detail">
@@ -46,16 +49,15 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           ${raw(meter('MP', c.mp, mpMax, 'mp'))}
         </div>
 
-        <div class="sheet">
-          <div class="sheet-pic" style="${sheetAt(SHEET.frame)}" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
-          <img src="images/ui/frame.png" alt="" style="${sheetAt(SHEET.frame)}">
-          <img src="images/ui/wedge.png" alt="" style="${sheetAt(SHEET.wedge)}">
-          ${raw(affinityChart(aff, hidden))}
-          <div class="stats-art sheet-stats" style="${sheetAt(SHEET.stats)}">${raw(STATS.map(s => { const b = STAT_BOXES[s], on = view.mode === 'stat' && view.stat === s ? 'on' : '';
+        <div class="pic-stats">
+          <div class="big-pic" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
+          <div class="stats-art">${raw(STATS.map(s => { const b = STAT_BOXES[s], on = view.mode === 'stat' && view.stat === s ? 'on' : '';
             return `<img class="${on}" src="images/ui/stat-${s.toLowerCase()}.png" alt="" style="left:${b.left}%;top:${b.top}%;width:${b.width}%;height:${b.height}%">`; }).join('')
             + STATS.map(s => `<button class="stat-art ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}" style="left:${STAT_BOXES[s].cx}%" aria-label="${s} ${c.stats[s]}"><span class="glow-text s-label">${s.toUpperCase()}</span><b class="glow-text s-value"${STAT_BOXES[s].nx != null ? ` style="left:${((STAT_BOXES[s].nx - STAT_BOXES[s].cx) / 18 * 100).toFixed(1)}%"` : ''}>${c.stats[s]}</b></button>`).join(''))}</div>
         </div>
 
+        <div class="el-bar">${raw([...barEls, ...hiddenSlots].map(e => e ? `<div class="el-box ${aff[e].toLowerCase()}" title="${e}: ${aff[e]}">
+          <span class="el-name">${elIcon(e)}</span><span class="el-aff">${AFF_SHORT[aff[e]]}</span></div>` : '<div class="el-box reserve" aria-hidden="true"></div>').join(''))}</div>
 
         <div class="panel innate">
           <div class="label">Innate</div>
@@ -209,32 +211,6 @@ function tag(s, data) {
   return bits.join(' · ');
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-
-// The picture frame, stat row and affinity chart, laid out as on the design sheet (sheet pixels, 1609 × 1263):
-// [left, top, right, bottom] of each piece; chart boxes also give the middle of their inside for the icon and text.
-const SHEET = {
-  w: 1609, h: 1263,
-  frame: [0, 0, 640, 663], wedge: [0, 676, 855, 746], stats: [629, 225, 1598, 733],
-  boxes: {
-    Slash: [0, 757, 167, 1035, 76, 879], Thrust: [131, 756, 333, 1053, 224, 900], Bludgeon: [282, 756, 451, 1051, 369, 891],
-    Fire: [439, 744, 680, 1049, 533, 914], Ice: [593, 740, 789, 1042, 685, 912], Elec: [725, 739, 894, 1041, 821, 885],
-    Force: [778, 718, 1034, 1032, 952, 861], Light: [1008, 714, 1184, 1020, 1084, 879], Dark: [1120, 729, 1294, 1019, 1221, 854],
-    Psy: [1284, 729, 1489, 1141, 1372, 887], Nuclear: [1425, 729, 1608, 1262, 1517, 885],
-  },
-  // Psy and Nuclear before the account knows them: the gray boxes, in the same places
-  locked: { Psy: [1284, 729, 1490, 1143], Nuclear: [1425, 729, 1605, 1263] },
-};
-const pc = (v, of) => `${(v / of * 100).toFixed(2)}%`;
-const sheetAt = ([x0, y0, x1, y1]) => `left:${pc(x0, SHEET.w)};top:${pc(y0, SHEET.h)};width:${pc(x1 - x0 + 1, SHEET.w)};height:${pc(y1 - y0 + 1, SHEET.h)}`;
-
-/** The affinity chart: a box per element with its icon and affinity; Psy and Nuclear gray until unlocked. */
-function affinityChart(aff, unlocked) {
-  return Object.entries(SHEET.boxes).map(([e, b]) => {
-    if (HIDDEN_ELEMENTS.includes(e) && !unlocked.includes(e)) return `<img src="images/ui/aff-${e.toLowerCase()}-locked.png" alt="" style="${sheetAt(SHEET.locked[e])}">`;
-    return `<img src="images/ui/aff-${e.toLowerCase()}.png" alt="" style="${sheetAt(b)}">`
-      + `<div class="aff-cell" style="left:${pc(b[4], SHEET.w)};top:${pc(b[5], SHEET.h)}" title="${e}: ${aff[e]}">${elIcon(e)}<span class="glow-text aff-txt">${AFF_SHORT[aff[e]]}</span></div>`;
-  }).join('');
-}
 
 // Where each stat box sits in the stat row (from the design sheet), in % of the row: cx = where its label sits,
 // nx = where its number sits when that differs (the tap area is 18% of the row wide, centred on cx).
