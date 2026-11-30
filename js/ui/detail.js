@@ -203,8 +203,8 @@ function tag(s, data, c = null) {
   const bits = [];
   if (s.kind === 'passive') bits.push('Passive');
   else if (s.element) bits.push(s.element);
-  if (s.kind !== 'passive') { const r = reachOf(s, data, c); if (r && r !== 'Anyone on the field') bits.push(r); }
   else bits.push(cap(s.kind || ''));
+  if (s.kind !== 'passive') { const r = reachOf(s, data, c); if (r && r !== 'Anyone on the field') bits.push(r); }
   if (s.mp != null) bits.push(`${s.mp} MP`);
   return bits.join(' · ');
 }

@@ -345,11 +345,15 @@ An auto passive casts its buff or debuff for free the first time its owner enter
 
 | Skill | Effect | Tier |
 | --- | --- | --- |
-| Auto-Tarukaja / Auto-Rakukaja / Auto-Sukukaja | Attack / Defense / Accuracy and Evasion +1 stage on yourself | 1 |
+| Auto-Tarukaja | Attack +1 stage on yourself | 1 |
+| Auto-Rakukaja | Defense +1 stage on yourself | 1 |
+| Auto-Sukukaja | Accuracy and Evasion +1 stage on yourself | 1 |
 | Auto-Mataru | Attack +1 stage on every ally on the field | 2 |
 | Auto-Maraku | Defense +1 stage on every ally on the field | 2 |
 | Auto-Masuku | Accuracy and Evasion +1 stage on every ally on the field | 2 |
-| Auto-Tarunda / Auto-Rakunda / Auto-Sukunda | Attack / Defense / Accuracy and Evasion −1 stage on every foe on the field | 2 |
+| Auto-Tarunda | Attack −1 stage on every foe on the field | 2 |
+| Auto-Rakunda | Defense −1 stage on every foe on the field | 2 |
+| Auto-Sukunda | Accuracy and Evasion −1 stage on every foe on the field | 2 |
 
 ### Qi (homebrew)
 
