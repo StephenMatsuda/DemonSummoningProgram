@@ -4,7 +4,7 @@ Nov 24, 2026 · @Hen Man
 
 ## Design pillars
 
-This is a d20 conversion of SMT V's combat and demon systems for 3–5 players. Each player is a Nahobino with their own demon stock. The first campaign covers levels 1–30.
+This is a d20 conversion of SMT V's combat and demon systems for 3–5 players. Each player plays a character with their own demon stock. The first campaign covers levels 1–30.
 
 **Kept from SMT V:** Press Turn, the affinity chart, demon negotiation, fusion with skill inheritance and the five stats (St, Vi, Ma, Ag, Lu). Skill potential is parked for now, and Magatsuhi is a shared gauge for Omagatoki moves. Essences are items (see Items, money and rest).
 
@@ -13,7 +13,7 @@ This is a d20 conversion of SMT V's combat and demon systems for 3–5 players. 
 | Topic | Decision |
 | --- | --- |
 | Dice | d20 + stat against a target number |
-| Players | Each player has either their Nahobino or 1 of their demons on the field |
+| Players | Each player has either their character or 1 of their demons on the field |
 | Press Turn | 1 shared icon per player each round, turn order rotates between rounds |
 | Roster | \~50 demons, levels 1–30 |
 | Table speed | No subtraction or multiplying per hit; only Resist halves, and only Sturdy Stance subtracts |
@@ -32,8 +32,8 @@ Every roll is d20 + one stat against a target number (TN). Meet or beat it to su
 | Out-of-combat check | d20 + relevant stat | 10 easy · 15 hard · 20 very hard · 25 heroic |
 
 - **Critical:** a St-based attack crits on a natural 20: basic attacks, physical skills, and St-based elemental skills such as Raptorstrikes and Dracostrikes. For every 3 points of Lu you have over the target, the range widens by 1 (outlucking it by 6 crits on 18–20). Ma-based skills never crit on their own, only through effects such as Omagatoki: Critical or innates like Speed Star.
-- **Fumble:** a natural 1 always misses. A d20 in your crit range always hits, whatever the total. The same goes for a Light or Dark skill whose d20 lands in your crit range. At equal Ag an attack hits 80% of the time, so misses stay rare unless Sukukaja or Sukunda gets stacked.
-- **Stat scale:** stats start at 1–5. By level 30 a focused main stat sits around 20 and the others around 10–14. Enemies scale the same way, so the d20 stays relevant.
+- **Sure hits:** there are no automatic misses: a natural 1 still hits if the total reaches the target number. A d20 in your crit range always hits, whatever the total. The same goes for a Light or Dark skill whose d20 lands in your crit range. At equal Ag an attack hits 80% of the time, so misses stay rare unless Sukukaja or Sukunda gets stacked.
+- **Stat scale:** stats start at 1–5. By level 30 a stat that gets every free point sits around 40, a spread build's best stats around 20, and the others around 8–14. Enemies spread their points, so a stacked stat leaves them far behind on that stat's rolls.
 
 ### Out-of-combat checks
 
@@ -66,7 +66,7 @@ Only these skills add to checks. All their bonuses stack. Affinities from a demo
 
 ## Characters
 
-Nahobino and demons share one stat block, so a demon card and a character sheet read the same way.
+Characters and demons share one stat block, so a demon card and a character sheet read the same way.
 
 | Stat | Drives |
 | --- | --- |
@@ -81,9 +81,9 @@ Nahobino and demons share one stat block, so a demon card and a character sheet 
 - **HP** = 10 + (Vi × 3) + (Level × 4)
 - **MP** = 5 + (Ma × 2) + (Level × 2)
 
-**Building a Nahobino at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The Nahobino picks 1 weakness and 2 resists from Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks the basic attack: SLASH, THRUST or BLUDGEON (1d6 + St, Melee), or a gun (THRUST, 1d4 + St, Ranged). The templates don't set it. A level-1 Nahobino with Vi 3 has 23 HP.
+**Building a character at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The character picks 1 weakness and 2 resists from Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks the basic attack: SLASH, THRUST or BLUDGEON (1d6 + St, Melee), or a gun (THRUST, 1d4 + St, Ranged). The templates don't set it. A level-1 character with Vi 3 has 23 HP.
 
-**Origin:** each player picks Human, Nahobino, Fiend (a demon-human hybrid), Demon or Animal. Origin is flavor only and gives no mechanical benefit. Animal is allowed but tough: animals can't really talk, so negotiating is mostly out for them. Wherever these rules say Nahobino, they mean any player character, whatever the origin. A basic build for each origin follows below.
+**Origin:** each player picks Human, Nahobino, Fiend (a demon-human hybrid), Demon or Animal. Origin is flavor only and gives no mechanical benefit. Animal is allowed but tough: animals can't really talk, so negotiating is mostly out for them. Wherever these rules say character, they mean a player character, whatever the origin, never a demon. A basic build for each origin follows below.
 
 ### Character templates
 
@@ -92,7 +92,7 @@ Each template is a ready level-1 build: the stat spread already uses the 8 point
 | Origin | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Starting skills | Innate | Plays as |
 | --- | --- | --- | --- | --- | --- | --- |
 | Human | 2 / 3 / 2 / 3 / 3 | 23 / 11 | Thrust (gun) | Needle Shot, Dia | **Indomitable Human Spirit:** once per fight, a hit that would drop you to 0 HP leaves you at 1 HP, and you gain Attack +2 stages | Support gunner and the party's talker |
-| Nahobino | 3 / 3 / 3 / 2 / 2 | 23 / 13 | Slash (blade) | Gram Slice, Agi | **Sacrifice to the New God:** when you switch one of your demons out for your Nahobino, the Nahobino takes over that demon's buff and debuff stages with their remaining rounds, and the demon loses them | All-rounder that fills gaps |
+| Nahobino | 3 / 3 / 3 / 2 / 2 | 23 / 13 | Slash (blade) | Gram Slice, Agi | **Sacrifice to the New God:** when you switch one of your demons out for your character, the character takes over that demon's buff and debuff stages with their remaining rounds, and the demon loses them | All-rounder that fills gaps |
 | Fiend | 5 / 3 / 1 / 2 / 2 | 23 / 9 | Bludgeon (fists) | Leg Breaker, Rakukaja | **Dealings with the End:** whenever an enemy dies, regain 1d4 HP and 1d4 MP and gain Defense +1 stage | Front-line bruiser |
 | Demon | 1 / 2 / 5 / 2 / 3 | 20 / 17 | Slash (claws) | Any one of Agi, Bufu, Zio, Zan, Hama or Mudo, plus Tarunda | **Bizarro Eye:** your magic attack rolls use d20 + Lu instead of d20 + Ag. The target's Evasion stays 5 + Ag | Caster |
 | Animal | 2 / 2 / 1 / 5 / 3 | 20 / 9 | Thrust (bite) | Bouncing Claw, Sukukaja | **Brutal Mauler:** when your physical attack misses, the target still takes damage equal to your St. It can't crit, and the miss costs only 1 icon instead of 2 | Fast skirmisher that can't negotiate |
@@ -107,13 +107,13 @@ Each template is a ready level-1 build: the stat spread already uses the 8 point
 | Demon | Thrust | Dark, Ice |
 | Animal | Fire | Ice, Force |
 
-**Levelling:** the GM awards levels at milestones. Each level a Nahobino gets 2 stat points: +1 to a stat of their choice, and +1 that goes round a fixed loop: St, then Vi, Ma, Ag, Lu, then St again. So the first level-up's loop point goes to St, the next to Vi, and so on. There is no stat cap.
+**Levelling:** the GM awards levels at milestones. Each level a character gets 2 stat points: +1 to a stat of their choice, and +1 that goes round a fixed loop: St, then Vi, Ma, Ag, Lu, then St again. So the first level-up's loop point goes to St, the next to Vi, and so on. There is no stat cap.
 
-**Skill slots:** everyone, Nahobino and demons alike, starts with 5 slots shared by active and passive skills. Each gains 1 more slot at levels 8, 16 and 24, up to 8 slots, the same maximum the Nahobino reaches in SMT V. Learning a new skill when full replaces an old one.
+**Skill slots:** characters and demons alike start with 5 slots shared by active and passive skills. Each gains 1 more slot at levels 8, 16 and 24, up to 8 slots, the same maximum as in SMT V. Learning a new skill when full replaces an old one.
 
 **New skills for players:** at every level-up the player picks 1 of 3 offered skills: an active skill that fits what they already use, a passive that fits what they already use, and a wildcard, which can be any skill that isn't unique. The app builds the offers. A skill fits when it shares a damage type, an ailment or a buff stage (Attack, Defense, or Accuracy and Evasion, buffs and debuffs alike) with the character's skills, innate or basic attack. Every offer stays within the tier the character's level allows (see Tiers on the Skills tab). At some levels the GM offers unique skills instead.
 
-**Innate skill:** as in SMT V: Vengeance, every combatant has one innate skill. It's a passive unique to that combatant, outside its slots, and it can't be inherited or replaced. Demons use their innate skill from Vengeance. Each Nahobino's innate skill is homebrewed by the player with the GM.
+**Innate skill:** as in SMT V: Vengeance, every combatant has one innate skill. It's a passive unique to that combatant, outside its slots, and it can't be inherited or replaced. Demons use their innate skill from Vengeance. Each character's innate skill is homebrewed by the player with the GM.
 
 **Essences:** they're items now, under Items, money and rest.
 
@@ -139,7 +139,7 @@ Damage is the skill's dice + St or Ma. Weaknesses and crits roll the dice again 
 - **Crit:** roll the dice twice, the same as a weakness. A crit on a weakness rolls them three times. The stat is added once per hit, never rolled again.
 - **Ailments** have their own affinities, separate from the elements: a combatant can be Weak, Resist or Null to each of SMT V's six (Charm, Seal, Confusion, Poison, Sleep and Mirage) and the three elemental ones (Burning, Shock and Frozen). Demon cards list them.
 
-**Light and Dark (SMT V: Vengeance style):** Hama and Mudo skills deal normal damage. When one hits a weakness and its d20 lands in your crit range, the target is killed outright: a demon is knocked out, a Nahobino is Dying. As with crits, the range widens by 1 for every 3 points of Lu you have over the target. Bosses can be instakilled, but each has 1–3 Death Wards per fight. When an instakill would land, the boss spends a Death Ward and takes the hit's damage instead.
+**Light and Dark (SMT V: Vengeance style):** Hama and Mudo skills deal normal damage. When one hits a weakness and its d20 lands in your crit range, the target is killed outright: a demon is knocked out, a character is Dying. As with crits, the range widens by 1 for every 3 points of Lu you have over the target. Bosses can be instakilled, but each has 1–3 Death Wards per fight. When an instakill would land, the boss spends a Death Ward and takes the hit's damage instead.
 
 **Skill tiers**
 
@@ -233,7 +233,7 @@ Mud and Shroud still can't be cured by items.
 | Revival Bead | Revive a Dying character or a knocked-out demon at half its max HP |
 | Balm of Life | Revive a Dying character or a knocked-out demon at full HP |
 
-**Rest:** a long rest is 8 hours of sleep, at most once a day, as in D&D. Everyone gets back all their HP and MP, ailments end, and knocked-out demons are revived at full HP. A Dying Nahobino can't wait for a rest: it still needs a revive before the end of the next enemy round.
+**Rest:** a long rest is 8 hours of sleep, at most once a day, as in D&D. Everyone gets back all their HP and MP, ailments end, and knocked-out demons are revived at full HP. A Dying character can't wait for a rest: it still needs a revive before the end of the next enemy round.
 
 ## Press Turn
 
@@ -241,20 +241,20 @@ The player side gets 1 icon per player each round, shared by everyone. Turn orde
 
 **Setup:** use one coin per player as icons (heads = full, tails = half). Seat order is the turn order. Keep a Lead marker to show who starts the next round.
 
-**On your turn**, whoever you have on the field (your Nahobino or one of your demons) takes one action. You may switch first for free. Then play passes to the next player in seat order.
+**On your turn**, whoever you have on the field (your character or one of your demons) takes one action. You may switch first for free. Then play passes to the next player in seat order.
 
 | Result of the action | Icon cost |
 | --- | --- |
 | Normal hit, heal, buff, item, Talk | Spend 1 icon (a half icon first, if any) |
 | Weakness hit or crit | Flip a full icon to half (no icon lost). If none are full, spend a half |
 | Pass | Flip a full icon to half. If none are full, spend a half |
-| Switch Nahobino or demon | Free (see Demons) |
+| Switch character or demon | Free (see Demons) |
 | Miss or Null | Lose 2 icons |
 | Repel or Drain | Lose all icons |
 
 - **Multi-target skills** count only the worst result: Repel or Drain, then Null or Miss, then Weak or Crit, then normal.
 - **End of round:** when the last icon is gone, put the Lead marker on the player who would have acted next. The enemy side takes its round, then players start again from the Lead marker.
-- **Downed:** a demon at 0 HP is knocked out and a Nahobino at 0 HP is Dying. Both are explained under Demons.
+- **Downed:** a demon at 0 HP is knocked out and a character at 0 HP is Dying. Both are explained under Demons.
 - **Enemy side:** enemies get 1 icon per enemy on the field. A boss gets as many icons as there are players. Its HP will scale with the number of players too, but for now each boss is balanced on its own. They follow the same icon rules, so the party's affinities matter as much as theirs.
 - **Ambush:** a side that surprises the other (stealth d20 + Ag vs. 10 + the best enemy Ag, or a failed negotiation) takes a full round first.
 
@@ -356,21 +356,21 @@ An ailment lands on d20 + Lu + skill bonus vs. 10 + the target's Lu. A target We
 
 ## Demons
 
-Each player has exactly one combatant on the field: their Nahobino or one of their demons. The Nahobino is stronger, but losing it is the real danger.
+Each player has exactly one combatant on the field: their character or one of their demons. Losing the character is the real danger.
 
 **Switching:** on your own turn you may switch who is on the field at any point, before or after acting. It is free and costs no icon. HP, MP, ailments, buffs and debuffs all stay with each combatant, and their counters keep running while it's off the field. So switching out costs you the buffs on the one leaving.
 
-**Why field the Nahobino:** it gets 2 stat points per level against a demon's 1.5 on average.
+**Why field the character:** characters and demons both gain 2 stat points a level, but a character chooses where one of them goes, so it can stack a stat far past any demon.
 
 **Demon at 0 HP:** it is knocked out and leaves the field. Switch in someone else for free on your next turn. It comes back after a long rest, or sooner with a revive skill or a rare revive item.
 
-**Nahobino at 0 HP:** it is Dying. You can't act or switch while Dying, and your demons can't be called. An ally has until the end of the next enemy round to revive it. If nobody does, the Nahobino dies for good and its demons go free.
+**Character at 0 HP:** it is Dying. You can't act or switch while Dying, and your demons can't be called. An ally has until the end of the next enemy round to revive it. If nobody does, the character dies for good and its demons go free.
 
-**Stock:** each Nahobino has 6 demon slots, but only 2 are open at the start. The GM opens the others whenever they decide. You can't recruit, fuse or field a demon above your own level.
+**Stock:** each character has 6 demon slots, but only 2 are open at the start. The GM opens the others whenever they decide. You can't recruit, fuse or field a demon above your own level.
 
 **Demon card:** name, race, level, the 5 stats, a d20 growth table, affinities, its innate skill and its skills (5 slots to start). All cards are on the Cards & Fusion tab. Personality isn't on the card: the GM picks or rolls one at each meeting.
 
-**Demon levels:** a demon gains a level whenever its Nahobino does, up to the Nahobino's level. As in SMT V, its stats grow on their own, weighted by its stat spread: roll the d20 growth table on its card and add 1 to the stat rolled, then roll once more if the new level is even. That averages 1.5 points a level.
+**Demon levels:** a demon gains a level whenever its character does, up to the character's level. As in SMT V, its stats grow on their own, weighted by its stat spread: roll the d20 growth table on its card twice and add 1 to each stat rolled. That makes 2 points a level.
 
 **Negotiation (Talk action, costs 1 icon)**
 
@@ -499,13 +499,13 @@ The damage curve holds up: a standard hit takes 2.5–4.5 hits to drop an equal-
 | 30 | 172 | 3 | 39 | 4.4 | 3.0 |
 
 1. **Charge spikes hard.** A charged Brave Blade that crits a weakness rolls 15d8 + St and then doubles: about 160 damage at level 20, against 120 HP. SMT works the same way, but if it feels bad, make Charge roll the dice one extra time instead of doubling.
-2. **Demon stat budget.** A demon card at its base level should total about 12 + 1.5 × level points, against 11 + 2 × level for a player. That keeps the player ahead by about 4 points at level 10 and 14 at level 30. The cards split that total in the same proportions as the demon's SMT V stats.
+2. **Demon stat budget.** A demon card at its base level totals 12 + 2 × level points, against 11 + 2 × level for a player character, so both grow at the same pace. The character pulls ahead in the stat it stacks, because it chooses where one point a level goes. The cards split that total in the same proportions as the demon's SMT V stats.
 
-**Settled:** physical skills roll more dice than magic of their tier, most of all the ones with no extra effect, and keep crits. Magic keeps range and secondary ailments. Multi-hit skills add the stat to every hit. Critical Eye is +3, so even full stacking stops at crits on 13–20. A boss gets one icon per player. Players learn skills from their level-up offers, and the GM hands out uniques.
+**Settled:** physical skills roll more dice than magic of their tier, most of all the ones with no extra effect, and keep crits. Magic keeps range and secondary ailments. Multi-hit skills add the stat to every hit. Critical Eye is +3. A boss gets one icon per player. Players learn skills from their level-up offers, and the GM hands out uniques.
 
 ## Open questions to playtest
 
 - [ ] Is ±2 to hit per Sukukaja stage enough?
 - [ ] How much Macca should fights and quests pay out?
 - [ ] How fast should the bag grow past 5 items?
-- [ ] Should the god-half shape the Nahobino's innate skill?
+- [ ] Should the god-half shape a Nahobino-origin character's innate skill?

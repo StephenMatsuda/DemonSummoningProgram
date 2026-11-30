@@ -128,7 +128,7 @@ These belong to the players' own characters. Players can pick them in character 
 
 ## Design choices these innates bring
 
-1. **"In the active party" means "on the field".** These innates only work while their demon is the combatant out front, so fielding a demon gives the party something the Nahobino can't, which sharpens the Nahobino-or-demon gamble.
+1. **"In the active party" means "on the field".** These innates only work while their demon is the combatant out front, so fielding a demon gives the party something the character can't, which sharpens the character-or-demon gamble.
 2. **Omagatoki stays parked.** Fickle Personality, Pandemonic Feast and Virus Carrier only worked during Omagatoki in V, so they got homebrewed effects that work without it. Forager got a homebrewed effect too.
 3. **Switch-in triggers fire once per fight per demon.** Switching is free, so Trumpeter and similar demons could otherwise be cycled every turn.
 4. **Paw-to-Paw needs a partner.** It only works while a second cat (Cait Sith, Nekomata, Neko Shogun, Ose, or the player character Mr. Black) is on the field. Since everyone fields one combatant, that partner has to come from another player, which rewards planning stocks together. White Rider and Four Horsemen are cut for now.

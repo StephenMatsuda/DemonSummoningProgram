@@ -5,8 +5,8 @@
 // A skill fits when it shares a damage type, an ailment or a buff stage with the character's skills or innate skill
 // (not the basic attack). Offers come from the current tier and the one below (tier 1 from 1, 2 from 5, 3 from 10,
 // 4 from 20), and the character's stats weight which kind of skill comes up (statCategories, weightedPick).
-// Demons gain a level whenever their owner does, up to the owner's level: growth roll (+1 more on even
-// levels) and the skills their list gives at that level.
+// Demons gain a level whenever their owner does, up to the owner's level: two growth rolls
+// and the skills their list gives at that level.
 
 import { PHYS, ELEMENTS, AILMENTS, AILMENT_ALIASES, BUFF_WORDS, HIDDEN_ELEMENTS } from './rules/constants.js';
 import { slotsFor, maxHp, maxMp, rollGrowth, LOOP, innateOf, improvesDefense } from './model.js';
@@ -244,7 +244,7 @@ export function levelUpDemon(d, data) {
   const growth = [];
   const gains = withGrowth(d, data, () => {
     d.level += 1;
-    const rolls = d.level % 2 === 0 ? 2 : 1;
+    const rolls = 2;
     for (let i = 0; i < rolls; i++) {
       if (card?.growth?.length) { const g = rollGrowth(card); if (g.stat) { d.stats[g.stat]++; growth.push(g); } }
     }

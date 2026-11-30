@@ -339,7 +339,7 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | Resist Elemental / Mental / Detrimental | −5 to inflict any ailment of that group on you. Replaces the single passives it covers | 2 |
 | Null Elemental / Mental / Detrimental | No ailment of that group can affect you. Replaces the single passives it covers | 3 |
 | Abyssal Mask | Ailment rolls against you get −3, and instakills only land on a natural 20 | 3 |
-| Sturdy Stance | Every hit on you deals your Vi less damage, never below 0. You can't dodge: attacks on you hit unless their d20 is a natural 1 | 3 |
+| Sturdy Stance | Every hit on you deals your Vi less damage, never below 0. You can't dodge: attacks on you always hit | 3 |
 | Dodge Master | Hits on you never crit: a d20 in the attacker's crit range is a normal hit | 3 |
 | Endure | Once per fight, a hit that would drop you to 0 HP leaves you at 1 HP | 2 |
 | Enduring Soul | Once per fight, a hit that would drop you to 0 HP leaves you at full HP | 4 |

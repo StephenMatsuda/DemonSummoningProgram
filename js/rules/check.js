@@ -66,7 +66,7 @@ export function checkData(data) {
       const covered = new Set(); d.growth.forEach(g => { for (let i = g.from; i <= g.to; i++) covered.add(i); });
       if (covered.size !== 20) gaps.push(`growth table covers ${covered.size} of 20 numbers`);
     }
-    if (d.growthOrder && d.growthOrder.length && !d.growth.length) gaps.push('a growth order instead of a d20 table (the app cycles through the order, 1.5 points a level)');
+    if (d.growthOrder && d.growthOrder.length && !d.growth.length) gaps.push('a growth order instead of a d20 table (the app cycles through the order, 2 points a level)');
     if (!d.affinitiesRead) gaps.push('affinities');
     if (!d.attack) gaps.push('basic attack type');
     if (!d.innate) gaps.push('innate');

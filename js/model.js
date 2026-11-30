@@ -117,7 +117,7 @@ export function rollGrowth(d) {
 
 /**
  * A demon from its card, at `level` (at least its card level). Levels above the card are grown with the
- * growth table (1 roll a level, 1 more on even levels). Skills: the named ones, or the latest it has learned
+ * growth table (2 rolls a level). Skills: the named ones, or the latest it has learned
  * by that level that fit its slots.
  */
 export function createDemon(data, demonName, level, namedSkills = null) {
@@ -127,7 +127,7 @@ export function createDemon(data, demonName, level, namedSkills = null) {
   const stats = { ...d.stats };
   const growthLog = [];
   for (let L = d.level + 1; L <= lvl; L++) {
-    for (let k = 0; k < (L % 2 === 0 ? 2 : 1); k++) { const g = rollGrowth(d); if (g.stat) { stats[g.stat]++; growthLog.push({ level: L, ...g }); } }
+    for (let k = 0; k < 2; k++) { const g = rollGrowth(d); if (g.stat) { stats[g.stat]++; growthLog.push({ level: L, ...g }); } }
   }
   const learned = d.skillsByLevel.filter(e => e.level <= lvl).map(e => e.skill);
   const unique = [...new Set(learned)];

@@ -160,7 +160,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   const diceNormal = ladderDice(count, size, steps - (zealot ? 1 : 0));
   const diceCrit = ladderDice(count, size, steps);
   out.reference.push(
-    `To hit: d20 + ${hitBonus >= 0 ? hitBonus : hitBonus} (${hitParts.map(p => `${p.label} ${sign(p.value)}`).join(', ')})${evasion != null ? ` vs Evasion ${evasion}` : ''}. A natural 1 misses.`,
+    `To hit: d20 + ${hitBonus >= 0 ? hitBonus : hitBonus} (${hitParts.map(p => `${p.label} ${sign(p.value)}`).join(', ')})${evasion != null ? ` vs Evasion ${evasion}` : ''}.`,
     canCrit || instakill ? `Crit${instakill ? ' / instakill' : ''} range: ${critFrom === 20 ? '20' : `${critFrom}–20`}${critParts.length ? ` (${critParts.map(p => `${p.label} +${p.value}`).join(', ')})` : ''}. A d20 in this range always hits.` : 'This skill can\'t crit.',
     `Damage: ${hitsInfo.fixed ? (hitsInfo.fixed > 1 ? `${hitsInfo.fixed} hits, each ` : '') : `${hitsInfo.text} hits, each `}${diceText(diceNormal)}${baseRolls > 1 ? ` rolled ${baseRolls}×` : ''}${canCrit ? `; on a crit ${diceText(diceCrit)} rolled ${critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active)}×` : ''}. ${hitsInfo.fixed === 1 ? `Add ${statName} ${statValue}.` : `Add ${statName} ${statValue} to every hit that lands.`}`,
   );
@@ -187,8 +187,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     const total = nat + hitBonus;
     let crit = false, hit;
     const inCritRange = nat >= critFrom;
-    if (nat === 1) hit = false;
-    else if ((canCrit || instakill) && inCritRange) hit = true;
+    if ((canCrit || instakill) && inCritRange) hit = true;
     else hit = evasion == null ? null : total >= evasion; // null: the player compares with the target
     if (hit !== false && canCrit && (inCritRange || critAlways)) crit = true;
     if (hit !== false && sleeping && !anyHit) crit = true; // a hit on a sleeper counts as a crit (first hit wakes it)
