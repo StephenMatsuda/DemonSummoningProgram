@@ -18,6 +18,7 @@ export async function call(action, params = {}) {
 }
 
 export const getCommands = player => call('getCommands', { player });
+export const checkName = (player, characterId) => call('checkName', { player, characterId });
 export const ackCommands = (player, ids) => call('ackCommands', { player, ids });
 export const uploadSave = (player, save, version) => call('uploadSave', { player, save: JSON.stringify(save), version });
 export const listPlayers = adminCode => call('listPlayers', { adminCode });
@@ -38,6 +39,12 @@ async function localCall(action, p) {
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   const admin = () => { if (p.adminCode !== LOCAL_ADMIN) throw new Error('Wrong admin code'); };
   switch (action) {
+    case 'checkName': {
+      const row = players.find(r => same(r.name, p.player));
+      let id = ''; try { id = JSON.parse(row?.save || 'null')?.character?.id || ''; } catch { /* unreadable */ }
+      const gmSet = commands.some(c => same(c.player, p.player) && c.status === 'waiting' && /^\/set\s/i.test(c.command));
+      return { taken: !gmSet && !!id && !!p.characterId && id !== p.characterId };
+    }
     case 'getCommands':
       return { commands: commands.filter(c => same(c.player, p.player) && c.status === 'waiting') };
     case 'ackCommands':
@@ -48,6 +55,7 @@ async function localCall(action, p) {
       const blocked = commands.some(c => same(c.player, p.player) && c.status === 'waiting' && (m => m && (!m[1] || m[1] === charId))(/^\/deleteaccount\s+"[^"]*"\s*([\w-]*)/i.exec(c.command)));
       if (blocked) return { ok: true };
       const row = players.find(r => same(r.name, p.player));
+      { let id = ''; try { id = JSON.parse(row?.save || 'null')?.character?.id || ''; } catch { /* unreadable */ } if (id && charId && id !== charId) throw new Error('Name taken'); }
       const v = { name: p.player, lastSync: new Date().toISOString(), version: p.version, save: p.save };
       if (row) Object.assign(row, v); else players.push(v);
       write(LS.players, players); return { ok: true };

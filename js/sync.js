@@ -2,7 +2,7 @@
 // A sync collects waiting commands, applies them one by one, acknowledges them, then uploads the save.
 // Offline or failing? Nothing breaks: it simply tries again next time.
 
-import { getCommands, ackCommands, uploadSave, mailboxReady } from './mailbox.js';
+import { getCommands, ackCommands, uploadSave, checkName, mailboxReady } from './mailbox.js';
 import { applyCommand } from './commands.js';
 import { saveAccount, removeAccount } from './store.js';
 import { SYNC_EVERY } from './config.js';
@@ -29,6 +29,13 @@ export function startSync({ getAccount, data, onResult }) {
 export function stopSync() { if (timer) clearInterval(timer); timer = null; }
 
 export async function syncOnce(account, data) {
+  // A character name exists only once. A new character's first sync checks that no other character holds the
+  // name (before picking up anyone's commands); if one does, this newer character is deleted.
+  if (!account.synced) {
+    let taken = false;
+    try { taken = (await checkName(account.name, account.character?.id)).taken; } catch (e) { if (!/unknown action/i.test(e.message)) throw e; }
+    if (taken) return refuseName(account);
+  }
   const { commands } = await getCommands(account.name);
   const done = new Set(account.doneCommands || []);
   const popups = [], log = [], ids = commands.map(c => c.id);
@@ -49,6 +56,14 @@ export async function syncOnce(account, data) {
   account.doneCommands = [...done].slice(-300);
   if (ids.length) saveAccount(account);
   if (ids.length) await ackCommands(account.name, ids);
-  await uploadSave(account.name, account, account.version || 0);
+  try { await uploadSave(account.name, account, account.version || 0); }
+  catch (e) { if (/name taken/i.test(e.message) && !account.synced) return refuseName(account); throw e; }
+  if (!account.synced) { account.synced = true; saveAccount(account); }
   return { changed: ids.length > 0, popups, log };
+}
+
+/** The name belongs to another character: this newer one is removed from the phone. */
+function refuseName(account) {
+  removeAccount(account.name);
+  return { changed: true, deleted: true, log: [], popups: [`The name "${account.name}" already belongs to another character, so this new character was deleted. Please create yours with a different name.`] };
 }
