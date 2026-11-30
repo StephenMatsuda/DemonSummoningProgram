@@ -33,11 +33,12 @@ export const HELP = [
   ['/set "player"', 'Sends the edited set back (from the /get editor)'],
   ['/msg "player" text', "Pops up a message on the player's phone"],
   ['/deleteaccount "player"', "Deletes the account on the player's phone and from this list (asks first; a copy stays in the sheet's Deleted tab)"],
+  ['/fusion "player" demon "player" demon = "player" new demon [level]', 'Fuses two demons (from one or two players) into a new demon for one of those players, at their level or the given one; that player then picks inherited skills. Warns when the race chart or level disagree'],
   ['/players', 'Lists all accounts'],
   ['/help', 'Lists all commands'],
 ];
 
-const NEEDS_PLAYER = ['level', 'demon', 'demonlevel', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'get', 'set', 'msg', 'deleteaccount'];
+const NEEDS_PLAYER = ['level', 'demon', 'demonlevel', 'fusion', 'fusiondemon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'get', 'set', 'msg', 'deleteaccount'];
 
 /** Splits '/cmd "player" rest' into parts. */
 export function splitCommand(text) {
@@ -74,7 +75,7 @@ function matchSuffix(text, map) {
 export function parseCommand(text, data, { players = null, saves = {} } = {}) {
   const s = splitCommand(text);
   if (!s) return { ok: false, error: 'Commands start with / — type /help for the list.' };
-  const known = HELP.some(([h]) => h.startsWith(`/${s.name} `) || h === `/${s.name}`) || ['hp', 'mp'].includes(s.name);
+  const known = HELP.some(([h]) => h.startsWith(`/${s.name} `) || h === `/${s.name}`) || ['hp', 'mp', 'fusiondemon'].includes(s.name);
   if (!known) return { ok: false, error: `Unknown command /${s.name}. Type /help.` };
   if (NEEDS_PLAYER.includes(s.name)) {
     if (!s.player) return { ok: false, error: `Put the player's name in quotes: /${s.name} "Name" …` };
@@ -116,6 +117,53 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
       if (!r) return { ok: false, error: 'Name the demon to remove.' };
       if (save && !save.demons.some(d => d && (d.name.toLowerCase() === r.toLowerCase() || (d.demon || '').toLowerCase() === r.toLowerCase()))) return { ok: false, error: `${s.player} has no demon called ${r}.` };
       args.demon = r; break;
+    }
+    case 'fusion': {
+      // /fusion "A" demon "B" demon = "C" new demon [level]   (C must be A or B, so a slot is free)
+      const f = /^\/fusion\s+"([^"]+)"\s+(.+?)\s+"([^"]+)"\s+(.+?)\s*=\s*"([^"]+)"\s+(.+?)(?:\s+(\d+))?\s*$/i.exec(text.trim().replace(/[“”„]/g, '"'));
+      if (!f) return { ok: false, error: 'Write it as /fusion "Name" Pixie "Name" Jack Frost = "Name" Pyro Jack [level]' };
+      const who = n => (players || [n]).find(p => p.toLowerCase() === n.toLowerCase());
+      const [pa, pb, pc] = [f[1], f[3], f[5]].map(who);
+      for (const [given, found] of [[f[1], pa], [f[3], pb], [f[5], pc]]) if (!found) return { ok: false, error: `No account called "${given}". /players lists them.` };
+      if (pc !== pa && pc !== pb) return { ok: false, error: `The new demon goes to one of the two players giving up a demon (${pa} or ${pb}).` };
+      const card = data.demons.get(f[6].trim().toLowerCase());
+      if (!card) return { ok: false, error: `Unknown demon "${f[6].trim()}".` };
+      const level = f[7] ? +f[7] : (saves[pc]?.character?.level ?? null);
+      if (!level) return { ok: false, error: `${pc} hasn't uploaded a save yet, so give the level: … = "${pc}" ${card.name} 10` };
+      const warns = [], inherit = new Set();
+      const sources = [[pa, f[2].trim()], [pb, f[4].trim()]].map(([p, dn]) => {
+        const sv = saves[p]; const w = dn.toLowerCase();
+        const d = sv ? sv.demons.find(x => x && (x.name.toLowerCase() === w || (x.demon || '').toLowerCase() === w)) : null;
+        return { player: p, name: dn, demon: d, card: data.demons.get((d?.demon || dn).toLowerCase()), known: !!sv };
+      });
+      for (const s2 of sources) if (s2.known && !s2.demon) return { ok: false, error: `${s2.player} has no demon called ${s2.name}.` };
+      if (pa === pb && sources[0].demon && sources[0].demon === sources[1].demon) return { ok: false, error: `${pa} would give up the same ${sources[0].name} twice.` };
+      // Rules check (Core Rules: Fusion; Cards & Fusion tab): warn, but let it go through
+      const [ra, rb] = sources.map(s2 => s2.card?.race);
+      if (ra && rb) {
+        const res = data.fusionChart.get([ra, rb].map(x => x.toLowerCase()).sort().join('|'));
+        if (!res) warns.push(`The race chart has no result for ${ra} + ${rb}.`);
+        else if (res.element) { if (res.element.toLowerCase() !== card.name.toLowerCase()) warns.push(`${ra} + ${ra} gives the Element demon ${res.element}, not ${card.name}.`); }
+        else if (res.none) warns.push(`${ra} + ${rb} gives a ${res.race}, and the roster has no ${res.race} yet.`);
+        else if (res.race.toLowerCase() !== (card.race || '').toLowerCase()) warns.push(`The race chart gives ${ra} + ${rb} = ${res.race}, but ${card.name} is a ${card.race}.`);
+      }
+      const recvLevel = saves[pc]?.character?.level;
+      if (recvLevel && level > recvLevel) warns.push(`${card.name} at level ${level} is above ${pc}'s level ${recvLevel}.`);
+      // Skills the new demon could inherit: the two fused demons' skills, unique ones excepted
+      for (const s2 of sources) for (const n of s2.demon?.skills || []) { const k = data.skills.get(n.toLowerCase()); if (k && !k.unique) inherit.add(k.name); }
+      Object.assign(args, { sources, to: pc, demon: card.name, level, inherit: [...inherit] });
+      if (warns.length) args.warn = warns.join(' ');
+      break;
+    }
+    case 'fusiondemon': {
+      // Sent by /fusion to the receiving player: "/fusiondemon "C" Pyro Jack 12 | Agi, Bufu"
+      const [head, tail = ''] = r.split('|');
+      const m = matchPrefix(head.trim(), data.demons);
+      const lv = m && /^(\d+)$/.exec(m.rest);
+      if (!m || !lv) return { ok: false, error: 'Bad fusion result.' };
+      args.demon = m.item.name; args.level = +lv[1];
+      args.inherit = tail.split(',').map(x => x.trim()).filter(n => data.skills.has(n.toLowerCase()));
+      break;
     }
     case 'demonlevel': {
       const m = /^(.*?)(?:\s+(\d+))?$/.exec(r);
@@ -234,6 +282,18 @@ export function applyCommand(account, text, data) {
     case 'remove': {
       const i = account.demons.findIndex(d => d && (d.name.toLowerCase() === args.demon.toLowerCase() || (d.demon || '').toLowerCase() === args.demon.toLowerCase()));
       if (i >= 0) { const d = account.demons[i]; if (account.field === d.id) account.field = 'character'; account.demons[i] = null; out.popups.push(`${d.name} has left your stock.`); }
+      break;
+    }
+    case 'fusiondemon': {
+      const slot = account.demons.findIndex((d, i) => !d && i < account.slotsOpen);
+      if (slot < 0) { out.popups.push(`${args.demon} was fused for you, but every open demon slot is full. Tell the GM.`); break; }
+      const { demon } = createDemon(data, args.demon, args.level);
+      account.demons[slot] = demon;
+      unlockFor(account, { demon }, data);
+      // The player picks which of the fused demons' skills it takes on (fusion screen)
+      const inherit = args.inherit.filter(n => !demon.skills.includes(n));
+      if (inherit.length) account.fusionOffers = [...(account.fusionOffers || []), { id: demon.id, skills: inherit }];
+      out.popups.push(`${demon.name} was born from a fusion.${inherit.length ? ' Pick which skills it inherits on the Fusion screen.' : ''}`);
       break;
     }
     case 'demonlevel': {

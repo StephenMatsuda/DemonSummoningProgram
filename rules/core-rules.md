@@ -468,6 +468,7 @@ The player's own skills take and give back MP automatically.
 | /demon "player" demon level \[skills\] | Gives a demon at that level, optionally with named skills, and shows the befriended pop-up |
 | /remove "player" demon | Takes a demon away |
 | /demonlevel "player" demon \[n\] | Gives one of the player's demons n levels, or 1 if n is left out, with growth rolls and its list skills as usual. It can take the demon above the player's level |
+| /fusion "player" demon "player" demon = "player" new demon [level] | Fuses two demons, from one or two players, into a new demon for one of those two players, at that player's level or the given one. Both demons are used up. The app warns when the race chart or the level rule disagree, but lets it through. The receiving player then swaps in as many of the fused demons' skills as they like (not unique skills) and presses End |
 | /item "player" item \[n\] | Gives items, as far as the bag has room. Essences name what they give: Skill Essence: Agi, Affinity Essence: Jack Frost |
 | /take "player" item \[n\] | Takes items away |
 | /macca "player" ±n | Gives or takes Macca |
@@ -482,7 +483,7 @@ The player's own skills take and give back MP automatically.
 | /deleteaccount "player" | Deletes the account after a confirm: it leaves the list at once and the player's phone at its next sync. A copy stays in the mailbox sheet's Deleted tab |
 | /players, /help | Lists all accounts, or all commands |
 
-**Later:** compendium, fusion, a Press Turn tracker and a negotiation helper.
+**Later:** compendium, fusion run by the players themselves, a Press Turn tracker and a negotiation helper.
 
 ## Balance notes
 

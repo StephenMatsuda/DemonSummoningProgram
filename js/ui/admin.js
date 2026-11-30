@@ -89,6 +89,18 @@ export function showAdmin({ data, adminCode, onExit }) {
       print(`Opened ${player}'s save (v${pl.version}) in the editor.`);
       render(); return;
     }
+    if (name === 'fusion') {
+      // Rule warnings don't stop it (update brief): the GM decides
+      if (args.warn) print(`Warning: ${args.warn}`, 'err');
+      try {
+        // The givers lose their demons first, so the receiver's slot is free when the new demon arrives
+        for (const s of args.sources) await postCommand(adminCode, s.player, `/remove "${s.player}" ${s.demon?.name || s.name}`);
+        await postCommand(adminCode, args.to, `/fusiondemon "${args.to}" ${args.demon} ${args.level}${args.inherit.length ? ` | ${args.inherit.join(', ')}` : ''}`);
+        print(`Fusion sent: ${args.sources.map(s => `${s.player}'s ${s.demon?.name || s.name}`).join(' + ')} → ${args.demon} (level ${args.level}) for ${args.to}. ${args.inherit.length ? `${args.to} picks from ${args.inherit.length} skill${args.inherit.length === 1 ? '' : 's'} to inherit.` : 'Nothing to inherit.'}`, 'ok');
+        document.getElementById('term-input').value = '';
+      } catch (e) { print(`Couldn't send: ${e.message}`, 'err'); view.draft = text; }
+      render(); return;
+    }
     if (name === 'deleteaccount') {
       const pl = view.players.find(x => x.name === player);
       const c = pl?.save?.character;

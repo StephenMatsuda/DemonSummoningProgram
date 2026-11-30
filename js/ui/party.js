@@ -4,7 +4,7 @@
 import { mount, html, raw, esc, demonPic, characterPic } from './dom.js';
 import { maxHp, maxMp, bagCount } from '../model.js';
 
-export function showParty({ account, data, onOpen, onBag, onField, onLogout, onLevelUp, onOffer }) {
+export function showParty({ account, data, onOpen, onBag, onField, onLogout, onLevelUp, onOffer, onFusion }) {
   const c = account.character;
   const card = (x, isChar) => {
     const hpMax = maxHp(x, data), mpMax = maxMp(x, data);
@@ -37,6 +37,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
       <div class="player-name">${account.name}</div>
       ${account.pendingLevels > 0 ? raw(`<button class="btn levelup-banner" data-act="levelup">LEVEL UP${account.pendingLevels > 1 ? ` ×${account.pendingLevels}` : ''} · tap to continue</button>`) : ''}
       ${(account.skillOffers || []).length ? raw(`<button class="btn levelup-banner" data-act="offer">NEW SKILL OFFERED · tap to see</button>`) : ''}
+      ${(account.fusionOffers || []).length ? raw(`<button class="btn levelup-banner" data-act="fusion">FUSION · pick inherited skills</button>`) : ''}
       <div class="party-top">
         ${raw(card(c, true))}
         <div class="card bag-card" data-act="bag" role="button" tabindex="0" aria-label="Bag">
@@ -54,6 +55,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
     logout: () => onLogout(),
     levelup: () => onLevelUp(),
     offer: () => onOffer(),
+    fusion: () => onFusion(),
   });
 }
 

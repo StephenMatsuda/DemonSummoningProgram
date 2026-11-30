@@ -502,6 +502,21 @@ function parseDemons(blocks, cardsBlocks, data, issues) {
   for (const b of cardsBlocks.filter(b => b.type === 'table' && b.headers.includes('Shape') && b.headers.includes('Skill'))) {
     for (const o of rowsAsObjects(b)) data.shapes.set(o['Skill'].toLowerCase(), o['Shape']);
   }
+  // Fusion chart: "**Avian** ← Snake · **Beast** ← Holy" in a race's row means that race + Snake gives Avian.
+  // A result marked * has no demon on the roster yet. "Same race" gives the Element demon.
+  for (const b of cardsBlocks.filter(b => b.type === 'table' && b.headers.includes('Fused with another race'))) {
+    for (const o of rowsAsObjects(b)) {
+      const race = (o['Race'] || '').trim();
+      for (const part of (o['Fused with another race'] || '').split('·')) {
+        const m = /\*\*([^*]+)\*\*(\\?\*)?\s*←\s*(.+)$/.exec(part.trim());
+        if (!m) continue;
+        for (const other of m[3].split(',').map(x => x.trim()).filter(Boolean)) {
+          data.fusionChart.set([race, other].map(x => x.toLowerCase()).sort().join('|'), { race: m[1].trim(), none: !!m[2] });
+        }
+      }
+      if (o['Same race']) data.fusionChart.set(`${race.toLowerCase()}|${race.toLowerCase()}`, { element: o['Same race'].trim() });
+    }
+  }
   // Special fusions
   for (const b of cardsBlocks.filter(b => b.type === 'table' && b.headers.includes('Ingredients'))) {
     for (const o of rowsAsObjects(b)) {
@@ -661,7 +676,7 @@ export function buildData(texts) {
   const blocks = Object.fromEntries(Object.entries(texts).map(([k, t]) => [k, parseMarkdown(t || '')]));
   const issues = [];
   const data = {
-    skills: new Map(), demons: new Map(), innates: new Map(), innateFamilies: new Map(), items: new Map(), origins: new Map(), essences: {},
+    skills: new Map(), demons: new Map(), innates: new Map(), innateFamilies: new Map(), items: new Map(), origins: new Map(), essences: {}, fusionChart: new Map(),
     shapes: new Map(), gmAilments: [], issues,
   };
   parseSkillTables(blocks.skills, data, issues, { file: 'Skills tab' });
