@@ -35,7 +35,7 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 | Deathbound | All foes | 2d6 + St | 1 | 6 | – | 2 |
 | Bouncing Claw | 1 foe | 1d4 per hit + St | d4, max 3 | 3 | – | 1 |
 | Damascus Claw | 1 foe | 1d6 per hit + St | d4, min 2, max 3 | 6 | – | 2 |
-| Nihil Claw | 1 foe | 1d8 per hit + St | d4, min 2, max 3 | 12 | – | 3 |
+| Nihil Claw | 1 foe | 1d8 per hit + St | d4, min 2, max 3 | 12 | – | 2 |
 | Axel Claw | A random foe per hit | 1d6 per hit + St | d4, min 2 | 6 | – | 2 |
 | Dark Sword | 1 foe | 1d6 per hit + St | 2 | 6 | Secondary Seal | 2 |
 | Mighty Sword | A random foe per hit | 1d6 per hit + St | d4, min 2 | 6 | Secondary Mirage | 2 |
@@ -75,7 +75,7 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 | Titanomachia | All foes | 2d8 + St | 1 | 10 | +1 crit range | 2 |
 | Megaton Press | All foes | 4d8 + St | 1 | 15 | −5 to hit | 3 |
 | Hades Blast | All foes | 4d8 + St | 1 | 15 | – | 3 |
-| Hysterical Slap | 1 foe | 1d6 per hit + St | 2 | 5 | Dice rolled twice if the target is Charmed | 1 |
+| Hysterical Slap | 1 foe | 1d6 per hit + St | 2 | 5 | Dice rolled twice if the target is Charmed | 2 |
 | Rampage | A random foe per hit | 1d8 per hit + St | d4 + 1 | 8 | −5 to hit | 2 |
 
 ## Magic skills
@@ -231,8 +231,8 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 | Pierce Armor | Thrust | 1 foe | 1d4 per hit + St | d4, max 3 | 5 | Also casts Rakunda on the target | 1 |
 | Berserker God | Bludgeon | 1 foe | 1d10 + St | 1 | 4 | +1 crit range | 1 |
 | Blinding Strike | Bludgeon | 1 foe | 1d10 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
-| Beatdown | Bludgeon | 1 foe | 1d10 + St; 2d10 above half your HP; 4d10 at full HP | 1 | 5 | – | 2 |
-| Buchikamashi | Bludgeon | 1 foe | 1d10 + St; 2d10 above half the target's HP; 4d10 at full HP | 1 | 5 | – | 2 |
+| Beatdown | Bludgeon | 1 foe | 1d10 + St; 2d10 above half your HP; 4d10 at full HP | 1 | 5 | – | 3 |
+| Buchikamashi | Bludgeon | 1 foe | 1d10 + St; 2d10 above half the target's HP; 4d10 at full HP | 1 | 5 | – | 3 |
 | Puncture Punch | Bludgeon | 1 foe | 2d10 + St | 1 | 6 | Pierce | 2 |
 | Crusher Onslaught | Bludgeon | All foes | 2d8 + St | 1 | 6 | −5 to hit | 2 |
 | Hell Spin (unique: Hell Biker) | Bludgeon | All foes | 4d8 + St | 1 | 15 | – | unique |
@@ -307,7 +307,7 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | Curse Siphon | Regain 1d4 MP when an ailment lands on you | 1 |
 | Great Curse Siphon | Regain 1d4 MP when you land an ailment | 2 |
 | Safeguard | Your misses, Nulls, Repels and Drains cost only 1 icon, like a normal action | 3 |
-| Critical Aura | +1 crit range on physical attacks (a real V passive, back after being cut by mistake) | 1 |
+| Critical Aura | +1 crit range on physical attacks (a real V passive, back after being cut by mistake) | 2 |
 
 ### Defense
 
@@ -403,9 +403,9 @@ All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St fo
 | Kirke Potion | Force | 1 foe | 1d8 + Ma | 1 | 5 | Secondary ailment, medium chance. Roll d6 for which: 1 Poison · 2 Sleep · 3 Confusion · 4 Charm · 5 Seal · 6 Mirage | 1 |
 | Kirke Cauldron | Force | All foes, cone 6 | 4d6 + Ma | 1 | 18 | Secondary ailment, medium chance, rolled for each target. Roll d6 for which: 1 Poison · 2 Sleep · 3 Confusion · 4 Charm · 5 Seal · 6 Mirage | 3 |
 | Burning Arrow | Thrust (Gun) | 1 foe | 1d8 + St | 1 | 4 | Burning (1d4), medium chance | 1 |
-| Burning Barrage | Thrust (Gun) | A random foe per hit | 1d4 per hit + St | d4 + 1 | 7 | Burning (1d4) on each hit, medium chance | 1 |
+| Burning Barrage | Thrust (Gun) | A random foe per hit | 1d4 per hit + St | d4 + 1 | 7 | Burning (1d4) on each hit, medium chance | 2 |
 | Heraclean Arrow | Thrust (Gun) | 1 foe | 4d8 + St | 1 | 14 | Burning (3d4), high chance | 3 |
-| Tesla | Elec | A random foe per hit | 1d8 per hit + Ma | d4 + 1 | 24 | Shock on each hit, medium chance | 4 |
+| Tesla | Elec | A random foe per hit | 1d8 per hit + Ma | d4 + 1 | 24 | Shock on each hit, medium chance | 3 |
 | Nightmare | Dark | 1 foe | 1d8 + Ma | 1 | 4 | Frozen, low chance. Instakill rule applies | 1 |
 | Alb's Visit | Dark | 1 foe | 6d8 + Ma | 1 | 24 | Frozen, high chance. Instakill rule applies | 4 |
 
