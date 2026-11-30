@@ -71,17 +71,17 @@ Nahobino and demons share one stat block, so a demon card and a character sheet 
 | Stat | Drives |
 | --- | --- |
 | St (Strength) | Physical damage |
-| Vi (Vitality) | HP |
+| Vi (Vitality) | HP, shaking off ailments |
 | Ma (Magic) | Magic damage, MP, knowledge and negotiation checks |
 | Ag (Agility) | Accuracy, Evasion |
 | Lu (Luck) | Crit range, ailments, seeing and finding things |
 
 **Derived values**
 
-- **HP** = 10 + (Vi × 2) + (Level × 4)
+- **HP** = 10 + (Vi × 3) + (Level × 4)
 - **MP** = 5 + (Ma × 2) + (Level × 2)
 
-**Building a Nahobino at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The Nahobino picks 1 weakness and 2 resists from Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks the basic attack: SLASH, THRUST or BLUDGEON (1d6 + St, Melee), or a gun (THRUST, 1d4 + St, Ranged). The templates don't set it. A level-1 Nahobino with Vi 3 has 20 HP.
+**Building a Nahobino at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The Nahobino picks 1 weakness and 2 resists from Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks the basic attack: SLASH, THRUST or BLUDGEON (1d6 + St, Melee), or a gun (THRUST, 1d4 + St, Ranged). The templates don't set it. A level-1 Nahobino with Vi 3 has 23 HP.
 
 **Origin:** each player picks Human, Nahobino, Fiend (a demon-human hybrid), Demon or Animal. Origin is flavor only and gives no mechanical benefit. Animal is allowed but tough: animals can't really talk, so negotiating is mostly out for them. Wherever these rules say Nahobino, they mean any player character, whatever the origin. A basic build for each origin follows below.
 
@@ -91,11 +91,11 @@ Each template is a ready level-1 build: the stat spread already uses the 8 point
 
 | Origin | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Starting skills | Innate | Plays as |
 | --- | --- | --- | --- | --- | --- | --- |
-| Human | 2 / 3 / 2 / 3 / 3 | 20 / 11 | Thrust (gun) | Needle Shot, Dia | **Indomitable Human Spirit:** once per fight, a hit that would drop you to 0 HP leaves you at 1 HP, and you gain Attack +2 stages | Support gunner and the party's talker |
-| Nahobino | 3 / 3 / 3 / 2 / 2 | 20 / 13 | Slash (blade) | Gram Slice, Agi | **Sacrifice to the New God:** when you switch one of your demons out for your Nahobino, the Nahobino takes over that demon's buff and debuff stages with their remaining rounds, and the demon loses them | All-rounder that fills gaps |
-| Fiend | 5 / 3 / 1 / 2 / 2 | 20 / 9 | Bludgeon (fists) | Leg Breaker, Rakukaja | **Dealings with the End:** whenever an enemy dies, regain 1d4 HP and 1d4 MP and gain Defense +1 stage | Front-line bruiser |
-| Demon | 1 / 2 / 5 / 2 / 3 | 18 / 17 | Slash (claws) | Any one of Agi, Bufu, Zio, Zan, Hama or Mudo, plus Tarunda | **Bizarro Eye:** your magic attack rolls use d20 + Lu instead of d20 + Ag. The target's Evasion stays 5 + Ag | Caster |
-| Animal | 2 / 2 / 1 / 5 / 3 | 18 / 9 | Thrust (bite) | Bouncing Claw, Sukukaja | **Brutal Mauler:** when your physical attack misses, the target still takes damage equal to your St. It can't crit, and the miss still costs 2 icons | Fast skirmisher that can't negotiate |
+| Human | 2 / 3 / 2 / 3 / 3 | 23 / 11 | Thrust (gun) | Needle Shot, Dia | **Indomitable Human Spirit:** once per fight, a hit that would drop you to 0 HP leaves you at 1 HP, and you gain Attack +2 stages | Support gunner and the party's talker |
+| Nahobino | 3 / 3 / 3 / 2 / 2 | 23 / 13 | Slash (blade) | Gram Slice, Agi | **Sacrifice to the New God:** when you switch one of your demons out for your Nahobino, the Nahobino takes over that demon's buff and debuff stages with their remaining rounds, and the demon loses them | All-rounder that fills gaps |
+| Fiend | 5 / 3 / 1 / 2 / 2 | 23 / 9 | Bludgeon (fists) | Leg Breaker, Rakukaja | **Dealings with the End:** whenever an enemy dies, regain 1d4 HP and 1d4 MP and gain Defense +1 stage | Front-line bruiser |
+| Demon | 1 / 2 / 5 / 2 / 3 | 20 / 17 | Slash (claws) | Any one of Agi, Bufu, Zio, Zan, Hama or Mudo, plus Tarunda | **Bizarro Eye:** your magic attack rolls use d20 + Lu instead of d20 + Ag. The target's Evasion stays 5 + Ag | Caster |
+| Animal | 2 / 2 / 1 / 5 / 3 | 20 / 9 | Thrust (bite) | Bouncing Claw, Sukukaja | **Brutal Mauler:** when your physical attack misses, the target still takes damage equal to your St. It can't crit, and the miss costs only 1 icon instead of 2 | Fast skirmisher that can't negotiate |
 
 **Starting affinities of the templates.** Players may swap these like any other template piece.
 
@@ -320,7 +320,7 @@ An ailment lands on d20 + Lu + skill bonus vs. 10 + the target's Lu. A target We
 | Mud | Each of its actions costs 1 extra icon, spent before it acts. Can't be cured by skills or items |
 | Shroud | Loses the inflicting skill's dice in MP at the start of each of its side's rounds. Can't be cured by skills or items |
 
-**Shaking it off:** at the end of each of its side's rounds, the afflicted rolls d20 + Lu vs. 10 + the inflicter's Lu. Success ends the ailment. Ailments also end after combat.
+**Shaking it off:** at the end of each of its side's rounds, the afflicted rolls d20 + Vi vs. 10 + the inflicter's Lu. Success ends the ailment. Ailments also end after combat.
 
 **Burning, Shock and Frozen** (modelled on Persona 5 Royal) work like the other ailments: the same roll to land, the same shake-off, and they end after combat. Patra, Me Patra, Diamrita, Amrita Soda, Amrita Shower and the long rest cure them.
 
@@ -487,14 +487,14 @@ The player's own skills take and give back MP automatically.
 
 ## Balance notes
 
-The damage curve holds up: a standard hit takes 2.5–4 hits to drop an equal-level target at every level, and a weakness hit cuts that to about 2. The figures assume a caster with 30% of its points in Ma and 20% in Vi.
+The damage curve holds up: a standard hit takes 2.5–4.5 hits to drop an equal-level target at every level, and a weakness hit cuts that to about 2.5. The figures assume a caster with 30% of its points in Ma and 20% in Vi.
 
 | Level | HP | Best tier | Average hit | Hits to drop | On a weakness |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 20 | 1 | 8.5 | 2.4 | 1.5 |
-| 10 | 62 | 2 | 18 | 3.4 | 2.3 |
-| 20 | 110 | 3 | 33 | 3.3 | 2.2 |
-| 30 | 158 | 3 | 39 | 4.1 | 2.8 |
+| 1 | 23 | 1 | 8.5 | 2.7 | 1.7 |
+| 10 | 68 | 2 | 18 | 3.8 | 2.5 |
+| 20 | 120 | 3 | 33 | 3.6 | 2.4 |
+| 30 | 172 | 3 | 39 | 4.4 | 3.0 |
 
 1. **Charge spikes hard.** A charged Brave Blade that crits a weakness rolls 12d8 + St and then doubles: about 140 damage at level 20, against 110 HP. SMT works the same way, but if it feels bad, make Charge roll the dice one extra time instead of doubling.
 2. **Demon stat budget.** A demon card at its base level should total about 12 + 1.5 × level points, against 11 + 2 × level for a player. That keeps the player ahead by about 4 points at level 10 and 14 at level 30. The cards split that total in the same proportions as the demon's SMT V stats.

@@ -197,7 +197,7 @@ Dia, Diarama, Diarahan, Media and Mediarama are on the main tab. As in SMT V, ev
 | Berserker Shroom (homebrew) | Attack, Defense and Accuracy/Evasion each +2 stages, then you become Confused. The Confusion always lands: no roll, and Resist or Null Confusion (or Mental) doesn't stop it | Self | 10 | 3 |
 
 - **Port and Maport:** full cover still blocks sight, so neither goes through walls. Trapped combatants can't be ported.
-- **Berserker Shroom:** the Confusion follows the normal rules: d6 on each turn, and a shake-off at the end of each of your side's rounds against your own Lu (10 + Lu). For comparison, Luster Candy gives +1 to all three for all allies at 15 MP.
+- **Berserker Shroom:** the Confusion follows the normal rules: d6 on each turn, and a shake-off at the end of each of your side's rounds: d20 + Vi against your own Lu (10 + Lu). For comparison, Luster Candy gives +1 to all three for all allies at 15 MP.
 
 ### Breaks, Walls and Spirit Drain
 

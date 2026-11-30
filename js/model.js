@@ -25,10 +25,10 @@ export function passivesOf(c, data) {
   return skillObjects(c, data).filter(s => s.kind === 'passive');
 }
 
-/** HP = 10 + Vi × 2 + Level × 4, MP = 5 + Ma × 2 + Level × 2, plus Life/Mana passives (highest only). */
+/** HP = 10 + Vi × 3 + Level × 4, MP = 5 + Ma × 2 + Level × 2, plus Life/Mana passives (highest only). */
 export function maxHp(c, data) {
   const per = Math.max(0, ...passivesOf(c, data).map(p => passiveEffects(p).stats.hpPerLevel || 0));
-  return 10 + c.stats.Vi * 2 + c.level * 4 + per * c.level;
+  return 10 + c.stats.Vi * 3 + c.level * 4 + per * c.level;
 }
 export function maxMp(c, data) {
   const per = Math.max(0, ...passivesOf(c, data).map(p => passiveEffects(p).stats.mpPerLevel || 0));

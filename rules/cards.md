@@ -4,7 +4,7 @@ Every roster demon's card and the fusion charts. Skills and innates are on the D
 
 ## Demon cards
 
-Each card is converted from the demon's stats in SMT V. Zhu Tun She, Unicorn, Halphas and Cherub come from SMT V: Vengeance, Virtue from Nocturne and Seraph from Strange Journey. A card's stats total 12 + 1.5 × its level, rounded down, split in the same proportions as the demon's stats in its game. Its d20 growth table uses those proportions too. HP is 10 + Vi × 2 + level × 4, MP is 5 + Ma × 2 + level × 2, and Evasion is 5 + Ag.
+Each card is converted from the demon's stats in SMT V. Zhu Tun She, Unicorn, Halphas and Cherub come from SMT V: Vengeance, Virtue from Nocturne and Seraph from Strange Journey. A card's stats total 12 + 1.5 × its level, rounded down, split in the same proportions as the demon's stats in its game. Its d20 growth table uses those proportions too. HP is 10 + Vi × 3 + level × 4, MP is 5 + Ma × 2 + level × 2, and Evasion is 5 + Ag.
 
 - **Growth:** whenever the demon gains a level, roll its growth d20 and add 1 to the stat rolled. Roll once more when the new level is even. That comes to about 1.5 points a level, the same pace as the stat budget.
 - **Phys** stands for Slash, Thrust and Bludgeon together.
@@ -15,70 +15,70 @@ Each card is converted from the demon's stats in SMT V. Zhu Tun She, Unicorn, Ha
 
 | Demon | Lv | Race | St / Vi / Ma / Ag / Lu | HP / MP | Growth (d20) |
 | --- | --- | --- | --- | --- | --- |
-| Slime | 1 | Foul | 3 / 4 / 2 / 2 / 2 | 22 / 11 | St 1–4 · Vi 5–9 · Ma 10–13 · Ag 14–16 · Lu 17–20 |
-| Pixie | 1 | Fairy | 1 / 2 / 3 / 4 / 3 | 18 / 13 | St 1–2 · Vi 3–5 · Ma 6–10 · Ag 11–16 · Lu 17–20 |
-| Preta | 1 | Haunt | 3 / 3 / 3 / 2 / 2 | 20 / 13 | St 1–5 · Vi 6–10 · Ma 11–14 · Ag 15–17 · Lu 18–20 |
-| Kodama | 2 | Jirae | 2 / 3 / 4 / 3 / 3 | 24 / 17 | St 1–2 · Vi 3–6 · Ma 7–11 · Ag 12–15 · Lu 16–20 |
-| Mandrake | 2 | Yoma | 2 / 3 / 3 / 4 / 3 | 24 / 15 | St 1–3 · Vi 4–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
-| Neko Shogun | 2 | Wargod | 2 / 5 / 3 / 2 / 3 | 28 / 15 | St 1–3 · Vi 4–9 · Ma 10–13 · Ag 14–15 · Lu 16–20 |
-| Daemon | 3 | Brute | 4 / 2 / 4 / 3 / 3 | 26 / 19 | St 1–5 · Vi 6–8 · Ma 9–13 · Ag 14–17 · Lu 18–20 |
-| Zhu Tun She | 3 | Drake | 4 / 4 / 2 / 3 / 3 | 30 / 15 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
-| Cait Sith | 3 | Beast | 4 / 3 / 4 / 3 / 2 | 28 / 19 | St 1–5 · Vi 6–9 · Ma 10–14 · Ag 15–18 · Lu 19–20 |
-| Sandman | 3 | Night | 3 / 3 / 3 / 3 / 4 | 28 / 17 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–15 · Lu 16–20 |
-| Erthys | 3 | Element | 3 / 4 / 3 / 3 / 3 | 30 / 17 | St 1–3 · Vi 4–8 · Ma 9–12 · Ag 13–16 · Lu 17–20 |
-| Onmoraki | 4 | Raptor | 3 / 4 / 4 / 4 / 3 | 34 / 21 | St 1–3 · Vi 4–8 · Ma 9–13 · Ag 14–17 · Lu 18–20 |
-| Angel | 4 | Divine | 2 / 3 / 5 / 4 / 4 | 32 / 23 | St 1–2 · Vi 3–5 · Ma 6–11 · Ag 12–16 · Lu 17–20 |
-| Agathion | 4 | Yoma | 2 / 3 / 5 / 4 / 4 | 32 / 23 | St 1–3 · Vi 4–7 · Ma 8–12 · Ag 13–16 · Lu 17–20 |
-| Unicorn | 4 | Holy | 4 / 4 / 3 / 4 / 3 | 34 / 19 | St 1–4 · Vi 5–9 · Ma 10–13 · Ag 14–17 · Lu 18–20 |
-| Mermaid | 4 | Femme | 2 / 3 / 5 / 3 / 5 | 32 / 23 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–15 · Lu 16–20 |
-| Halphas | 4 | Fallen | 2 / 2 / 4 / 5 / 5 | 30 / 21 | St 1–2 · Vi 3–4 · Ma 5–9 · Ag 10–15 · Lu 16–20 |
-| Aeros | 4 | Element | 3 / 3 / 5 / 3 / 4 | 32 / 23 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
-| Turdak | 4 | Jaki | 5 / 5 / 2 / 3 / 3 | 36 / 17 | St 1–6 · Vi 7–11 · Ma 12–13 · Ag 14–17 · Lu 18–20 |
-| Tsuchigumo | 5 | Jirae | 4 / 5 / 4 / 3 / 3 | 40 / 23 | St 1–5 · Vi 6–10 · Ma 11–14 · Ag 15–17 · Lu 18–20 |
-| Bicorn | 5 | Wilder | 5 / 4 / 3 / 4 / 3 | 38 / 21 | St 1–6 · Vi 7–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
-| Aquans | 5 | Element | 2 / 3 / 6 / 4 / 4 | 36 / 27 | St 1–2 · Vi 3–5 · Ma 6–11 · Ag 12–15 · Lu 16–20 |
-| Fortuna | 5 | Megami | 2 / 3 / 5 / 4 / 5 | 36 / 25 | St 1–2 · Vi 3–5 · Ma 6–11 · Ag 12–15 · Lu 16–20 |
-| Archangel | 6 | Divine | 4 / 4 / 4 / 5 / 4 | 42 / 25 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
-| Apsaras | 6 | Yoma | 3 / 3 / 6 / 5 / 4 | 40 / 29 | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–16 · Lu 17–20 |
-| Leanan Sidhe | 6 | Femme | 3 / 4 / 6 / 4 / 4 | 42 / 29 | St 1–2 · Vi 3–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
-| Ippon-Datara | 6 | Brute | 5 / 6 / 3 / 3 / 4 | 46 / 23 | St 1–5 · Vi 6–11 · Ma 12–14 · Ag 15–16 · Lu 17–20 |
-| Flaemis | 6 | Element | 3 / 3 / 6 / 4 / 5 | 40 / 29 | St 1–2 · Vi 3–5 · Ma 6–11 · Ag 12–15 · Lu 16–20 |
-| Andras | 6 | Fallen | 4 / 4 / 3 / 5 / 5 | 42 / 23 | St 1–4 · Vi 5–7 · Ma 8–10 · Ag 11–15 · Lu 16–20 |
-| Legion | 7 | Foul | 4 / 5 / 5 / 4 / 4 | 48 / 29 | St 1–4 · Vi 5–9 · Ma 10–13 · Ag 14–16 · Lu 17–20 |
-| Pyro Jack | 7 | Fairy | 3 / 3 / 6 / 5 / 5 | 44 / 31 | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–16 · Lu 17–20 |
-| Shiisaa | 7 | Holy | 4 / 4 / 4 / 5 / 5 | 46 / 27 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
-| Makami | 7 | Avatar | 3 / 4 / 4 / 5 / 6 | 46 / 27 | St 1–3 · Vi 4–6 · Ma 7–10 · Ag 11–15 · Lu 16–20 |
-| Berith | 8 | Fallen | 7 / 6 / 3 / 5 / 3 | 54 / 27 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
-| Matador | 8 | Fiend | 5 / 3 / 4 / 7 / 5 | 48 / 29 | St 1–5 · Vi 6–8 · Ma 9–11 · Ag 12–16 · Lu 17–20 |
-| Feng Huang | 8 | Avian | 4 / 4 / 6 / 5 / 5 | 50 / 33 | St 1–4 · Vi 5–8 · Ma 9–12 · Ag 13–16 · Lu 17–20 |
-| Ame-no-Uzume | 8 | Megami | 3 / 4 / 7 / 5 / 5 | 50 / 35 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
-| Incubus | 8 | Night | 5 / 4 / 5 / 5 / 5 | 50 / 31 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
-| Oni | 8 | Brute | 6 / 7 / 3 / 3 / 5 | 56 / 27 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–16 · Lu 17–20 |
-| Inugami | 8 | Beast | 4 / 4 / 4 / 7 / 5 | 50 / 29 | St 1–3 · Vi 4–7 · Ma 8–10 · Ag 11–15 · Lu 16–20 |
-| Kikuri-Hime | 9 | Lady | 3 / 4 / 8 / 5 / 5 | 54 / 39 | St 1–2 · Vi 3–5 · Ma 6–12 · Ag 13–16 · Lu 17–20 |
-| Jack Frost | 9 | Fairy | 4 / 4 / 7 / 5 / 5 | 54 / 37 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
-| Naga | 9 | Snake | 7 / 6 / 3 / 5 / 4 | 58 / 29 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
-| Mothman | 9 | Wilder | 4 / 4 / 4 / 7 / 6 | 54 / 31 | St 1–3 · Vi 4–6 · Ma 7–9 · Ag 10–15 · Lu 16–20 |
-| Ose | 9 | Fallen | 7 / 6 / 3 / 5 / 4 | 58 / 29 | St 1–6 · Vi 7–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
-| Principality | 10 | Divine | 3 / 4 / 9 / 6 / 5 | 58 / 43 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
-| Daisoujou | 10 | Fiend | 3 / 5 / 8 / 4 / 7 | 60 / 41 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–15 · Lu 16–20 |
-| Kelpie | 10 | Fairy | 5 / 5 / 4 / 7 / 6 | 60 / 33 | St 1–4 · Vi 5–8 · Ma 9–11 · Ag 12–16 · Lu 17–20 |
-| Yakshini | 10 | Femme | 8 / 6 / 3 / 6 / 4 | 62 / 31 | St 1–6 · Vi 7–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
-| Koppa Tengu | 11 | Yoma | 4 / 5 / 5 / 8 / 6 | 64 / 37 | St 1–3 · Vi 4–6 · Ma 7–10 · Ag 11–16 · Lu 17–20 |
-| King Frost | 11 | Tyrant | 6 / 5 / 7 / 4 / 6 | 64 / 41 | St 1–4 · Vi 5–7 · Ma 8–13 · Ag 14–16 · Lu 17–20 |
-| Nekomata | 12 | Beast | 6 / 5 / 4 / 8 / 7 | 68 / 37 | St 1–4 · Vi 5–7 · Ma 8–10 · Ag 11–15 · Lu 16–20 |
-| Hell Biker | 12 | Fiend | 6 / 5 / 6 / 7 / 6 | 68 / 41 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
-| Eligor | 13 | Fallen | 9 / 7 / 4 / 6 / 5 | 76 / 39 | St 1–6 · Vi 7–11 · Ma 12–14 · Ag 15–17 · Lu 18–20 |
-| Power | 13 | Divine | 7 / 8 / 6 / 5 / 5 | 78 / 43 | St 1–4 · Vi 5–9 · Ma 10–13 · Ag 14–16 · Lu 17–20 |
-| Virtue | 14 | Divine | 7 / 9 / 9 / 4 / 4 | 84 / 51 | St 1–4 · Vi 5–10 · Ma 11–15 · Ag 16–18 · Lu 19–20 |
-| Hayataro | 14 | Holy | 7 / 7 / 5 / 8 / 6 | 80 / 43 | St 1–4 · Vi 5–8 · Ma 9–11 · Ag 12–16 · Lu 17–20 |
-| Dominion | 17 | Divine | 5 / 6 / 10 / 7 / 9 | 90 / 59 | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–15 · Lu 16–20 |
-| Throne | 22 | Divine | 6 / 9 / 11 / 9 / 10 | 116 / 71 | St 1–3 · Vi 4–7 · Ma 8–12 · Ag 13–16 · Lu 17–20 |
-| Mother Harlot | 22 | Fiend | 9 / 9 / 12 / 7 / 8 | 116 / 73 | St 1–4 · Vi 5–8 · Ma 9–13 · Ag 14–16 · Lu 17–20 |
-| Cherub | 24 | Divine | 7 / 8 / 12 / 11 / 10 | 122 / 77 | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–16 · Lu 17–20 |
-| Trumpeter | 25 | Fiend | 6 / 6 / 15 / 11 / 11 | 122 / 85 | St 1–3 · Vi 4–5 · Ma 6–11 · Ag 12–15 · Lu 16–20 |
-| Seraph | 30 | Herald | 10 / 11 / 13 / 11 / 12 | 152 / 91 | St 1–4 · Vi 5–8 · Ma 9–12 · Ag 13–16 · Lu 17–20 |
-| Beelzebub | 32 | Tyrant | 10 / 11 / 11 / 14 / 14 | 160 / 91 | St 1–3 · Vi 4–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
+| Slime | 1 | Foul | 3 / 4 / 2 / 2 / 2 | 26 / 11 | St 1–4 · Vi 5–9 · Ma 10–13 · Ag 14–16 · Lu 17–20 |
+| Pixie | 1 | Fairy | 1 / 2 / 3 / 4 / 3 | 20 / 13 | St 1–2 · Vi 3–5 · Ma 6–10 · Ag 11–16 · Lu 17–20 |
+| Preta | 1 | Haunt | 3 / 3 / 3 / 2 / 2 | 23 / 13 | St 1–5 · Vi 6–10 · Ma 11–14 · Ag 15–17 · Lu 18–20 |
+| Kodama | 2 | Jirae | 2 / 3 / 4 / 3 / 3 | 27 / 17 | St 1–2 · Vi 3–6 · Ma 7–11 · Ag 12–15 · Lu 16–20 |
+| Mandrake | 2 | Yoma | 2 / 3 / 3 / 4 / 3 | 27 / 15 | St 1–3 · Vi 4–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
+| Neko Shogun | 2 | Wargod | 2 / 5 / 3 / 2 / 3 | 33 / 15 | St 1–3 · Vi 4–9 · Ma 10–13 · Ag 14–15 · Lu 16–20 |
+| Daemon | 3 | Brute | 4 / 2 / 4 / 3 / 3 | 28 / 19 | St 1–5 · Vi 6–8 · Ma 9–13 · Ag 14–17 · Lu 18–20 |
+| Zhu Tun She | 3 | Drake | 4 / 4 / 2 / 3 / 3 | 34 / 15 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
+| Cait Sith | 3 | Beast | 4 / 3 / 4 / 3 / 2 | 31 / 19 | St 1–5 · Vi 6–9 · Ma 10–14 · Ag 15–18 · Lu 19–20 |
+| Sandman | 3 | Night | 3 / 3 / 3 / 3 / 4 | 31 / 17 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–15 · Lu 16–20 |
+| Erthys | 3 | Element | 3 / 4 / 3 / 3 / 3 | 34 / 17 | St 1–3 · Vi 4–8 · Ma 9–12 · Ag 13–16 · Lu 17–20 |
+| Onmoraki | 4 | Raptor | 3 / 4 / 4 / 4 / 3 | 38 / 21 | St 1–3 · Vi 4–8 · Ma 9–13 · Ag 14–17 · Lu 18–20 |
+| Angel | 4 | Divine | 2 / 3 / 5 / 4 / 4 | 35 / 23 | St 1–2 · Vi 3–5 · Ma 6–11 · Ag 12–16 · Lu 17–20 |
+| Agathion | 4 | Yoma | 2 / 3 / 5 / 4 / 4 | 35 / 23 | St 1–3 · Vi 4–7 · Ma 8–12 · Ag 13–16 · Lu 17–20 |
+| Unicorn | 4 | Holy | 4 / 4 / 3 / 4 / 3 | 38 / 19 | St 1–4 · Vi 5–9 · Ma 10–13 · Ag 14–17 · Lu 18–20 |
+| Mermaid | 4 | Femme | 2 / 3 / 5 / 3 / 5 | 35 / 23 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–15 · Lu 16–20 |
+| Halphas | 4 | Fallen | 2 / 2 / 4 / 5 / 5 | 32 / 21 | St 1–2 · Vi 3–4 · Ma 5–9 · Ag 10–15 · Lu 16–20 |
+| Aeros | 4 | Element | 3 / 3 / 5 / 3 / 4 | 35 / 23 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
+| Turdak | 4 | Jaki | 5 / 5 / 2 / 3 / 3 | 41 / 17 | St 1–6 · Vi 7–11 · Ma 12–13 · Ag 14–17 · Lu 18–20 |
+| Tsuchigumo | 5 | Jirae | 4 / 5 / 4 / 3 / 3 | 45 / 23 | St 1–5 · Vi 6–10 · Ma 11–14 · Ag 15–17 · Lu 18–20 |
+| Bicorn | 5 | Wilder | 5 / 4 / 3 / 4 / 3 | 42 / 21 | St 1–6 · Vi 7–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
+| Aquans | 5 | Element | 2 / 3 / 6 / 4 / 4 | 39 / 27 | St 1–2 · Vi 3–5 · Ma 6–11 · Ag 12–15 · Lu 16–20 |
+| Fortuna | 5 | Megami | 2 / 3 / 5 / 4 / 5 | 39 / 25 | St 1–2 · Vi 3–5 · Ma 6–11 · Ag 12–15 · Lu 16–20 |
+| Archangel | 6 | Divine | 4 / 4 / 4 / 5 / 4 | 46 / 25 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
+| Apsaras | 6 | Yoma | 3 / 3 / 6 / 5 / 4 | 43 / 29 | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–16 · Lu 17–20 |
+| Leanan Sidhe | 6 | Femme | 3 / 4 / 6 / 4 / 4 | 46 / 29 | St 1–2 · Vi 3–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
+| Ippon-Datara | 6 | Brute | 5 / 6 / 3 / 3 / 4 | 52 / 23 | St 1–5 · Vi 6–11 · Ma 12–14 · Ag 15–16 · Lu 17–20 |
+| Flaemis | 6 | Element | 3 / 3 / 6 / 4 / 5 | 43 / 29 | St 1–2 · Vi 3–5 · Ma 6–11 · Ag 12–15 · Lu 16–20 |
+| Andras | 6 | Fallen | 4 / 4 / 3 / 5 / 5 | 46 / 23 | St 1–4 · Vi 5–7 · Ma 8–10 · Ag 11–15 · Lu 16–20 |
+| Legion | 7 | Foul | 4 / 5 / 5 / 4 / 4 | 53 / 29 | St 1–4 · Vi 5–9 · Ma 10–13 · Ag 14–16 · Lu 17–20 |
+| Pyro Jack | 7 | Fairy | 3 / 3 / 6 / 5 / 5 | 47 / 31 | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–16 · Lu 17–20 |
+| Shiisaa | 7 | Holy | 4 / 4 / 4 / 5 / 5 | 50 / 27 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
+| Makami | 7 | Avatar | 3 / 4 / 4 / 5 / 6 | 50 / 27 | St 1–3 · Vi 4–6 · Ma 7–10 · Ag 11–15 · Lu 16–20 |
+| Berith | 8 | Fallen | 7 / 6 / 3 / 5 / 3 | 60 / 27 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
+| Matador | 8 | Fiend | 5 / 3 / 4 / 7 / 5 | 51 / 29 | St 1–5 · Vi 6–8 · Ma 9–11 · Ag 12–16 · Lu 17–20 |
+| Feng Huang | 8 | Avian | 4 / 4 / 6 / 5 / 5 | 54 / 33 | St 1–4 · Vi 5–8 · Ma 9–12 · Ag 13–16 · Lu 17–20 |
+| Ame-no-Uzume | 8 | Megami | 3 / 4 / 7 / 5 / 5 | 54 / 35 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
+| Incubus | 8 | Night | 5 / 4 / 5 / 5 / 5 | 54 / 31 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
+| Oni | 8 | Brute | 6 / 7 / 3 / 3 / 5 | 63 / 27 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–16 · Lu 17–20 |
+| Inugami | 8 | Beast | 4 / 4 / 4 / 7 / 5 | 54 / 29 | St 1–3 · Vi 4–7 · Ma 8–10 · Ag 11–15 · Lu 16–20 |
+| Kikuri-Hime | 9 | Lady | 3 / 4 / 8 / 5 / 5 | 58 / 39 | St 1–2 · Vi 3–5 · Ma 6–12 · Ag 13–16 · Lu 17–20 |
+| Jack Frost | 9 | Fairy | 4 / 4 / 7 / 5 / 5 | 58 / 37 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
+| Naga | 9 | Snake | 7 / 6 / 3 / 5 / 4 | 64 / 29 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
+| Mothman | 9 | Wilder | 4 / 4 / 4 / 7 / 6 | 58 / 31 | St 1–3 · Vi 4–6 · Ma 7–9 · Ag 10–15 · Lu 16–20 |
+| Ose | 9 | Fallen | 7 / 6 / 3 / 5 / 4 | 64 / 29 | St 1–6 · Vi 7–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
+| Principality | 10 | Divine | 3 / 4 / 9 / 6 / 5 | 62 / 43 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
+| Daisoujou | 10 | Fiend | 3 / 5 / 8 / 4 / 7 | 65 / 41 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–15 · Lu 16–20 |
+| Kelpie | 10 | Fairy | 5 / 5 / 4 / 7 / 6 | 65 / 33 | St 1–4 · Vi 5–8 · Ma 9–11 · Ag 12–16 · Lu 17–20 |
+| Yakshini | 10 | Femme | 8 / 6 / 3 / 6 / 4 | 68 / 31 | St 1–6 · Vi 7–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
+| Koppa Tengu | 11 | Yoma | 4 / 5 / 5 / 8 / 6 | 69 / 37 | St 1–3 · Vi 4–6 · Ma 7–10 · Ag 11–16 · Lu 17–20 |
+| King Frost | 11 | Tyrant | 6 / 5 / 7 / 4 / 6 | 69 / 41 | St 1–4 · Vi 5–7 · Ma 8–13 · Ag 14–16 · Lu 17–20 |
+| Nekomata | 12 | Beast | 6 / 5 / 4 / 8 / 7 | 73 / 37 | St 1–4 · Vi 5–7 · Ma 8–10 · Ag 11–15 · Lu 16–20 |
+| Hell Biker | 12 | Fiend | 6 / 5 / 6 / 7 / 6 | 73 / 41 | St 1–4 · Vi 5–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
+| Eligor | 13 | Fallen | 9 / 7 / 4 / 6 / 5 | 83 / 39 | St 1–6 · Vi 7–11 · Ma 12–14 · Ag 15–17 · Lu 18–20 |
+| Power | 13 | Divine | 7 / 8 / 6 / 5 / 5 | 86 / 43 | St 1–4 · Vi 5–9 · Ma 10–13 · Ag 14–16 · Lu 17–20 |
+| Virtue | 14 | Divine | 7 / 9 / 9 / 4 / 4 | 93 / 51 | St 1–4 · Vi 5–10 · Ma 11–15 · Ag 16–18 · Lu 19–20 |
+| Hayataro | 14 | Holy | 7 / 7 / 5 / 8 / 6 | 87 / 43 | St 1–4 · Vi 5–8 · Ma 9–11 · Ag 12–16 · Lu 17–20 |
+| Dominion | 17 | Divine | 5 / 6 / 10 / 7 / 9 | 96 / 59 | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–15 · Lu 16–20 |
+| Throne | 22 | Divine | 6 / 9 / 11 / 9 / 10 | 125 / 71 | St 1–3 · Vi 4–7 · Ma 8–12 · Ag 13–16 · Lu 17–20 |
+| Mother Harlot | 22 | Fiend | 9 / 9 / 12 / 7 / 8 | 125 / 73 | St 1–4 · Vi 5–8 · Ma 9–13 · Ag 14–16 · Lu 17–20 |
+| Cherub | 24 | Divine | 7 / 8 / 12 / 11 / 10 | 130 / 77 | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–16 · Lu 17–20 |
+| Trumpeter | 25 | Fiend | 6 / 6 / 15 / 11 / 11 | 128 / 85 | St 1–3 · Vi 4–5 · Ma 6–11 · Ag 12–15 · Lu 16–20 |
+| Seraph | 30 | Herald | 10 / 11 / 13 / 11 / 12 | 163 / 91 | St 1–4 · Vi 5–8 · Ma 9–12 · Ag 13–16 · Lu 17–20 |
+| Beelzebub | 32 | Tyrant | 10 / 11 / 11 / 14 / 14 | 171 / 91 | St 1–3 · Vi 4–7 · Ma 8–11 · Ag 12–16 · Lu 17–20 |
 
 ### Affinities
 

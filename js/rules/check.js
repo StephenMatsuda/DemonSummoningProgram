@@ -73,7 +73,7 @@ export function checkData(data) {
     if (!d.skillsByLevel.length) gaps.push('skills by level');
     if (d.cardLevel != null && d.level != null && d.cardLevel !== d.level) gaps.push(`level ${d.level} on the roster but ${d.cardLevel} on the card`);
     if (d.stats && d.hp != null) {
-      const hp = 10 + d.stats.Vi * 2 + d.level * 4;
+      const hp = 10 + d.stats.Vi * 3 + d.level * 4;
       if (hp !== d.hp) gaps.push(`card HP ${d.hp}, formula gives ${hp}`);
     }
     if (d.stats && d.mp != null) {
