@@ -272,7 +272,7 @@ function parseSkillTables(blocks, data, issues, { gmOnly = false, file = 'skills
       continue;
     }
     // Strike table: "Element | Raptorstrike (homebrew, tier 1) | Dracostrike (SMT V, tier 2) | Tiamatstrike (homebrew, tier 3)"
-    // Dice and MP from the text above it: Raptor 1d8 + St for 4 MP, Draco 2d8 + St for 7, Tiamat d4 hits of 1d6 + St for 14.
+    // Dice and MP from the text above it: Raptor 1d8 + St for 4 MP, Draco 2d8 + St for 7, Tiamat d4 hits of 1d4 + St for 14.
     if (H[0] === 'element' && (b.headers.length === 3 || b.headers.length === 4) && /strike/i.test(b.headers[1])) {
       for (const o of objs) {
         const elem = canonElement(o['Element']);
@@ -281,7 +281,7 @@ function parseSkillTables(blocks, data, issues, { gmOnly = false, file = 'skills
           const kindOf = /tiamat/i.test(h) ? 'tiamat' : /draco/i.test(h) ? 'draco' : 'raptor';
           const name = cleanName(o[h]).name;
           if (!name) return;
-          const spec = { raptor: { dice: '1d8 + St', mp: 4 }, draco: { dice: '2d8 + St', mp: 7 }, tiamat: { dice: '1d6 per hit + St', mp: 14, hits: 'd4' } }[kindOf];
+          const spec = { raptor: { dice: '1d8 + St', mp: 4 }, draco: { dice: '2d8 + St', mp: 7 }, tiamat: { dice: '1d4 per hit + St', mp: 14, hits: 'd4' } }[kindOf];
           addSkill(data, newSkill({
             name, kind: 'magic', element: elem, target: '1 foe',
             damage: parseDamage(spec.dice), damageText: spec.dice, hits: parseHits(spec.hits || '1'),

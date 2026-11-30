@@ -98,6 +98,8 @@ export function summarize(s, data = null) {
   if (x.flags.drainHp) parts.push(x.flags.drainMp ? 'Drains HP and MP.' : 'Heals you for the damage.');
   if (x.flags.mpDrain) parts.push('Drains MP from the target.');
   if (x.flags.after) parts.push(`Gives you ${x.flags.after === 'charge' ? 'Charge' : 'Concentrate'} afterwards.`);
+  // Hammer of Justice, Mania Bullet: a one-time weakness (Metaphor)
+  { const w = /counts as Weak to (.+?) for the next/i.exec(s.extra || ''); if (w) parts.push(`Leaves it Weak to ${w[1].toLowerCase()} for the next hit.`); }
   const secs = [...x.secondary];
   const es = data ? elementalSecondary(s, data.rulesText || '') : null;
   if (es && !secs.some(y => y.ailment === es.ailment)) secs.push(es);
@@ -182,7 +184,9 @@ export function ownEffect(s) {
   if (aff && AILMENT_GROUP.test(subject)) t = t.replace(/any ailment of that group/, `any ${subject.toLowerCase()} ailment`).replace(/No ailment of that group/, `No ${subject.toLowerCase()} ailment`);
   else if (aff) t = t.replace(/[Tt]hat ailment/g, subject.toLowerCase());
   if (/ Pleroma$/.test(s.name) && s.element) t = t.replace(/dice the skill rolled/, `dice a ${s.element} skill rolled`);
-  t = t.replace(/every hit of that element/, `every ${s.element || words[0]} hit`).replace(/that element/g, s.element || words[0]);
+  // Only family members named after their element ("Fire Block", "Ice Break"); Lost Wall picks one when cast
+  const named = s.element || (/^(Fire|Ice|Elec|Force|Light|Dark|Psy|Nuclear|Slash|Thrust|Bludgeon|Almighty)$/.test(words[0]) ? words[0] : null);
+  if (named) t = t.replace(/every hit of that element/, `every ${named} hit`).replace(/that element/g, named);
   // "¼ or ½", "1 or 2 sizes": the one that belongs to this skill of the pair
   if (s.variantIndex != null) t = t.replace(/(¼|\d) or (½|\d)(?= )/, (all, a, b) => [a, b][s.variantIndex] ?? all);
   // "Max HP + Level / + 2 × Level / + 3 × Level": the second and third keep the head

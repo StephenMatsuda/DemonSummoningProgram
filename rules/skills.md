@@ -1,6 +1,6 @@
 # Skills
 
-Every skill has its own dice formula. Physical skills add St, magic adds Ma, and multi-hit skills add the stat to every hit. MP costs are first-pass numbers for playtesting.
+Every skill has its own dice formula. Physical skills add St, magic adds Ma, and multi-hit skills add the stat to every hit, so their dice per hit stay small: St or Ma does most of the work. MP costs are first-pass numbers for playtesting.
 
 **On the combat map:** single-target physical skills are Melee (Gun skills are Ranged), single-target magic and ailment skills are Ranged, and all-foes skills are AoEs. Shapes and the rest are in the core rules under Combat map. All-foes skills in the standard tables cost +25% MP over their single-target tier, rounded up. Skills with an extra effect keep their own cost.
 
@@ -22,7 +22,7 @@ Every skill here comes from SMT V, plus the Gun skills from SMT IV, which count 
 
 **Physical dice:** physical skills roll more dice than magic of the same tier, most of all the ones with no extra effect. No physical skill uses d12s, so buffs and debuffs rarely need the above-d12 rule.
 
-**Tier 4:** SMT V has almost no severe physical skills, so tier 4 borrows from other Atlus games. Catastrophe is from SMT V, God's Hand, Gigantomachia, One-shot Kill and Riot Gun from Persona 5, and Crimson Moon Sword Art from Metaphor: ReFantazio.
+**Tier 4:** SMT V has almost no severe physical skills, so tier 4 borrows from other Atlus games. Catastrophe is from SMT V, God's Hand, Gigantomachia, One-shot Kill and Riot Gun from Persona 5, and Crimson Moon Sword Art from Metaphor: ReFantazio. Hammer of Justice and Mania Bullet are Metaphor skills too: they leave a one-time weakness.
 
 SMT effects translate like this: "high crit rate" is +1 crit range, "high damage on crit" means a crit rolls the dice three times, and "low hit rate" is −5 to hit.
 
@@ -40,11 +40,11 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 | Deathbound | All foes | 3d6 + St | 1 | 6 | – | 2 |
 | Crimson Moon Sword Art | All foes | 6d8 + St | 1 | 20 | Secondary Charm | 4 |
 | Bouncing Claw | 1 foe | 1d4 per hit + St | d4, max 3 | 3 | – | 1 |
-| Damascus Claw | 1 foe | 1d6 per hit + St | d4, min 2, max 3 | 6 | – | 2 |
-| Nihil Claw | 1 foe | 1d8 per hit + St | d4, min 2, max 3 | 12 | – | 2 |
-| Axel Claw | A random foe per hit | 1d6 per hit + St | d4, min 2 | 6 | – | 2 |
-| Dark Sword | 1 foe | 1d6 per hit + St | 2 | 6 | Secondary Seal | 2 |
-| Mighty Sword | A random foe per hit | 1d6 per hit + St | d4, min 2 | 6 | Secondary Mirage | 2 |
+| Damascus Claw | 1 foe | 1d4 per hit + St | d4, min 2, max 3 | 6 | – | 2 |
+| Nihil Claw | 1 foe | 1d6 per hit + St | d4, min 2, max 3 | 12 | – | 2 |
+| Axel Claw | A random foe per hit | 1d4 per hit + St | d4, min 2 | 6 | – | 2 |
+| Dark Sword | 1 foe | 1d4 per hit + St | 2 | 6 | Secondary Seal | 2 |
+| Mighty Sword | A random foe per hit | 1d4 per hit + St | d4, min 2 | 6 | Secondary Mirage | 2 |
 
 ### Thrust (+1 crit range, Gun included)
 
@@ -62,8 +62,10 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 | One-shot Kill (Gun) | 1 foe | 7d8 + St | 1 | 20 | +1 crit range | 4 |
 | Riot Gun (Gun) | All foes | 7d8 + St | 1 | 25 | – | 4 |
 | Wild Shot | 1 foe | 1d4 per hit + St | d4 | 4 | +1 crit range | 1 |
-| Steel Needle | 1 foe | 1d6 per hit + St | d4 | 7 | +1 crit range | 2 |
+| Steel Needle | 1 foe | 1d4 per hit + St | d4 | 7 | +1 crit range | 2 |
 | Myriad Arrows (Gun) | A random foe per hit | 1d4 per hit + St | d4, min 2 | 6 | – | 2 |
+| Hammer of Justice | 1 foe | 5d8 + St | 1 | 14 | Afterwards the target counts as Weak to Thrust for the next Thrust hit, until the end of your side's next round. Null, Repel and Drain still work | 3 |
+| Mania Bullet (Gun) | 1 foe | 5d8 + St | 1 | 14 | Afterwards the target counts as Weak to Slash, Thrust and Bludgeon for the next physical hit, until the end of your side's next round. Null, Repel and Drain still work | 3 |
 | Toxic Sting | 1 foe | 2d4 + St | 1 | 4 | Secondary Poison | 1 |
 | Dream Needle | 1 foe | 2d4 + St | 1 | 4 | Secondary Sleep | 1 |
 | Madness Needle | 1 foe | 2d4 + St | 1 | 4 | Secondary Confusion | 1 |
@@ -85,8 +87,8 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 | Hades Blast | All foes | 6d8 + St | 1 | 15 | – | 3 |
 | God's Hand | 1 foe | 12d8 + St | 1 | 20 | – | 4 |
 | Gigantomachia | All foes | 9d8 + St | 1 | 25 | – | 4 |
-| Hysterical Slap | 1 foe | 1d6 per hit + St | 2 | 5 | Dice rolled twice if the target is Charmed | 2 |
-| Rampage | A random foe per hit | 1d8 per hit + St | d4 + 1 | 8 | −5 to hit | 2 |
+| Hysterical Slap | 1 foe | 1d4 per hit + St | 2 | 5 | Dice rolled twice if the target is Charmed | 2 |
+| Rampage | A random foe per hit | 1d6 per hit + St | d4 + 1 | 8 | −5 to hit | 2 |
 
 ## Magic skills
 
@@ -213,12 +215,13 @@ Dia, Diarama, Diarahan, Media and Mediarama are on the main tab. As in SMT V, ev
 
 ### Breaks, Walls and Spirit Drain
 
-Breaks and Walls come from Persona, Spirit Drain from SMT. Breaks and Walls always land, like buffs and debuffs, and last 3 of the affected side's rounds.
+Breaks and Walls come from Persona, Spirit Drain from SMT and Lost Wall from Metaphor: ReFantazio. Breaks and Walls always land, like buffs and debuffs, and last 3 of the affected side's rounds.
 
 | Skill | Effect | Target | MP | Tier |
 | --- | --- | --- | --- | --- |
 | Fire / Ice / Elec / Force / Light / Dark Break | The target's Resist to that element counts as neutral. Null, Repel and Drain still work | 1 foe | 4 | 2 |
 | Fire / Ice / Elec / Force / Light / Dark Wall | Raises the ally's affinity to that element one step: Weak becomes neutral, neutral becomes Resist. Null, Repel and Drain don't change | 1 ally | 4 | 2 |
+| Lost Wall | Pick Fire, Ice, Elec, Force, Light or Dark. The target counts as Weak to it for the next hit of that element, until the end of your side's next round. Null, Repel and Drain still work | 1 foe | 8 | 3 |
 | Spirit Drain | Almighty. Rolls to hit like magic. The target loses 1d6 + Ma MP and you regain that much. Deals no HP damage | 1 foe | 2 | 1 |
 
 - A Break on a target with a matching Wall removes the Wall instead.
@@ -254,9 +257,9 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 
 | Skill | Element | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fire Breath, Ice Breath, Wind Breath | Fire, Ice, Force | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 8 | – | 2 |
-| Shockbound | Elec | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 8 | – | 2 |
-| Thunder Reign | Elec | A random foe per hit | 1d8 per hit + Ma | d4 + 1 | 20 | – | 3 |
+| Fire Breath, Ice Breath, Wind Breath | Fire, Ice, Force | A random foe per hit | 1d4 per hit + Ma | d4 + 1 | 8 | – | 2 |
+| Shockbound | Elec | A random foe per hit | 1d4 per hit + Ma | d4 + 1 | 8 | – | 2 |
+| Thunder Reign | Elec | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 20 | – | 3 |
 | Stormcaller Song (unique: Mermaid) | Ice | A random foe per hit | 1d4 per hit + Ma | d4 + 2 | 6 | – | unique |
 | Jack Bufula (unique: Jack Frost) | Ice | 1 foe | 2d8 + Ma | 1 | 7 | Also casts Rakunda on the target | unique |
 | King Bufula (unique: King Frost) | Ice | All foes | 2d6 + Ma | 1 | 12 | Also casts Rakunda on all foes | unique |
@@ -336,10 +339,14 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | Resist Elemental / Mental / Detrimental | −5 to inflict any ailment of that group on you. Replaces the single passives it covers | 2 |
 | Null Elemental / Mental / Detrimental | No ailment of that group can affect you. Replaces the single passives it covers | 3 |
 | Abyssal Mask | Ailment rolls against you get −3, and instakills only land on a natural 20 | 3 |
+| Sturdy Stance | Every hit on you deals your Vi less damage, never below 0. You can't dodge: attacks on you hit unless their d20 is a natural 1 | 3 |
+| Dodge Master | Hits on you never crit: a d20 in the attacker's crit range is a normal hit | 3 |
 | Endure | Once per fight, a hit that would drop you to 0 HP leaves you at 1 HP | 2 |
 | Enduring Soul | Once per fight, a hit that would drop you to 0 HP leaves you at full HP | 4 |
 | Counter | When a physical attack hits you, roll d20. On 16+ you hit back for 1d8 + St, which can't crit and costs no icon | 2 |
 | Retaliate | When a physical attack hits you, roll d20. On 11+ you hit back for 1d8 + St, which can't crit and costs no icon | 3 |
+
+**Sturdy Stance and Dodge Master** come from Metaphor: ReFantazio. Sturdy Stance is the one subtraction in the game, so it applies after everything else (weakness, crits, Charge, Resist).
 
 **Ailment groups:** Elemental covers Burning, Shock and Frozen. Mental covers Mirage, Confusion and Charm. Detrimental covers Poison, Seal and Sleep. Trapped, Mud and Shroud belong to no group.
 
@@ -397,7 +404,7 @@ Dracostrikes are SMT V skills: elemental hits that use St instead of Ma, like Wh
 
 ### Dracostrikes, Raptorstrikes and Tiamatstrikes
 
-All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St for 4 MP, and a Dracostrike 2d8 + St for 7 MP. A Tiamatstrike, their homebrew greater version, hits d4 times for 1d6 + St per hit, for 14 MP. They count as magic of their element, but since they use St they can crit, and the Light and Dark ones use the instakill rule.
+All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St for 4 MP, and a Dracostrike 2d8 + St for 7 MP. A Tiamatstrike, their homebrew greater version, hits d4 times for 1d4 + St per hit, for 14 MP. They count as magic of their element, but since they use St they can crit, and the Light and Dark ones use the instakill rule.
 
 | Element | Raptorstrike (homebrew, tier 1) | Dracostrike (SMT V, tier 2) | Tiamatstrike (homebrew, tier 3) |
 | --- | --- | --- | --- |
@@ -421,7 +428,7 @@ All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St fo
 | Burning Arrow | Thrust (Gun) | 1 foe | 2d4 + St | 1 | 4 | Burning (1d4), medium chance | 1 |
 | Burning Barrage | Thrust (Gun) | A random foe per hit | 1d4 per hit + St | d4 + 1 | 7 | Burning (1d4) on each hit, medium chance | 2 |
 | Heraclean Arrow | Thrust (Gun) | 1 foe | 5d8 + St | 1 | 14 | Burning (3d4), high chance | 3 |
-| Tesla | Elec | A random foe per hit | 1d8 per hit + Ma | d4 + 1 | 24 | Shock on each hit, medium chance | 3 |
+| Tesla | Elec | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 24 | Shock on each hit, medium chance | 3 |
 | Nightmare | Dark | 1 foe | 1d8 + Ma | 1 | 4 | Frozen, low chance. Instakill rule applies | 1 |
 | Alb's Visit | Dark | 1 foe | 6d8 + Ma | 1 | 24 | Frozen, high chance. Instakill rule applies | 4 |
 

@@ -16,7 +16,7 @@ This is a d20 conversion of SMT V's combat and demon systems for 3–5 players. 
 | Players | Each player has either their Nahobino or 1 of their demons on the field |
 | Press Turn | 1 shared icon per player each round, turn order rotates between rounds |
 | Roster | \~50 demons, levels 1–30 |
-| Table speed | No subtraction or multiplying per hit; only Resist halves |
+| Table speed | No subtraction or multiplying per hit; only Resist halves, and only Sturdy Stance subtracts |
 
 This is a private homebrew. It adapts mechanics and uses mythological demon names, and it copies no Atlus text or art.
 
