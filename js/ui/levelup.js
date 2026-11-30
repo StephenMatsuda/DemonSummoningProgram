@@ -7,7 +7,7 @@
 import { reachOf } from '../engine/reach.js';
 import { mount, html, raw, esc, colorElements, skillName } from './dom.js';
 import { STATS } from '../rules/constants.js';
-import { slotsFor, maxHp, maxMp, LOOP } from '../model.js';
+import { slotsFor, maxHp, maxMp, LOOP, affinities } from '../model.js';
 import { buildOffers, learnSkill, levelUpCharacter, levelUpDemon, demonsToLevel, tierCap } from '../levelup.js';
 import { summarize, fullText } from '../summary.js';
 
@@ -117,6 +117,7 @@ export function showLevelUp({ account, data, save, onDone }) {
     }
     mount(html`<div class="screen">
       <div class="topbar">${back ? raw(`<button class="btn icon-btn ghost" data-act="${back}" aria-label="Back">‹</button>`) : ''}<h1>Level ${next}${(account.pendingLevels || 0) > 1 ? ` · ${account.pendingLevels - 1} more after this` : ''}</h1></div>
+      ${st.stage === 'summary' || st.stage === 'demonReplace' ? '' : raw(affinityLine(c, data))}
       <div class="col">${raw(body)}</div></div>`, actions, { keepScroll: st.stage === 'replace' || st.stage === 'skill' || st.stage === 'demonReplace' });
   };
 
@@ -183,3 +184,12 @@ function kindLabel(s) {
 }
 
 export { maxHp, maxMp };
+
+/** The character's current affinities in one line (neutral ones left out). */
+function affinityLine(c, data) {
+  const aff = affinities(c, data), groups = {};
+  for (const [e, a] of Object.entries(aff)) if (a !== 'Neutral') (groups[a] ||= []).push(e);
+  const order = ['Weak', 'Resist', 'Null', 'Repel', 'Drain'];
+  const parts = order.filter(a => groups[a]).map(a => `${a}: ${groups[a].join(', ')}`);
+  return `<div class="panel small" style="margin-bottom:10px"><span class="label">Your affinities</span> ${colorElements(parts.join(' · ') || 'all neutral')}</div>`;
+}
