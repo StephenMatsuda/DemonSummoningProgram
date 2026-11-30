@@ -434,7 +434,7 @@ All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St fo
 
 The arrows are Thrust (Gun), so they're Ranged and get Thrust's +1 crit range. Random-target skills use their element's AoE shape, as usual. Tesla and Alb's Visit are late-game skills, at the level of Thunder Reign and Mudobarion plus the premium for their ailment.
 
-**Who learns them:** Raptorstrikes go to Onmoraki, Feng Huang, Naga, Koppa Tengu, Jack Frost, Archangel and Inugami. Dracostrikes go to Feng Huang, Naga, Koppa Tengu, King Frost and Eligor, and Power already has White Dracostrike. Lasso goes to Matador and Berith, Cowboy Catcher to Matador and Eligor, Nameless Shooter to Neko Shogun and Mandrake, and both Kirke skills to Halphas. Each one replaced an extra (\*) at the same level on the Demons tab.
+**Who learns them:** Raptorstrikes go to Onmoraki, Feng Huang, Naga, Koppa Tengu, Jack Frost, Archangel and Inugami. Dracostrikes go to Feng Huang, Naga, Koppa Tengu, King Frost and Eligor, and Power already has White Dracostrike. Tiamatstrikes go to Feng Huang, King Frost, Ose, Naga, Koppa Tengu, Power, Archangel, Eligor and Inugami. Lasso goes to Matador and Berith, Cowboy Catcher to Matador and Eligor, Nameless Shooter to Neko Shogun and Mandrake, and both Kirke skills to Halphas. Each one replaced an extra (\*) at the same level on the Demons tab.
 
 ### Conjured weapons (homebrew)
 

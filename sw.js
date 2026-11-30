@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-11-30-1947';
+const VERSION = 'comp-2026-11-30-2023';
 // @version-end
 
 // @files-start
