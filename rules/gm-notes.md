@@ -11,7 +11,7 @@ Psychic (Psy) is back as a hidden 11th element. Players don't know it exists, so
 - **How it plays:** Psy is a magic element. It deals dice + Ma, never crits, and uses the normal affinity and Press Turn rules.
 - **Affinities:** everyone is neutral to Psy unless the GM gives a card a Psy affinity. Skill Essences can give Psy and Nuclear skills, which unlocks that element for the player. Affinity Essences don't grant Psy or Nuclear affinities for now.
 - **AoE shape:** all-foes Psy skills are a circle: a ball centred on any field the caster can see, radius 1, 2 or 3 by tier.
-- **Passives:** Psy Pleroma and High Psy Pleroma, plus Resist, Null, Repel and Drain Psy, work like their versions for the other elements, at the same tiers: Resist 1, Pleroma and Null 2, High Pleroma and Repel 3, Drain 4.
+- **Passives:** Psy Pleroma and High Psy Pleroma, plus Resist, Null, Repel and Drain Psy, work like their versions for the other elements, at the same tiers: Resist 1, Pleroma and Null 2, High Pleroma 3, Repel and Drain 4.
 
 ## Psychic skills
 
@@ -33,7 +33,7 @@ Nuclear joins as a hidden element, the same way Psychic is: GM only, kept out of
 - **How it plays:** a magic element. Dice + Ma, never crits on its own, normal affinity and Press Turn rules. Everyone is neutral unless the GM gives a card a Nuclear affinity.
 - **AoE shape:** radius, centred on the caster, 1 to 4 by tier.
 - **Extra damage:** Nuclear hits deal the extra damage on Burning, Shock and Frozen targets, on top of the attacks the Core Rules list (Force on Burning, physical on Shock and Frozen).
-- **Passives:** Nuclear Pleroma and High Nuclear Pleroma, plus Resist, Null, Repel and Drain Nuclear. They work like the versions for the other elements, at the same tiers: Resist 1, Pleroma and Null 2, High Pleroma and Repel 3, Drain 4.
+- **Passives:** Nuclear Pleroma and High Nuclear Pleroma, plus Resist, Null, Repel and Drain Nuclear. They work like the versions for the other elements, at the same tiers: Resist 1, Pleroma and Null 2, High Pleroma 3, Repel and Drain 4.
 
 **Spells** (names from Persona 5 Royal and SMT IV; same dice and MP as Fire, Ice, Elec and Force):
 

@@ -313,7 +313,7 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 
 | Skill | Effect | Tier |
 | --- | --- | --- |
-| Resist / Null / Repel / Drain \[Element\] | Gives you that affinity. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark | 1 / 2 / 3 / 4 |
+| Resist / Null / Repel / Drain \[Element\] | Gives you that affinity. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark | 1 / 2 / 4 / 4 |
 | Resist / Null / Repel / Drain Phys | Gives you that affinity for Slash, Thrust and Bludgeon together, and replaces the single-type versions | 2 / 3 / 4 / 4 |
 | Resist \[Ailment\] | Rolls to inflict that ailment on you get −5. Exists for Poison, Sleep, Confusion, Charm, Seal and Mirage | 1 |
 | Resist Burn / Shock / Freeze | Rolls to inflict that ailment on you get −5 | 1 |
@@ -357,15 +357,17 @@ Qi lets a melee fighter strike from a distance. A combatant can hold several Qi 
 
 | Skill | Effect | Tier |
 | --- | --- | --- |
-| Dao Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, crits, Charge, Slash Pleroma) | 2 |
-| Qiang Qi | Your single-target melee Thrust skills, and your basic attack if it's Thrust, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, crits, Thrust's +1 crit range, Charge, Thrust Pleroma) | 2 |
-| Chui Qi | Your single-target melee Bludgeon skills, and your basic attack if it's Bludgeon, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, Bludgeon's dice, crits, Charge, Bludgeon Pleroma) | 2 |
-| Divine Dao Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Charge, Slash Pleroma). You can hold it next to Dao Qi | 3 |
-| Divine Qiang Qi | Your single-target melee Thrust skills, and your basic attack if it's Thrust, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Thrust's +1 crit range, Charge, Thrust Pleroma). You can hold it next to Qiang Qi | 3 |
-| Divine Chui Qi | Your single-target melee Bludgeon skills, and your basic attack if it's Bludgeon, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, Bludgeon's dice, crits, Charge, Bludgeon Pleroma). You can hold it next to Chui Qi | 3 |
-| Hellish Dao Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Dark damage: the target's Dark affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Charge, Slash Pleroma). You can hold it next to Dao Qi | 3 |
-| Hellish Qiang Qi | Your single-target melee Thrust skills, and your basic attack if it's Thrust, can be used at range. Used at range, the hit deals Dark damage: the target's Dark affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Thrust's +1 crit range, Charge, Thrust Pleroma). You can hold it next to Qiang Qi | 3 |
-| Hellish Chui Qi | Your single-target melee Bludgeon skills, and your basic attack if it's Bludgeon, can be used at range. Used at range, the hit deals Dark damage: the target's Dark affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, Bludgeon's dice, crits, Charge, Bludgeon Pleroma). You can hold it next to Chui Qi | 3 |
+| Jian Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, crits, Charge, Slash Pleroma) | 2 |
+| Divine Jian Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Charge, Slash Pleroma). You can hold it next to Jian Qi | 2 |
+
+### Heavy Weight (homebrew)
+
+Heavy Weight turns a single-target Bludgeon strike into a cone. The cone works like any AoE (Core Rules: Combat map). Heavy Weight Champion replaces Heavy Weight Powerhouse.
+
+| Skill | Effect | Tier |
+| --- | --- | --- |
+| Heavy Weight Powerhouse | Your single-target Bludgeon skills become a Cone 2 | 2 |
+| Heavy Weight Champion | Your single-target Bludgeon skills become a Cone 4 | 3 |
 
 ## Dracostrikes, Raptorstrikes and homebrew skills
 
@@ -417,7 +419,6 @@ Ranged magic that deals Thrust or Bludgeon damage. They use Ma and count as magi
 | Summon Dagger | Thrust (magic) | 1 foe | 2d8 + Ma | 1 | 6 | Ranged. Can crit | 2 |
 | Conjure Dagger | Thrust (magic) | 1 foe | 4d8 + Ma | 1 | 12 | Ranged. Can crit | 3 |
 | Cast Hammer | Bludgeon (magic) | 1 foe | 1d8 + Ma | 1 | 3 | Ranged. Can crit | 1 |
-| Summon Hammer | Bludgeon (magic) | 1 foe | 2d8 + Ma | 1 | 6 | Ranged. Can crit | 2 |
 | Conjure Hammer | Bludgeon (magic) | 1 foe | 4d8 + Ma | 1 | 12 | Ranged. Can crit | 3 |
 
-**Who learns Qi and conjured weapons:** Cast Dagger goes to Pixie, Conjure Dagger to Leanan Sidhe, Summon and Conjure Hammer to Ippon-Datara, Qiang Qi to Neko Shogun, Chui Qi to Oni, Dao Qi and Hellish Dao Qi to Ose, Divine Dao Qi to Archangel, and Divine Qiang Qi to Hayataro. Each one replaced an extra (\*) at the same level on the Demons tab.
+**Who learns Qi, conjured weapons and Heavy Weight:** Cast Dagger goes to Pixie, Conjure Dagger to Leanan Sidhe, Heavy Weight Powerhouse and Heavy Weight Champion to Ippon-Datara, Jian Qi to Ose, and Divine Jian Qi to Archangel. Each one replaced an extra (\*) at the same level on the Demons tab.

@@ -276,6 +276,7 @@ Fights can use a square grid, kept light. One field is about 1.5 m, and a diagon
 - **Cover:** a field has either no cover or full cover. Full cover blocks line of sight, so whoever is behind it can't be targeted by Ranged skills or caught in an AoE from the far side.
 - **Reach:** every damaging or ailment skill is Melee, Ranged or AoE. Melee needs an adjacent target, diagonals included. Ranged reaches any target you can see, with no maximum range. An AoE hits everyone inside its shape, allies included, but never the caster. Only the foes it hits count for its Press Turn result.
 - **Support:** healing, buffs, debuffs and other support skills ignore the map and reach anyone on the field. Tetra and Makara skills (Tetrakarn, Makarakarn, Tetraja, Tetra Break, Makara Break) are the exception: they reach only those within radius 3 of the caster.
+- **Burning Arrow and Burning Barrage** are Ranged, like other gun skills. Burning Barrage's hits go to random foes you can see.
 
 | Skill | Reach |
 | --- | --- |

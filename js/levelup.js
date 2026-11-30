@@ -134,7 +134,7 @@ export function passiveFamily(name) {
   }
   const pairs = [[/^(Bloody|Murderous) Glee$/, 'Glee'], [/^(Beast|Dragon) Eye$/, 'Eye'], [/^(High )?Restore$/, 'Restore'],
     [/^Poison (Adept|Master)$/, 'PoisonDice'], [/^Boon Boost( EX)?$/, 'BoonBoost'], [/^Endur(e|ing Soul)$/, 'Endure'],
-    [/^(Counter|Retaliate)$/, 'Counter'], [/^(Light )?Life Aid$/, 'LifeAid'], [/^(Light )?Mana Aid$/, 'ManaAid'], [/^(Great )?Curse Siphon$/, 'CurseSiphon']];
+    [/^(Counter|Retaliate)$/, 'Counter'], [/^Heavy Weight (Powerhouse|Champion)$/, 'HeavyWeight'], [/^(Light )?Life Aid$/, 'LifeAid'], [/^(Light )?Mana Aid$/, 'ManaAid'], [/^(Great )?Curse Siphon$/, 'CurseSiphon']];
   for (const [re, key] of pairs) if (re.test(name)) return { keys: [key] };
   return null;
 }

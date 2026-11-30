@@ -68,7 +68,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           <button class="skill-row ${view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''}" data-act="skill" data-n="Attack">
             <span>${raw(elIconInline(c.attackType))}Attack</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · ${c.gunAttack ? '1d4' : '1d6'} + St`))}</small></button>
           ${raw(skills.map(s => `<button class="skill-row ${view.mode === 'skill' && view.skill === s.name ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
-            <span>${skillName(s)}</span><small>${colorElements(tag(s, data))}</small></button>`).join(''))}
+            <span>${skillName(s)}</span><small>${colorElements(tag(s, data, c))}</small></button>`).join(''))}
           ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}
         </div>
 
@@ -199,11 +199,11 @@ const STAT_COVERS = {
   Lu: 'Seeing and finding things: spotting an ambush, searching a room, finding the way.',
 };
 
-function tag(s, data) {
+function tag(s, data, c = null) {
   const bits = [];
   if (s.kind === 'passive') bits.push('Passive');
   else if (s.element) bits.push(s.element);
-  if (s.kind !== 'passive') { const r = reachOf(s, data); if (r && r !== 'Anyone on the field') bits.push(r); }
+  if (s.kind !== 'passive') { const r = reachOf(s, data, c); if (r && r !== 'Anyone on the field') bits.push(r); }
   else bits.push(cap(s.kind || ''));
   if (s.mp != null) bits.push(`${s.mp} MP`);
   return bits.join(' · ');
