@@ -1,10 +1,10 @@
 # Skills
 
-Every skill has its own dice formula. Physical skills add St, magic adds Ma, and multi-hit skills add the stat once in total. MP costs are first-pass numbers for playtesting.
+Every skill has its own dice formula. Physical skills add St, magic adds Ma, and multi-hit skills add the stat to every hit. MP costs are first-pass numbers for playtesting.
 
 **On the combat map:** single-target physical skills are Melee (Gun skills are Ranged), single-target magic and ailment skills are Ranged, and all-foes skills are AoEs. Shapes and the rest are in the core rules under Combat map. All-foes skills in the standard tables cost +25% MP over their single-target tier, rounded up. Skills with an extra effect keep their own cost.
 
-**Tiers:** every skill has a tier from 1 to 4, shown in its table. Damage skills take the tier of their dice (1, 2, 4 or 6 dice), and all-foes skills keep the tier of their dice count. A level-up can offer tier 1 from level 1, tier 2 from level 5, tier 3 from level 10 and tier 4 from level 20. Character creation may pick any tier 1 or 2 skill. Unique skills have no tier: only the GM hands them out.
+**Tiers:** every skill has a tier from 1 to 4, shown in its table. Magic damage skills take the tier of their dice (1, 2, 4 or 6 dice), and all-foes skills keep the tier of their dice count. Physical skills roll more dice than magic of their tier (see Physical skills), so every table lists the tier. A level-up can offer tier 1 from level 1, tier 2 from level 5, tier 3 from level 10 and tier 4 from level 20. Character creation may pick any tier 1 or 2 skill. Unique skills have no tier: only the GM hands them out.
 
 ## Basic attack
 
@@ -14,11 +14,15 @@ Every skill has its own dice formula. Physical skills add St, magic adds Ma, and
 
 ## Physical skills
 
-Every skill here comes from SMT V, plus the Gun skills from SMT IV, which count as Thrust. SMT doesn't split physical damage, so each skill is sorted into Slash, Thrust or Bludgeon by what it does.
+Every skill here comes from SMT V, plus the Gun skills from SMT IV, which count as Thrust, and the tier 4 skills (see below). SMT doesn't split physical damage, so each skill is sorted into Slash, Thrust or Bludgeon by what it does.
 
 - **Slash sweeps:** its all-foes skills cost the same MP as single-target ones.
 - **Thrust finds openings:** every Thrust skill has +1 crit range.
-- **Bludgeon hits hardest:** its dice are one size bigger (d10 where the others use d8).
+- **Bludgeon hits hardest:** it rolls the most dice.
+
+**Physical dice:** physical skills roll more dice than magic of the same tier, most of all the ones with no extra effect. No physical skill uses d12s, so buffs and debuffs rarely need the above-d12 rule.
+
+**Tier 4:** SMT V has almost no severe physical skills, so tier 4 borrows from other Atlus games. Catastrophe is from SMT V, God's Hand, Gigantomachia, One-shot Kill and Riot Gun from Persona 5, and Crimson Moon Sword Art from Metaphor: ReFantazio.
 
 SMT effects translate like this: "high crit rate" is +1 crit range, "high damage on crit" means a crit rolls the dice three times, and "low hit rate" is −5 to hit.
 
@@ -26,13 +30,15 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 
 | Skill | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- |
-| Gram Slice | 1 foe | 1d8 + St | 1 | 3 | +1 crit range | 1 |
-| Fatal Sword | 1 foe | 2d8 + St | 1 | 6 | +1 crit range | 2 |
-| Rend Asunder | 1 foe | 2d8 + St | 1 | 6 | Crits roll the dice three times | 2 |
-| Brave Blade | 1 foe | 4d8 + St | 1 | 12 | Crits roll the dice three times | 3 |
-| Heat Wave | All foes | 1d6 + St | 1 | 3 | – | 1 |
-| Critical Wave | All foes | 1d6 + St | 1 | 4 | +1 crit range | 1 |
-| Deathbound | All foes | 2d6 + St | 1 | 6 | – | 2 |
+| Gram Slice | 1 foe | 2d4 + St | 1 | 3 | +1 crit range | 1 |
+| Fatal Sword | 1 foe | 3d6 + St | 1 | 6 | +1 crit range | 2 |
+| Rend Asunder | 1 foe | 3d6 + St | 1 | 6 | Crits roll the dice three times | 2 |
+| Brave Blade | 1 foe | 5d8 + St | 1 | 12 | Crits roll the dice three times | 3 |
+| Catastrophe | 1 foe | 9d8 + St | 1 | 20 | – | 4 |
+| Heat Wave | All foes | 2d4 + St | 1 | 3 | – | 1 |
+| Critical Wave | All foes | 1d8 + St | 1 | 4 | +1 crit range | 1 |
+| Deathbound | All foes | 3d6 + St | 1 | 6 | – | 2 |
+| Crimson Moon Sword Art | All foes | 6d8 + St | 1 | 20 | Secondary Charm | 4 |
 | Bouncing Claw | 1 foe | 1d4 per hit + St | d4, max 3 | 3 | – | 1 |
 | Damascus Claw | 1 foe | 1d6 per hit + St | d4, min 2, max 3 | 6 | – | 2 |
 | Nihil Claw | 1 foe | 1d8 per hit + St | d4, min 2, max 3 | 12 | – | 2 |
@@ -44,37 +50,41 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 
 | Skill | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- |
-| Lunge | 1 foe | 1d8 + St | 1 | 3 | – | 1 |
-| Needle Shot (Gun) | 1 foe | 1d8 + St | 1 | 3 | – | 1 |
-| Fang Breaker | 1 foe | 1d8 + St | 1 | 5 | Also casts Tarunda on the target | 1 |
-| Tathlum Shot (Gun) | 1 foe | 2d8 + St | 1 | 6 | – | 2 |
-| Hell Thrust | 1 foe | 4d8 + St | 1 | 12 | – | 3 |
-| Grand Tack (Gun) | 1 foe | 4d8 + St | 1 | 12 | – | 3 |
-| Rapid Needle (Gun) | All foes | 1d6 + St | 1 | 4 | – | 1 |
-| Blast Arrow (Gun) | All foes | 2d6 + St | 1 | 8 | – | 2 |
-| Heaven's Bow (Gun) | All foes | 4d6 + St | 1 | 15 | – | 3 |
+| Lunge | 1 foe | 2d6 + St | 1 | 3 | – | 1 |
+| Needle Shot (Gun) | 1 foe | 2d6 + St | 1 | 3 | – | 1 |
+| Fang Breaker | 1 foe | 2d4 + St | 1 | 5 | Also casts Tarunda on the target | 1 |
+| Tathlum Shot (Gun) | 1 foe | 3d8 + St | 1 | 6 | – | 2 |
+| Hell Thrust | 1 foe | 6d8 + St | 1 | 12 | – | 3 |
+| Grand Tack (Gun) | 1 foe | 6d8 + St | 1 | 12 | – | 3 |
+| Rapid Needle (Gun) | All foes | 2d4 + St | 1 | 4 | – | 1 |
+| Blast Arrow (Gun) | All foes | 3d6 + St | 1 | 8 | – | 2 |
+| Heaven's Bow (Gun) | All foes | 5d8 + St | 1 | 15 | – | 3 |
+| One-shot Kill (Gun) | 1 foe | 7d8 + St | 1 | 20 | +1 crit range | 4 |
+| Riot Gun (Gun) | All foes | 7d8 + St | 1 | 25 | – | 4 |
 | Wild Shot | 1 foe | 1d4 per hit + St | d4 | 4 | +1 crit range | 1 |
 | Steel Needle | 1 foe | 1d6 per hit + St | d4 | 7 | +1 crit range | 2 |
 | Myriad Arrows (Gun) | A random foe per hit | 1d4 per hit + St | d4, min 2 | 6 | – | 2 |
-| Toxic Sting | 1 foe | 1d8 + St | 1 | 4 | Secondary Poison | 1 |
-| Dream Needle | 1 foe | 1d8 + St | 1 | 4 | Secondary Sleep | 1 |
-| Madness Needle | 1 foe | 1d8 + St | 1 | 4 | Secondary Confusion | 1 |
-| Venom Chaser | 1 foe | 1d8 + St | 1 | 5 | Dice rolled twice if the target is Poisoned | 1 |
+| Toxic Sting | 1 foe | 2d4 + St | 1 | 4 | Secondary Poison | 1 |
+| Dream Needle | 1 foe | 2d4 + St | 1 | 4 | Secondary Sleep | 1 |
+| Madness Needle | 1 foe | 2d4 + St | 1 | 4 | Secondary Confusion | 1 |
+| Venom Chaser | 1 foe | 2d4 + St | 1 | 5 | Dice rolled twice if the target is Poisoned | 1 |
 
-### Bludgeon (d10 dice)
+### Bludgeon (the most dice)
 
 | Skill | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- |
-| Leg Breaker | 1 foe | 1d10 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
-| Dragonfly Kick | 1 foe | 1d10 + St | 1 | 7 | Always crits | 2 |
-| Heavy Blow | 1 foe | 2d10 + St | 1 | 6 | – | 2 |
-| Hard Hit | 1 foe | 2d10 + St | 1 | 6 | Crits roll the dice three times | 2 |
-| Power Punch | 1 foe | 2d10 + St | 1 | 8 | Only 1d10 while you're below half HP | 2 |
-| Mortal Jihad | 1 foe | 4d10 + St | 1 | 12 | – | 3 |
-| Tenma Crush | All foes | 2d8 + St | 1 | 10 | Also casts Rakunda on all foes | 2 |
-| Titanomachia | All foes | 2d8 + St | 1 | 10 | +1 crit range | 2 |
-| Megaton Press | All foes | 4d8 + St | 1 | 15 | −5 to hit | 3 |
-| Hades Blast | All foes | 4d8 + St | 1 | 15 | – | 3 |
+| Leg Breaker | 1 foe | 2d6 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
+| Dragonfly Kick | 1 foe | 2d6 + St | 1 | 7 | Always crits | 2 |
+| Heavy Blow | 1 foe | 4d8 + St | 1 | 6 | – | 2 |
+| Hard Hit | 1 foe | 3d8 + St | 1 | 6 | Crits roll the dice three times | 2 |
+| Power Punch | 1 foe | 3d8 + St | 1 | 8 | Only 2d6 while you're below half HP | 2 |
+| Mortal Jihad | 1 foe | 8d8 + St | 1 | 12 | – | 3 |
+| Tenma Crush | All foes | 3d6 + St | 1 | 10 | Also casts Rakunda on all foes | 2 |
+| Titanomachia | All foes | 3d6 + St | 1 | 10 | +1 crit range | 2 |
+| Megaton Press | All foes | 5d8 + St | 1 | 15 | −5 to hit | 3 |
+| Hades Blast | All foes | 6d8 + St | 1 | 15 | – | 3 |
+| God's Hand | 1 foe | 12d8 + St | 1 | 20 | – | 4 |
+| Gigantomachia | All foes | 9d8 + St | 1 | 25 | – | 4 |
 | Hysterical Slap | 1 foe | 1d6 per hit + St | 2 | 5 | Dice rolled twice if the target is Charmed | 2 |
 | Rampage | A random foe per hit | 1d8 per hit + St | d4 + 1 | 8 | −5 to hit | 2 |
 
@@ -97,15 +107,17 @@ Fire, Ice, Elec and Force share one pattern: four tiers, each for 1 foe or all f
 
 ### Light and Dark
 
-Same dice and MP as the elements above. Light and Dark skip tier 3 in SMT V: the -barion spells are severe, so they sit at tier 4. A weakness hit whose d20 lands in the crit range kills instantly.
+Same dice and MP as the elements above. Light and Dark skip tier 3 in SMT V: the -barion spells are severe, so they sit at tier 4. Tier 3 is homebrew (Hamadyne, Mudodyne, Mahamadyne and Mamudodyne), so every tier has a spell. A weakness hit whose d20 lands in the crit range kills instantly.
 
 | Tier | Light | Dark | Target | Damage | MP |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Hama | Mudo | 1 foe | 1d8 + Ma | 3 |
 | 2 | Hamaon | Mudoon | 1 foe | 2d8 + Ma | 6 |
+| 3 | Hamadyne | Mudodyne | 1 foe | 4d8 + Ma | 12 |
 | 4 | Hamabarion | Mudobarion | 1 foe | 6d8 + Ma | 20 |
 | 1 | Mahama | Mamudo | All foes | 1d6 + Ma | 4 |
 | 2 | Mahamaon | Mamudoon | All foes | 2d6 + Ma | 8 |
+| 3 | Mahamadyne | Mamudodyne | All foes | 4d6 + Ma | 15 |
 | 4 | Mahamabarion | Mamudobarion | All foes | 6d6 + Ma | 25 |
 
 ### Almighty
@@ -220,23 +232,23 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 
 | Skill | Type | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Critical Slash | Slash | 1 foe | 1d8 + St | 1 | 3 | +1 crit range | 1 |
+| Critical Slash | Slash | 1 foe | 2d4 + St | 1 | 3 | +1 crit range | 1 |
 | Hellish Slash (unique: Daemon) | Slash | 1 foe | 1d4 per hit + St | 4 | 3 | −5 to hit | unique |
 | Scratch Dance | Slash | A random foe per hit | 1d4 per hit + St | d4, max 3 | 4 | – | 1 |
 | Blight | Slash | A random foe per hit | 1d4 per hit + St | d4, min 2 | 7 | Secondary Poison | 2 |
 | Andalucia (unique: Matador) | Slash | A random foe per hit | 1d4 per hit + St | d4 + 2 | 8 | – | unique |
-| Devour | Thrust | 1 foe | 1d8 + St | 1 | 2 | Crits roll the dice three times | 1 |
-| Bestial Bite | Thrust | 1 foe | 1d8 + St | 1 | 2 | Crits roll the dice three times | 1 |
+| Devour | Thrust | 1 foe | 2d4 + St | 1 | 2 | Crits roll the dice three times | 1 |
+| Bestial Bite | Thrust | 1 foe | 2d4 + St | 1 | 2 | Crits roll the dice three times | 1 |
 | Needle Spray | Thrust | 1 foe | 1d4 per hit + St | d4 | 5 | +1 crit range | 1 |
 | Pierce Armor | Thrust | 1 foe | 1d4 per hit + St | d4, max 3 | 5 | Also casts Rakunda on the target | 1 |
-| Berserker God | Bludgeon | 1 foe | 1d10 + St | 1 | 4 | +1 crit range | 1 |
-| Blinding Strike | Bludgeon | 1 foe | 1d10 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
-| Beatdown | Bludgeon | 1 foe | 1d10 + St; 2d10 above half your HP; 4d10 at full HP | 1 | 5 | – | 3 |
-| Buchikamashi | Bludgeon | 1 foe | 1d10 + St; 2d10 above half the target's HP; 4d10 at full HP | 1 | 5 | – | 3 |
-| Puncture Punch | Bludgeon | 1 foe | 2d10 + St | 1 | 6 | Pierce | 2 |
-| Crusher Onslaught | Bludgeon | All foes | 2d8 + St | 1 | 6 | −5 to hit | 2 |
-| Hell Spin (unique: Hell Biker) | Bludgeon | All foes | 4d8 + St | 1 | 15 | – | unique |
-| Carnage Fang (unique: Hayataro) | Thrust | 1 foe | 4d8 + St | 1 | 12 | Crits roll the dice three times | unique |
+| Berserker God | Bludgeon | 1 foe | 2d6 + St | 1 | 4 | +1 crit range | 1 |
+| Blinding Strike | Bludgeon | 1 foe | 2d6 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
+| Beatdown | Bludgeon | 1 foe | 2d6 + St; 3d8 above half your HP; 6d8 at full HP | 1 | 5 | – | 3 |
+| Buchikamashi | Bludgeon | 1 foe | 2d6 + St; 3d8 above half the target's HP; 6d8 at full HP | 1 | 5 | – | 3 |
+| Puncture Punch | Bludgeon | 1 foe | 3d8 + St | 1 | 6 | Pierce | 2 |
+| Crusher Onslaught | Bludgeon | All foes | 3d6 + St | 1 | 6 | −5 to hit | 2 |
+| Hell Spin (unique: Hell Biker) | Bludgeon | All foes | 6d8 + St | 1 | 15 | – | unique |
+| Carnage Fang (unique: Hayataro) | Thrust | 1 foe | 5d8 + St | 1 | 12 | Crits roll the dice three times | unique |
 
 ### Magic
 
@@ -308,6 +320,8 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | Great Curse Siphon | Regain 1d4 MP when you land an ailment | 2 |
 | Safeguard | Your misses, Nulls, Repels and Drains cost only 1 icon, like a normal action | 3 |
 | Critical Aura | +1 crit range on physical attacks (a real V passive, back after being cut by mistake) | 2 |
+| Martial Lore | Your basic attack rolls its dice one extra time, stacking with weakness and crits | 2 |
+| Greater Martial Lore | Your basic attack rolls its dice two extra times, stacking with weakness and crits. Replaces Martial Lore | 3 |
 
 ### Defense
 
@@ -381,32 +395,32 @@ Dracostrikes are SMT V skills: elemental hits that use St instead of Ma, like Wh
 
 **Ailment chances:** a low, medium or high chance gives −5, +0 or +5 on the ailment roll.
 
-### Dracostrikes and Raptorstrikes
+### Dracostrikes, Raptorstrikes and Tiamatstrikes
 
-All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St for 4 MP, and a Dracostrike 2d8 + St for 7 MP. They count as magic of their element, but since they use St they can crit, and the Light and Dark ones use the instakill rule.
+All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St for 4 MP, and a Dracostrike 2d8 + St for 7 MP. A Tiamatstrike, their homebrew greater version, hits d4 times for 1d6 + St per hit, for 14 MP. They count as magic of their element, but since they use St they can crit, and the Light and Dark ones use the instakill rule.
 
-| Element | Raptorstrike (homebrew, tier 1) | Dracostrike (SMT V, tier 2) |
-| --- | --- | --- |
-| Fire | Fire Raptorstrike | Fire Dracostrike |
-| Ice | Ice Raptorstrike | Ice Dracostrike |
-| Elec | Storm Raptorstrike | Storm Dracostrike |
-| Force | Wind Raptorstrike | Wind Dracostrike |
-| Light | White Raptorstrike | White Dracostrike |
-| Dark | Black Raptorstrike | Black Dracostrike |
+| Element | Raptorstrike (homebrew, tier 1) | Dracostrike (SMT V, tier 2) | Tiamatstrike (homebrew, tier 3) |
+| --- | --- | --- | --- |
+| Fire | Fire Raptorstrike | Fire Dracostrike | Fire Tiamatstrike |
+| Ice | Ice Raptorstrike | Ice Dracostrike | Ice Tiamatstrike |
+| Elec | Storm Raptorstrike | Storm Dracostrike | Storm Tiamatstrike |
+| Force | Wind Raptorstrike | Wind Dracostrike | Wind Tiamatstrike |
+| Light | White Raptorstrike | White Dracostrike | White Tiamatstrike |
+| Dark | Black Raptorstrike | Black Dracostrike | Black Tiamatstrike |
 
 ### Homebrew skills
 
 | Skill | Type | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lasso | Slash | 1 foe | 1d8 + St | 1 | 4 | Secondary Trapped, medium chance | 1 |
-| Cowboy Catcher | Slash | 1 foe | 2d8 + St | 1 | 7 | Secondary Trapped, high chance | 2 |
-| Nameless Shooter | Thrust (Gun) | 1 foe | 1d6 + St | 1 | 5 | +1 more crit range, so +2 with Thrust's. When it hits, roll a separate d20: on a natural 20 the target dies outright. Like a crit range, this widens by 1 for every 3 points of Lu over the target. A boss spends a Death Ward instead | 2 |
-| Burn Bridges Rush (unique: Zhu Tun She) | Thrust | 1 foe | 1d8 + St | 1 | 6 | Afterwards you get Charge | unique |
+| Lasso | Slash | 1 foe | 2d4 + St | 1 | 4 | Secondary Trapped, medium chance | 1 |
+| Cowboy Catcher | Slash | 1 foe | 3d6 + St | 1 | 7 | Secondary Trapped, high chance | 2 |
+| Nameless Shooter | Thrust (Gun) | 1 foe | 1d8 + St | 1 | 5 | +1 more crit range, so +2 with Thrust's. When it hits, roll a separate d20: on a natural 20 the target dies outright. Like a crit range, this widens by 1 for every 3 points of Lu over the target. A boss spends a Death Ward instead | 2 |
+| Burn Bridges Rush (unique: Zhu Tun She) | Thrust | 1 foe | 2d4 + St | 1 | 6 | Afterwards you get Charge | unique |
 | Kirke Potion | Force | 1 foe | 1d8 + Ma | 1 | 5 | Secondary ailment, medium chance. Roll d6 for which: 1 Poison · 2 Sleep · 3 Confusion · 4 Charm · 5 Seal · 6 Mirage | 1 |
 | Kirke Cauldron | Force | All foes, cone 6 | 4d6 + Ma | 1 | 18 | Secondary ailment, medium chance, rolled for each target. Roll d6 for which: 1 Poison · 2 Sleep · 3 Confusion · 4 Charm · 5 Seal · 6 Mirage | 3 |
-| Burning Arrow | Thrust (Gun) | 1 foe | 1d8 + St | 1 | 4 | Burning (1d4), medium chance | 1 |
+| Burning Arrow | Thrust (Gun) | 1 foe | 2d4 + St | 1 | 4 | Burning (1d4), medium chance | 1 |
 | Burning Barrage | Thrust (Gun) | A random foe per hit | 1d4 per hit + St | d4 + 1 | 7 | Burning (1d4) on each hit, medium chance | 2 |
-| Heraclean Arrow | Thrust (Gun) | 1 foe | 4d8 + St | 1 | 14 | Burning (3d4), high chance | 3 |
+| Heraclean Arrow | Thrust (Gun) | 1 foe | 5d8 + St | 1 | 14 | Burning (3d4), high chance | 3 |
 | Tesla | Elec | A random foe per hit | 1d8 per hit + Ma | d4 + 1 | 24 | Shock on each hit, medium chance | 3 |
 | Nightmare | Dark | 1 foe | 1d8 + Ma | 1 | 4 | Frozen, low chance. Instakill rule applies | 1 |
 | Alb's Visit | Dark | 1 foe | 6d8 + Ma | 1 | 24 | Frozen, high chance. Instakill rule applies | 4 |

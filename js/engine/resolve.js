@@ -128,7 +128,10 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   if (hpTiers) {
     const useTarget = hpTiers === 'target' || hpTiers[3] === "the target's";
     const state = useTarget ? target.hpState : (attacker.hp >= attacker.maxHp ? 'full' : attacker.hp > attacker.maxHp / 2 ? 'above' : 'below');
-    if (state === 'full') count = 4; else if (state === 'above') count = 2; else count = 1;
+    // "2d6 + St; 3d8 above half your HP; 6d8 at full HP": each state names its own dice
+    if (hpTiers === 'target') { if (state === 'full') count = 4; else if (state === 'above') count = 2; else count = 1; }
+    else if (state === 'full') { count = +hpTiers[4]; size = +hpTiers[5]; }
+    else if (state === 'above') { count = +hpTiers[1]; size = +hpTiers[2]; }
     line('Damage', `${useTarget ? "Target's" : 'Your'} HP: ${state === 'full' ? 'full' : state === 'above' ? 'above half' : 'half or below'}`, `${count}d${size}`);
   }
   let steps = (attacker.buffs?.Attack || 0) - (target.defense || 0);
@@ -148,7 +151,9 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
 
   // Extra rolls that don't depend on the hit roll
   const extraRollParts = [];
-  for (const m of active) if (m.extraRolls) extraRollParts.push({ label: m.label || m.source, value: m.extraRolls });
+  // Martial Lore and Greater Martial Lore don't stack: the stronger one counts
+  const lore = active.filter(m => m.martialLore).sort((a, b) => b.extraRolls - a.extraRolls)[0];
+  for (const m of active) if (m.extraRolls && (!m.martialLore || m === lore)) extraRollParts.push({ label: m.label || m.source, value: m.extraRolls });
   for (const [ail, els] of Object.entries(TECHNICAL)) if (target.ailments.includes(ail) && els.includes(element)) extraRollParts.push({ label: `Target is ${ail}`, value: 1 });
   const baseRolls = 1 + (ctx.weak ? 1 : 0) + extraRollParts.reduce((s, p) => s + p.value, 0);
 
@@ -157,7 +162,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   out.reference.push(
     `To hit: d20 + ${hitBonus >= 0 ? hitBonus : hitBonus} (${hitParts.map(p => `${p.label} ${sign(p.value)}`).join(', ')})${evasion != null ? ` vs Evasion ${evasion}` : ''}. A natural 1 misses.`,
     canCrit || instakill ? `Crit${instakill ? ' / instakill' : ''} range: ${critFrom === 20 ? '20' : `${critFrom}–20`}${critParts.length ? ` (${critParts.map(p => `${p.label} +${p.value}`).join(', ')})` : ''}. A d20 in this range always hits.` : 'This skill can\'t crit.',
-    `Damage: ${hitsInfo.fixed ? (hitsInfo.fixed > 1 ? `${hitsInfo.fixed} hits, each ` : '') : `${hitsInfo.text} hits, each `}${diceText(diceNormal)}${baseRolls > 1 ? ` rolled ${baseRolls}×` : ''}${canCrit ? `; on a crit ${diceText(diceCrit)} rolled ${critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active)}×` : ''}. Add ${statName} ${statValue} once.`,
+    `Damage: ${hitsInfo.fixed ? (hitsInfo.fixed > 1 ? `${hitsInfo.fixed} hits, each ` : '') : `${hitsInfo.text} hits, each `}${diceText(diceNormal)}${baseRolls > 1 ? ` rolled ${baseRolls}×` : ''}${canCrit ? `; on a crit ${diceText(diceCrit)} rolled ${critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active)}×` : ''}. ${hitsInfo.fixed === 1 ? `Add ${statName} ${statValue}.` : `Add ${statName} ${statValue} to every hit that lands.`}`,
   );
   {
     const secs = [...extras.secondary];
@@ -207,9 +212,12 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   } else if (!miss) {
     for (const p of modSteps) line('Damage', `${p.label} ${sign(p.value)}`, `dice ${p.value > 0 ? 'up' : 'down'} ${Math.abs(p.value)}`);
     line('Damage', 'Dice', diceSum);
-    line('Damage', statName, statValue);
+    // The stat is added to every hit that lands (Core Rules: Multi-hit skills)
+    const landed = out.hits.filter(h => h.hit !== false).length;
+    const statTotal = statValue * landed;
+    line('Damage', landed > 1 ? `${statName} ×${landed} hits` : statName, statTotal);
     if (qi) line('Damage', `${qi.source}: at range, hits ${hitAs} affinity`, '');
-    let total = diceSum + statValue;
+    let total = diceSum + statTotal;
     const pl = bestPleroma(active);
     if (pl) { const add = Math.floor(diceSum * pl.pleroma); total += add; line('Damage', pl.label, add); }
     const charge = (stStrike && !convert && attacker.ongoing?.charge) ? 'Charge' : (!stStrike || convert) && attacker.ongoing?.concentrate ? 'Concentrate' : null;

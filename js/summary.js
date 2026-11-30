@@ -48,7 +48,9 @@ export function summarize(s, data = null) {
   if (s.damage && !x.flags.noDamage) {
     const range = hitsRange(s.hits);
     const el = elementWord(s);
-    const power = POWER(s.damage.count);
+    // Single hits say their tier's word (physical skills roll more dice than their tier's magic); multi-hits the size of each hit
+    const single = !range || range === '1';
+    const power = single && typeof s.tier === 'number' ? ['Low', 'Medium', 'Heavy', 'Severe'][s.tier - 1] : POWER(s.damage.count);
     const tgt = targetPhrase(s, data);
     if (range && range !== '1') parts.push(`${range} ${power.toLowerCase()} ${el} hits${tgt.startsWith('random foes') ? `, each on a ${tgt.replace(/^random foes/, 'random foe')}` : ` on ${tgt}`}.`);
     else parts.push(`${power} ${el} damage to ${tgt}.`);

@@ -116,6 +116,8 @@ export function passiveEffects(skill) {
   if ((m = /^\+(\d+) crit range on physical attacks/.exec(effect))) { out.mods.push({ source: name, label: `+${m[1]} crit range (physical)`, critRange: +m[1], when: isPhysicalHit }); return out; }
   if ((m = /^\+(\d+) crit range$/.exec(effect))) { out.mods.push({ source: name, label: `+${m[1]} crit range`, critRange: +m[1] }); return out; }
   if ((m = /^\+(\d+) to hit$/.exec(effect))) { out.mods.push({ source: name, label: `+${m[1]} to hit`, toHit: +m[1] }); return out; }
+  // Martial Lore (from Metaphor: ReFantazio): the basic attack rolls its dice one or two extra times
+  if ((m = /^(Greater )?Martial Lore$/.exec(name))) { out.mods.push({ source: name, label: `${name}: basic attack dice ×${m[1] ? 3 : 2}`, extraRolls: m[1] ? 2 : 1, martialLore: true, when: ctx => ctx.basicAttack }); return out; }
   if (/^Critical Zealot$/.test(name)) { out.mods.push({ source: name, label: 'Crits roll 3× (4× on a weakness), other hits one die size smaller', zealot: true }); return out; }
   if (/poison dice go/i.test(effect)) { out.stats.poisonSteps = skill.variantIndex === 1 ? 2 : 1; return out; }
   if ((m = /^(?:Max (HP|MP) )?\+ ?(?:(\d+) × )?Level$/.exec(effect.trim()))) {

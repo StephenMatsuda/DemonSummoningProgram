@@ -136,7 +136,7 @@ Damage is the skill's dice + St or Ma. Weaknesses and crits roll the dice again 
 | Repel | Attacker takes the damage | Lose all icons |
 | Drain | Target heals that amount | Lose all icons |
 
-- **Crit:** roll the dice twice, the same as a weakness. A crit on a weakness rolls them three times. The stat is always added once.
+- **Crit:** roll the dice twice, the same as a weakness. A crit on a weakness rolls them three times. The stat is added once per hit, never rolled again.
 - **Ailments** have their own affinities, separate from the elements: a combatant can be Weak, Resist or Null to each of SMT V's six (Charm, Seal, Confusion, Poison, Sleep and Mirage) and the three elemental ones (Burning, Shock and Frozen). Demon cards list them.
 
 **Light and Dark (SMT V: Vengeance style):** Hama and Mudo skills deal normal damage. When one hits a weakness and its d20 lands in your crit range, the target is killed outright: a demon is knocked out, a Nahobino is Dying. As with crits, the range widens by 1 for every 3 points of Lu you have over the target. Bosses can be instakilled, but each has 1–3 Death Wards per fight. When an instakill would land, the boss spends a Death Ward and takes the hit's damage instead.
@@ -145,15 +145,17 @@ Damage is the skill's dice + St or Ma. Weaknesses and crits roll the dice again 
 
 | Tier | Example | Damage | MP |
 | --- | --- | --- | --- |
-| 1 (single target) | Agi, Lunge | 1d8 (Bludgeon 1d10) | 3 |
-| 2 (single target) | Agilao | 2d8 (Bludgeon 2d10) | 6 |
-| 3 (single target) | Agidyne | 4d8 (Bludgeon 4d10) | 12 |
-| 4 (single target, magic only) | Agibarion, Hamabarion | 6d8 | 20 |
+| 1 (single target) | Agi | 1d8 | 3 |
+| 2 (single target) | Agilao | 2d8 | 6 |
+| 3 (single target) | Agidyne | 4d8 | 12 |
+| 4 (single target) | Agibarion, Hamabarion | 6d8 | 20 |
 | Multi-target (any tier) | Maragi | Same dice count, one die size smaller | +25% MP, rounded up |
+
+Physical skills roll more dice than this, most of all the ones with no extra effect: Lunge rolls 2d6, Hell Thrust 6d8 and Mortal Jihad 8d8. No physical skill uses d12s. The Skills tab lists every skill's dice.
 
 At level 1 with Ma 4, Agi deals about 8 damage, so 2–3 hits drop a level-1 enemy with 20 HP.
 
-**Multi-hit skills** each list their own hit count. It is either fixed ("2 hits") or rolled on a real die ("d4 hits"). Ranges no die gives use a minimum or maximum, for example "d4 hits, min 2, max 3" for 2–3 hits. Roll one d20 per hit to hit and to crit. Each hit deals the skill's dice, and the stat is added once in total. For Press Turn the skill counts as a miss only if every hit misses, and as a crit if any hit crits. So multi-hits crit more often, but each crit only doubles one small die.
+**Multi-hit skills** each list their own hit count. It is either fixed ("2 hits") or rolled on a real die ("d4 hits"). Ranges no die gives use a minimum or maximum, for example "d4 hits, min 2, max 3" for 2–3 hits. Roll one d20 per hit to hit and to crit. Each hit deals the skill's dice plus the stat. For Press Turn the skill counts as a miss only if every hit misses, and as a crit if any hit crits. So multi-hits crit more often, but each crit only doubles one small die.
 
 **Real dice only:** every formula uses d4, d6, d8, d10, d12 or d20. A multi-target skill that would go below d4 stays at d4.
 
@@ -496,10 +498,10 @@ The damage curve holds up: a standard hit takes 2.5–4.5 hits to drop an equal-
 | 20 | 120 | 3 | 33 | 3.6 | 2.4 |
 | 30 | 172 | 3 | 39 | 4.4 | 3.0 |
 
-1. **Charge spikes hard.** A charged Brave Blade that crits a weakness rolls 12d8 + St and then doubles: about 140 damage at level 20, against 110 HP. SMT works the same way, but if it feels bad, make Charge roll the dice one extra time instead of doubling.
+1. **Charge spikes hard.** A charged Brave Blade that crits a weakness rolls 15d8 + St and then doubles: about 160 damage at level 20, against 120 HP. SMT works the same way, but if it feels bad, make Charge roll the dice one extra time instead of doubling.
 2. **Demon stat budget.** A demon card at its base level should total about 12 + 1.5 × level points, against 11 + 2 × level for a player. That keeps the player ahead by about 4 points at level 10 and 14 at level 30. The cards split that total in the same proportions as the demon's SMT V stats.
 
-**Settled:** physical dice went down one size, so physical now matches magic, and St-based skills keep crits as their edge. Critical Eye is +3, so even full stacking stops at crits on 13–20. A boss gets one icon per player. Players learn skills from their level-up offers, and the GM hands out uniques.
+**Settled:** physical skills roll more dice than magic of their tier, most of all the ones with no extra effect, and keep crits. Magic keeps range and secondary ailments. Multi-hit skills add the stat to every hit. Critical Eye is +3, so even full stacking stops at crits on 13–20. A boss gets one icon per player. Players learn skills from their level-up offers, and the GM hands out uniques.
 
 ## Open questions to playtest
 
