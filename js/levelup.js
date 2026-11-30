@@ -2,8 +2,9 @@
 //
 // Player character, per level: 1 free stat point, 1 point round the loop St → Vi → Ma → Ag → Lu, then
 // 1 of 3 offered skills: an active and a passive that fit what they already use, and a wildcard.
-// A skill fits when it shares a damage type, an ailment or a buff stage with the character's skills, innate
-// or basic attack. Offers stay within the tier the level allows: tier 1 from 1, 2 from 5, 3 from 10, 4 from 20.
+// A skill fits when it shares a damage type, an ailment or a buff stage with the character's skills or innate skill
+// (not the basic attack). Offers come from the current tier and the one below (tier 1 from 1, 2 from 5, 3 from 10,
+// 4 from 20), and the character's stats weight which kind of skill comes up (statCategories, weightedPick).
 // Demons gain a level whenever their owner does, up to the owner's level: growth roll (+1 more on even
 // levels) and the skills their list gives at that level.
 
@@ -60,9 +61,64 @@ export function tagsOfCombatant(c, data) {
   for (const n of c.skills) { const s = data.skills.get(n.toLowerCase()); if (s) tagsOfSkill(s).forEach(t => tags.add(t)); }
   const inn = innateOf(c, data);
   if (inn) tagsOfText(`${inn.name} ${inn.effect}`).forEach(t => tags.add(t));
-  if (c.attackType) tags.add(`el:${c.attackType}`);
+  // The basic attack doesn't count towards what "fits" (update brief, 30 Nov)
   return tags;
 }
+
+// ---------- stat weighting: which stats a skill belongs to ----------
+
+// Skills the table below doesn't catch by their effect, sorted by the GM (30 Nov)
+const STAT_EXTRAS = {
+  St: ['Charge', 'Power Stremma', 'Luster Candy', 'Debilitate'],
+  Vi: ['Luster Candy', 'Debilitate', 'Phys Block', 'Fire Block', 'Ice Block', 'Elec Block', 'Force Block', 'Light Block', 'Dark Block',
+    'Fire Wall', 'Ice Wall', 'Elec Wall', 'Force Wall', 'Light Wall', 'Dark Wall', 'Endure', 'Enduring Soul',
+    'Light Life Aid', 'Life Aid', 'Light Mana Aid', 'Mana Aid', 'Victory Cry'],
+  Ag: ['Tetrakarn', 'Makarakarn', 'Tetraja', 'Tetra Break', 'Makara Break', 'Luster Candy', 'Debilitate', 'Port', 'Maport',
+    'Beast Eye', 'Dragon Eye', 'Safeguard'],
+  Ma: ['Concentrate', 'Mind Stremma', 'Luster Candy', 'Debilitate', 'Dekaja', 'Dekunda', 'Boon Boost', 'Boon Boost EX', 'Patra', 'Me Patra',
+    'Fire Break', 'Ice Break', 'Elec Break', 'Force Break', 'Light Break', 'Dark Break'],
+  Lu: ['Poison Adept', 'Poison Master', 'Curse Siphon', 'Great Curse Siphon'],
+};
+
+/**
+ * The stat categories of a skill (update brief, 30 Nov). A skill can be in several:
+ *   St  uses St for its attack; Attack buffs and debuffs      Vi  HP/MP raises, Resist/Null/Repel/Drain, Defense buffs/debuffs, taunts
+ *   Ag  Tetrakarn and the like, Accuracy/Evasion buffs/debuffs, taunts
+ *   Ma  scales with Ma; Attack buffs and debuffs; healing       Lu  can apply an ailment or instakill; mentions crits
+ *   Pleroma counts for St and Ma.
+ */
+export function statCategories(s) {
+  const out = new Set(), tags = tagsOfSkill(s);
+  const text = `${s.effectPart || s.effect || ''} ${s.extra || ''}`, dmg = s.damageText || s.damage?.text || '';
+  if (/\bSt\b/.test(dmg)) out.add('St');
+  if (/\bMa\b/.test(dmg) || s.heal || /\bheal/i.test(text) || /^(Dia|Media|Recarm|Samarecarm)/.test(s.name)) out.add('Ma');
+  if (tags.has('buff:Attack')) { out.add('St'); out.add('Ma'); }
+  if (tags.has('buff:Defense') || /^(Resist|Null|Repel|Drain) /.test(s.name) || /^(Life|Mana) (Bonus|Gain|Surge)$/.test(s.name)) out.add('Vi');
+  if (tags.has('buff:Accuracy')) out.add('Ag');
+  if (/taunt/i.test(`${s.name} ${text}`)) { out.add('Vi'); out.add('Ag'); }
+  if (s.kind === 'ailment' || [...tags].some(t => t.startsWith('ail:')) || /instakill|dies outright|\bcrit/i.test(text)
+    || (s.damage && ['Light', 'Dark'].includes(s.element))) out.add('Lu');
+  if (/Pleroma$/.test(s.name)) { out.add('St'); out.add('Ma'); }
+  for (const [stat, names] of Object.entries(STAT_EXTRAS)) if (names.includes(s.name)) out.add(stat);
+  return out;
+}
+
+/**
+ * Picks one skill, weighted by the character's stats: each stat's range equals its value, one roll across the
+ * ranges picks a category, and the skill comes from that category. Categories with nothing to offer drop out;
+ * a skill in no category can come up under any stat, so no option is ever impossible.
+ */
+function weightedPick(list, stats) {
+  if (!list.length) return null;
+  const byStat = Object.fromEntries(STATS_ORDER.map(k => [k, []]));
+  for (const s of list) { const cats = statCategories(s); for (const k of (cats.size ? cats : STATS_ORDER)) byStat[k].push(s); }
+  const usable = STATS_ORDER.filter(k => byStat[k].length && (stats[k] || 0) > 0);
+  if (!usable.length) return pick(list);
+  let roll = rollDie(usable.reduce((n, k) => n + stats[k], 0));
+  for (const k of usable) { if (roll <= stats[k]) return pick(byStat[k]); roll -= stats[k]; }
+  return pick(list);
+}
+const STATS_ORDER = ['St', 'Vi', 'Ma', 'Ag', 'Lu'];
 
 // ---------- passive families: a higher tier replaces a lower one ----------
 
@@ -116,13 +172,14 @@ export function buildOffers(c, data, account, level = c.level) {
   const cap = tierCap(level);
   const known = new Set(c.skills.map(n => n.toLowerCase()));
   const tags = tagsOfCombatant(c, data);
+  // Only the current tier and the one below (a late-game character is never offered Agi)
   const base = [...data.skills.values()].filter(s => !s.unique && !s.basicAttack && typeof s.tier === 'number'
-    && s.tier <= cap && !known.has(s.name.toLowerCase()) && hiddenOk(s, account)
+    && s.tier <= cap && s.tier >= cap - 1 && !known.has(s.name.toLowerCase()) && hiddenOk(s, account)
     && (s.kind !== 'passive' || (familyCheck(c, s, data) !== null && improvesDefense(c, s, data))));
   const fits = s => [...tagsOfSkill(s)].some(t => tags.has(t));
-  const active = pick(base.filter(s => s.kind !== 'passive' && fits(s)));
-  const passive = pick(base.filter(s => s.kind === 'passive' && fits(s) && s !== active));
-  const wild = pick(base.filter(s => s !== active && s !== passive));
+  const active = weightedPick(base.filter(s => s.kind !== 'passive' && fits(s)), c.stats);
+  const passive = weightedPick(base.filter(s => s.kind === 'passive' && fits(s) && s !== active), c.stats);
+  const wild = weightedPick(base.filter(s => s !== active && s !== passive), c.stats);
   return [
     active && { slot: 'Fits your skills', name: active.name },
     passive && { slot: 'Passive that fits', name: passive.name },
