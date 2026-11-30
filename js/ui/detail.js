@@ -53,7 +53,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           <div class="big-pic" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
           <div class="stats-art">${raw(STATS.map(s => { const b = STAT_BOXES[s], on = view.mode === 'stat' && view.stat === s ? 'on' : '';
             return `<img class="${on}" src="images/ui/stat-${s.toLowerCase()}.png" alt="" style="left:${b.left}%;top:${b.top}%;width:${b.width}%;height:${b.height}%">`; }).join('')
-            + STATS.map(s => `<button class="stat-art ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}" style="left:${STAT_BOXES[s].cx}%" aria-label="${s} ${c.stats[s]}"><span class="glow-text s-label">${s.toUpperCase()}</span><b class="glow-text s-value"${STAT_BOXES[s].nx != null ? ` style="left:${((STAT_BOXES[s].nx - STAT_BOXES[s].cx) / 18 * 100).toFixed(1)}%"` : ''}>${c.stats[s]}</b></button>`).join(''))}</div>
+            + STATS.map(s => `<button class="stat-art ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}" style="left:${STAT_BOXES[s].cx}%" aria-label="${s} ${c.stats[s]}"><span class="glow-text s-label">${s.toUpperCase()}</span><b class="glow-text s-value">${c.stats[s]}</b></button>`).join(''))}</div>
         </div>
 
         <div class="el-bar">${raw([...barEls, ...hiddenSlots].map(e => e ? `<div class="el-box ${aff[e].toLowerCase()}" title="${e}: ${aff[e]}">
@@ -212,14 +212,13 @@ function tag(s, data) {
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Where each stat box sits in the stat row (from the design sheet), in % of the row: cx = where its label sits,
-// nx = where its number sits when that differs (the tap area is 18% of the row wide, centred on cx).
+// Where each stat box sits in the stat row (from the design sheet), in % of the row, and the middle of its inside.
 const STAT_BOXES = {
   St: { left: 0, top: 3.73, width: 23.90, height: 96.27, cx: 11.1 },
   Vi: { left: 19.75, top: 1.49, width: 23.51, height: 98.39, cx: 31.5 },
   Ma: { left: 37.31, top: 0, width: 26.17, height: 95.78, cx: 52.0 },
-  Ag: { left: 42.68, top: 0.37, width: 39.83, height: 96.40, cx: 72.0, nx: 71.2 },
-  Lu: { left: 70.73, top: 1.49, width: 29.27, height: 95.28, cx: 89.6, nx: 88.2 },
+  Ag: { left: 42.68, top: 0.37, width: 39.83, height: 96.40, cx: 72.0 },
+  Lu: { left: 70.73, top: 1.49, width: 29.27, height: 95.28, cx: 91.0 },
 };
 
 /** Element icon: the image file if present, else a short label. */

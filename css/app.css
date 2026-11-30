@@ -173,7 +173,7 @@ input, select { font: inherit; }
 /* Sized so its cube matches the inactive box exactly (same size, same spot); the rest reaches up into the space above the card */
 .field-active { position: absolute; top: -60px; right: -7.2px; width: 108px; aspect-ratio: 325 / 264; padding: 0; border: 0; z-index: 2;
   background: url("../images/ui/active.png") center / contain no-repeat; cursor: default; }
-.field-active span { position: absolute; left: 41%; top: 44%; transform: translate(-50%, -50%); font-size: 16px; }
+.field-active span { position: absolute; left: 41%; top: 40%; transform: translate(-50%, -50%); font-size: 16px; }
 
 /* Stat boxes: five interlocking shapes, each its own picture at its place in the row; the tap areas sit over their middles */
 .stats-art { position: relative; aspect-ratio: 1544 / 805; align-self: center; }
@@ -182,7 +182,7 @@ input, select { font: inherit; }
 .stat-art { position: absolute; top: 18%; height: 66%; width: 18%; transform: translateX(-50%); padding: 0; border: 0; background: transparent; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
 .stat-art .s-label { font-size: 12px; }
-.stat-art .s-value { font-size: 20px; position: relative; }
+.stat-art .s-value { font-size: 20px; }
 .stat-art.on .glow-text { text-shadow: 0 0 3px #00B1B1, 0 0 9px #00B1B1, 0 0 14px #00B1B1; }
 .field-dot { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--dim); background: transparent; padding: 0; cursor: pointer; }
 .field-dot.on { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
