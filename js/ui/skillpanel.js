@@ -2,6 +2,7 @@
 // Defense stages, a Use button that takes the MP and rolls everything, and the breakdown of the result.
 
 import { reachOf } from '../engine/reach.js';
+import { ownEffect } from '../summary.js';
 import { html, raw, esc, toast, colorElements, skillName as nameWithIcon } from './dom.js';
 import { resolveSkill } from '../engine/resolve.js';
 import { rollDie } from '../engine/dice.js';
@@ -9,6 +10,13 @@ import { innateEffects, passiveEffects } from '../engine/effects.js';
 import { getInnate } from '../rules/parse.js';
 import { maxHp, passivesOf, innateOf, allCombatants } from '../model.js';
 import { supportEffect, applySupport, changeHp, changeMp } from '../apply.js';
+
+const cap = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
+// Support skills reach anyone on the field, so their target ("All foes", "1 ally") says more
+function reachLine(skill, data, c) {
+  const r = reachOf(skill, data, c);
+  return r === 'Anyone on the field' && skill.target ? `${skill.target} (anyone on the field)` : r;
+}
 
 const AFFS = ['Weak', 'Neutral', 'Resist', 'Null', 'Repel', 'Drain'];
 const TARGET_AILMENTS = ['Burning', 'Shock', 'Frozen', 'Sleep', 'Mirage', 'Poison', 'Charm', 'Confusion'];
@@ -68,12 +76,12 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const header = html`
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><b class="mono">${raw(nameWithIcon(skill.basicAttack ? { ...skill, element: skill.element || c.attackType } : skill))}</b>
-        <div class="note">${raw(colorElements([skill.basicAttack ? `${c.attackType || ''} basic attack` : skill.kind, skill.element, typeof skill.tier === 'number' ? `tier ${skill.tier}` : skill.unique ? 'unique' : '', skill.mp != null ? `${cost} MP` : '', reachOf(skill, data, c)].filter(Boolean).join(' · ')))}</div></div>
+        <div class="note">${raw(colorElements([skill.basicAttack ? `${c.attackType || ''} basic attack` : cap(skill.kind), skill.element, typeof skill.tier === 'number' ? `tier ${skill.tier}` : skill.unique ? 'unique' : '', skill.mp != null ? `${cost} MP` : '', reachLine(skill, data, c)].filter(Boolean).join(' · ')))}</div></div>
       <button class="btn mini" data-close aria-label="Close">✕</button>
     </div>
     ${skill.damageText || skill.damage ? raw(`<div class="mono">${colorElements(skill.damageText || skill.damage.text)}${skill.hits && skill.hits.text !== '1' ? ` · ${esc(skill.hits.text)} hits` : ''}</div>`) : ''}
     ${skill.extra ? raw(`<div>${colorElements(skill.extra)}</div>`) : ''}
-    ${skill.effect && !skill.damage ? raw(`<div>${colorElements(skill.effect)}</div>`) : ''}`;
+    ${skill.effect && !skill.damage ? raw(`<div>${colorElements(ownEffect(skill))}</div>`) : ''}`;
 
   if (isPassive) {
     const pe = passiveEffects(skill);

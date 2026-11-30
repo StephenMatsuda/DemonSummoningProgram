@@ -648,7 +648,9 @@ function cloneForElement(data, fromName, toName, element) {
   if (!src) return;
   const s = JSON.parse(JSON.stringify(src));
   s.name = toName; s.element = element; s.gmOnly = true; s.source = 'gm-notes';
-  s.effect = (s.effect || '').replace(/\bFire\b/g, toName.split(' ').slice(-2, -1)[0] || element);
+  // The copy speaks of its own element ("Resist Psy" once read "Drain" here: the word before the last isn't the element)
+  s.effect = (s.effect || '').replace(/\bFire\b/g, element);
+  s.effectPart = s.effect;
   data.skills.set(toName.toLowerCase(), s);
 }
 

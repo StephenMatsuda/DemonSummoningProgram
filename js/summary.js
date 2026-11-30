@@ -35,6 +35,7 @@ function targetPhrase(s, data = null) {
   if (/ally/.test(t)) return 'one ally';
   if (/self/.test(t)) return 'yourself';
   if (/lowest hp/.test(t)) return 'the weakest on the field';
+  if (/line of sight/.test(t)) return 'everyone who can see you, your own allies too';
   return 'one foe';
 }
 
@@ -68,10 +69,10 @@ export function summarize(s, data = null) {
     const stage = /^(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/.exec(s.effect || '');
     if (stage) {
       const what = stage[1] === 'All three' ? 'attack, defense and accuracy/evasion' : stage[1].toLowerCase();
-      const who = /all foes/i.test(s.target) ? 'all foes' : /all allies/i.test(s.target) ? 'all allies on the field' : /foe/i.test(s.target) ? 'one foe' : /self/i.test(s.target) ? 'yourself' : 'one ally';
-      return `${stage[2] === '+' ? 'Raises' : 'Lowers'} the ${what} of ${who} by ${stage[3]} stage${stage[3] > 1 ? 's' : ''}.`;
+      const whose = /all foes/i.test(s.target) ? "every foe's" : /all allies/i.test(s.target) ? "every ally's" : /foe/i.test(s.target) ? "one foe's" : /self/i.test(s.target) ? 'your' : "one ally's";
+      return `${stage[2] === '+' ? 'Raises' : 'Lowers'} ${whose} ${what} by ${stage[3]} stage${stage[3] > 1 ? 's' : ''}.`;
     }
-    return firstSentences(s.effect || s.extra || '', 2) || 'No description.';
+    return asStatement(firstSentences(ownEffect(s) || s.extra || '', 2), s) || 'No description.';
   }
   for (const m of x.mods) {
     if (m.critRange) parts.push('High crit rate.');
@@ -84,7 +85,9 @@ export function summarize(s, data = null) {
       parts.push(`Double dice against a ${adj} target.`);
     }
   }
-  if (PHYS.includes(s.element) && s.element === 'Thrust' && !x.mods.some(m => m.critRange)) parts.push('High crit rate (Thrust).');
+  if (s.kind === 'physical' && s.element === 'Thrust' && !x.mods.some(m => m.critRange)) parts.push('High crit rate (Thrust).');
+  // The conjured weapons: magic that can crit, but without Thrust's bigger crit range (Skills tab)
+  if (s.kind === 'magic' && PHYS.includes(s.element) && /can crit/i.test(s.extra || '')) parts.push('Can crit.');
   if (x.flags.pierce) parts.push('Pierces resistances (not Repel).');
   if (['Light', 'Dark'].includes(s.element) && s.kind === 'magic' && s.damage) parts.push('Can kill outright on a weakness.');
   if (x.flags.deathRoll) parts.push(x.flags.deathRoll.natural ? 'Small chance to kill outright.' : 'Can kill outright (16+).');
@@ -113,8 +116,8 @@ function passiveSummary(s) {
   const name = s.name;
   let m;
   if ((m = /^(High )?(\w+) Pleroma$/.exec(name))) return `Adds ${m[1] ? 'half' : 'a quarter'} of the dice to ${m[2] === 'Heal' ? 'healing' : m[2] === 'Phys' ? 'physical damage (slash, thrust and bludgeon)' : `${m[2].toLowerCase()} damage`}.`;
-  if (p.stats.hpPerLevel) return `Max HP +${p.stats.hpPerLevel === 1 ? '' : `${p.stats.hpPerLevel}× `}your level.`;
-  if (p.stats.mpPerLevel) return `Max MP +${p.stats.mpPerLevel === 1 ? '' : `${p.stats.mpPerLevel}× `}your level.`;
+  if (p.stats.hpPerLevel) return `Max HP + ${p.stats.hpPerLevel === 1 ? '' : `${p.stats.hpPerLevel} × `}your level.`;
+  if (p.stats.mpPerLevel) return `Max MP + ${p.stats.mpPerLevel === 1 ? '' : `${p.stats.mpPerLevel} × `}your level.`;
   if (p.stats.poisonSteps) return `Your poison dice are ${p.stats.poisonSteps} size${p.stats.poisonSteps > 1 ? 's' : ''} bigger.`;
   const els = Object.entries(p.defense.elements);
   if (els.length) {
@@ -132,15 +135,63 @@ function passiveSummary(s) {
   if ((m = /^Auto-(Tarunda|Rakunda|Sukunda|Mataru|Maraku|Masuku|Tarukaja|Rakukaja|Sukukaja|Taru|Raku|Suku)$/.exec(name))) {
     const kind = /taru|tarunda/i.test(m[1]) ? 'attack' : /raku|rakunda/i.test(m[1]) ? 'defense' : 'accuracy and evasion';
     const down = /nda$/.test(m[1]);
-    const who = down ? 'every foe' : /^Ma/.test(m[1]) ? 'every ally' : 'yourself';
-    return `${down ? 'Lowers' : 'Raises'} the ${kind} of ${who} by 1 stage when it first enters a fight.`;
+    const whose = down ? "every foe's" : /^Ma/.test(m[1]) ? "every ally's" : 'your';
+    return `${down ? 'Lowers' : 'Raises'} ${whose} ${kind} by 1 stage the first time you enter the field in a fight.`;
   }
   for (const mod of p.mods) {
     if (mod.critRange) return `+${mod.critRange} crit range${/physical/.test(mod.label) ? ' on physical attacks' : ''}.`;
     if (mod.toHit) return `+${mod.toHit} to hit.`;
   }
-  return firstSentences((s.effectPart && !/^[+\d]/.test(s.effectPart) ? s.effectPart : s.effect || '').replace(/Exists for [^.]*\.?/gi, ''), 2);
+  return asStatement(firstSentences(ownEffect(s), 2), s);
 }
+
+// The rules write some effects as orders ("Cure all ailments on 1 ally"); the summaries describe what the skill does.
+const VERB_S = { Heal: 'Heals', Cure: 'Cures', Revive: 'Revives', Remove: 'Removes' };
+function asStatement(t, s) {
+  if (!t) return t;
+  t = t.replace(/^(Heal|Cure|Revive|Remove)\b/, v => VERB_S[v]).replace(/^(Regain|Teleport)\b/, v => `You ${v.toLowerCase()}`).replace(/\bon 1 ally\b/, 'on one ally');
+  // "Remove all buffs" doesn't say whose: the target does
+  if (/^Removes all (de)?buffs\.?$/.test(t)) {
+    const who = /all foes/i.test(s.target || '') ? 'every foe' : /all allies/i.test(s.target || '') ? 'every ally on the field' : /foe/i.test(s.target || '') ? 'one foe' : 'one ally';
+    t = `${t.replace(/\.$/, '')} from ${who}.`;
+  }
+  return t;
+}
+
+const AFF_WORDS = ['Resist', 'Null', 'Repel', 'Drain'];
+const AILMENT_GROUP = /^(Elemental|Mental|Detrimental)$/;
+
+/**
+ * The rules text of one skill. Rows that describe a family ("Fire / Ice / … Break", "Resist [Element]",
+ * "Heal Pleroma / High Heal Pleroma") speak of "that element" or "¼ or ½": this names the one skill's own
+ * element, ailment or number, and drops the "Exists for …" list.
+ */
+export function ownEffect(s) {
+  let t = (s.effect || '').replace(/\s*Exists for [^.|]*\.?/gi, '').trim();
+  if (!t) return '';
+  const words = s.name.split(/\s+/);
+  const aff = AFF_WORDS.includes(words[0]) ? words[0] : null;
+  const subject = aff ? words.slice(1).join(' ') : words[0];
+  // Resist / Null / Repel / Drain [Element] or Phys
+  if (aff && /^Gives you that affinity/.test(t)) {
+    if (subject === 'Phys') t = t.replace(/^Gives you that affinity for Slash, Thrust and Bludgeon together, and/, `Your Slash, Thrust and Bludgeon affinities become ${aff}. It`);
+    else t = t.replace(/^Gives you that affinity/, `Your ${subject} affinity becomes ${aff}`);
+  }
+  if (aff && AILMENT_GROUP.test(subject)) t = t.replace(/any ailment of that group/, `any ${subject.toLowerCase()} ailment`).replace(/No ailment of that group/, `No ${subject.toLowerCase()} ailment`);
+  else if (aff) t = t.replace(/[Tt]hat ailment/g, subject.toLowerCase());
+  if (/ Pleroma$/.test(s.name) && s.element) t = t.replace(/dice the skill rolled/, `dice a ${s.element} skill rolled`);
+  t = t.replace(/every hit of that element/, `every ${s.element || words[0]} hit`).replace(/that element/g, s.element || words[0]);
+  // "¼ or ½", "1 or 2 sizes": the one that belongs to this skill of the pair
+  if (s.variantIndex != null) t = t.replace(/(¼|\d) or (½|\d)(?= )/, (all, a, b) => [a, b][s.variantIndex] ?? all);
+  // "Max HP + Level / + 2 × Level / + 3 × Level": the second and third keep the head
+  if (s.variantIndex != null && s.effectPart && s.effectPart !== s.effect && (s.effect || '').includes(' / ')) {
+    const head = /^(.*?)\s*\+/.exec(t.split(' / ')[0]);
+    t = /^\+/.test(s.effectPart) && head ? `${head[1]} ${s.effectPart}` : s.effectPart;
+  }
+  return firstUpper(t.replace(/\b1 sizes\b/, '1 size'));
+}
+
+const firstUpper = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 function firstSentences(t, n) {
   const parts = t.trim().split(/(?<=\.)\s+/).slice(0, n).join(' ');
@@ -151,10 +202,10 @@ function firstSentences(t, n) {
 export function fullText(s, data = null) {
   const bits = [];
   if (s.damageText || s.damage) bits.push(`${s.damageText || s.damage.text}${s.hits && s.hits.text !== '1' ? ` · ${s.hits.text} hits` : ''}`);
-  { const r = data ? reachOf(s, data) : ''; if (r) bits.push(`Reach: ${r}`); else if (s.target && !data) bits.push(`Target: ${s.target}`); }
+  { const r = data ? reachOf(s, data) : ''; if (r) bits.push(`Reach: ${r}`); if (s.target && (!r || r === 'Anyone on the field')) bits.push(`Target: ${s.target}`); }
   if (s.mp != null) bits.push(`${s.mp} MP`);
   if (s.extra) bits.push(s.extra);
-  if (s.effect && !s.damage) bits.push(s.effect);
+  if (s.effect && !s.damage) bits.push(ownEffect(s));
   return bits.join(' · ');
 }
 

@@ -8,6 +8,7 @@
 
 import { HIDDEN_ELEMENTS, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from './rules/constants.js';
 import { learnSkill } from './levelup.js';
+import { summarize } from './summary.js';
 
 /** "Skill Essence: Agi" → {kind:'skill', target:'Agi', name}; {error} when the skill or demon is unknown. */
 export function parseEssence(text, data) {
@@ -50,7 +51,7 @@ export function essenceItem(data, name) {
   // Just what it gives (the rules' general wording would only repeat the name)
   const effect = p.kind === 'affinity'
     ? `Gives ${p.target}'s affinities: ${describeAffinities(essenceAffinities(data.demons.get(p.target.toLowerCase())))}. They replace your current ones.`
-    : `Gives ${p.target}. If the slots are full, it replaces a skill.`;
+    : `Gives ${p.target}. ${summarize(data.skills.get(p.target.toLowerCase()), data)} If the slots are full, it replaces a skill.`;
   return { name: p.name, effect, group: 'Essence', price: null, lootOnly: true, essence: p };
 }
 

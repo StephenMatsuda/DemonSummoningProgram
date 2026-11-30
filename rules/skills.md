@@ -335,8 +335,10 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | --- | --- | --- |
 | Life Bonus / Gain / Surge | Max HP + Level / + 2 × Level / + 3 × Level | 1 / 2 / 3 |
 | Mana Bonus / Gain / Surge | Max MP + Level / + 2 × Level / + 3 × Level | 1 / 2 / 3 |
-| Light Life Aid / Life Aid | After each fight, you and your demons regain HP equal to your level / 2 × your level | 1 / 2 |
-| Light Mana Aid / Mana Aid | After each fight, you and your demons regain MP equal to half your level / your level | 1 / 2 |
+| Light Life Aid | After each fight, you and your demons regain HP equal to your level | 1 |
+| Life Aid | After each fight, you and your demons regain HP equal to 2 × your level | 2 |
+| Light Mana Aid | After each fight, you and your demons regain MP equal to half your level | 1 |
+| Mana Aid | After each fight, you and your demons regain MP equal to your level | 2 |
 | Victory Cry | After each fight, you regain all HP and MP | 4 |
 
 ### Auto

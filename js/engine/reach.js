@@ -26,13 +26,15 @@ export function reachOf(s, data, c = null) {
   if (s.basicAttack) return c?.gunAttack ? 'Ranged' : 'Melee';
   if (TETRA_MAKARA.test(s.name)) return 'Radius 3';
   const t = (s.target || '').toLowerCase();
+  if (/line of sight/.test(t)) return 'Everyone who can see you';
   const damaging = !!(s.damage || s.damageText);
   const ailmentOnly = s.kind === 'ailment' && !damaging;
   if (!damaging && !ailmentOnly) return /^self$/.test(t) || /^(Charge|Concentrate)$/i.test(s.name) ? 'Self' : 'Anyone on the field';
   const random = s.random || /random/.test(t);
   const all = s.allFoes || /all foes|foes within/.test(t);
-  // Gun skills are Ranged, Burning Barrage included: its hits go to random foes you can see (Core Rules)
-  if (s.gun) return random ? 'Ranged, random foes' : 'Ranged';
+  // Gun skills are Ranged, Burning Barrage included: its hits go to random foes you can see (Core Rules).
+  // All-foes gun skills are AoE like every all-foes skill: Thrust's wide line by tier.
+  if (s.gun && !all) return random ? 'Ranged, random foes' : 'Ranged';
   // Heavy Weight (Skills tab): single-target BLUDGEON skills become a cone, Champion's beats Powerhouse's
   if (!all && !random && s.element === 'Bludgeon' && c?.skills) {
     if (c.skills.includes('Heavy Weight Champion')) return 'Cone 4';
