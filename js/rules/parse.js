@@ -370,7 +370,7 @@ function parseSkillTables(blocks, data, issues, { gmOnly = false, file = 'skills
           unique: info.unique, gun, homebrew: info.homebrew, notes: info.notes,
           source: `${file}: ${pathText}`, gmOnly, variantIndex: groupSize > 1 ? i : null,
         });
-        if (o['Type'] && /^the nahobino/i.test(o['Type'])) { s.kind = 'physical'; s.basicAttack = true; s.element = null; }
+        if (o['Type'] && /^the (nahobino|character)/i.test(o['Type'])) { s.kind = 'physical'; s.basicAttack = true; s.element = null; }
         addSkill(data, s, issues);
       });
     }

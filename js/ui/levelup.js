@@ -36,6 +36,9 @@ export function showLevelUp({ account, data, save, onDone }) {
 
   const render = () => {
     const st = ls();
+    // Nothing of this level is applied yet: the snapshot for Back and Leave is the character as it is now
+    // (HP, MP or items may have changed since the player last left this screen)
+    if (st.stage === 'stat') { st.base = clone(c); st.preSkill = c.skills.slice(); }
     st.preSkill ??= c.skills.slice();
     const next = st.stage === 'stat' ? c.level + 1 : c.level;
     let body = '';
@@ -116,7 +119,7 @@ export function showLevelUp({ account, data, save, onDone }) {
       }
     }
     mount(html`<div class="screen">
-      <div class="topbar">${back ? raw(`<button class="btn icon-btn ghost" data-act="${back}" aria-label="Back">‹</button>`) : ''}<h1>Level ${next}${(account.pendingLevels || 0) > 1 ? ` · ${account.pendingLevels - 1} more after this` : ''}</h1></div>
+      <div class="topbar">${back ? raw(`<button class="btn icon-btn ghost" data-act="${back}" aria-label="Back">‹</button>`) : ''}<h1>Level ${next}${(account.pendingLevels || 0) > 1 ? ` · ${account.pendingLevels - 1} more after this` : ''}</h1><button class="btn ghost" data-act="leave">Leave</button></div>
       ${st.stage === 'summary' || st.stage === 'demonReplace' ? '' : raw(affinityLine(c, data))}
       <div class="col">${raw(body)}</div></div>`, actions, { keepScroll: st.stage === 'replace' || st.stage === 'skill' || st.stage === 'demonReplace' });
   };
@@ -135,6 +138,16 @@ export function showLevelUp({ account, data, save, onDone }) {
   const go = stage => { ls().stage = stage; moreOpen.clear(); save(); render(); window.scrollTo(0, 0); };
 
   const actions = {
+    // Leave at any time; the LEVEL UP banner brings the player back. Before Confirm, the half-done level is
+    // undone (as with Back), and the skill offers are kept so they can't be rerolled. After Confirm the demons'
+    // rolls stand, so the screen picks up where it was; leaving the summary counts as Done for that level.
+    leave: () => {
+      const st = ls();
+      if (['skill', 'replace', 'review'].includes(st.stage) && st.base) { restore(c, st.base); delete st.learned; delete st.chosen; st.stage = 'stat'; }
+      if (st.stage === 'summary') { account.pendingLevels = Math.max(0, (account.pendingLevels || 1) - 1); delete account.levelUp; }
+      save();
+      onDone();
+    },
     stat: el => {
       const st = ls();
       const r = levelUpCharacter(c, el.dataset.s, data);

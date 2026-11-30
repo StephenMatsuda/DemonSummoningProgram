@@ -170,7 +170,7 @@ Healing is dice + Ma, like magic damage. It never crits and costs 1 icon like an
 | Diarahan | Heal 1 ally to full HP | 15 | 3 |
 | Media | Heal every ally on the field 2d6 + Ma | 6 | 1 |
 | Mediarama | Heal every ally on the field 4d6 + Ma | 12 | 2 |
-| Recarm | Revive a Dying Nahobino or a knocked-out demon at half its max HP | 10 | 2 |
+| Recarm | Revive a Dying character or a knocked-out demon at half its max HP | 10 | 2 |
 | Charge | Your next physical attack deals double damage | 5 | 2 |
 | Concentrate | Your next magic attack deals double damage | 5 | 2 |
 
@@ -228,8 +228,8 @@ Mud and Shroud still can't be cured by items.
 
 | Item | Effect |
 | --- | --- |
-| Revival Bead | Revive a Dying Nahobino or a knocked-out demon at half its max HP |
-| Balm of Life | Revive a Dying Nahobino or a knocked-out demon at full HP |
+| Revival Bead | Revive a Dying character or a knocked-out demon at half its max HP |
+| Balm of Life | Revive a Dying character or a knocked-out demon at full HP |
 
 **Rest:** a long rest is 8 hours of sleep, at most once a day, as in D&D. Everyone gets back all their HP and MP, ailments end, and knocked-out demons are revived at full HP. A Dying Nahobino can't wait for a rest: it still needs a revive before the end of the next enemy round.
 

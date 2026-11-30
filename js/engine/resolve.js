@@ -224,7 +224,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (aff === 'Null') line('Damage', 'Null', 0);
     if (aff === 'Repel') out.notes.push(`Repelled: you take ${total} ${hitAs} damage`);
     if (aff === 'Drain') out.notes.push(`Drained: the target heals ${total}`);
-    if (killed) out.notes.push('Instakill: a demon is knocked out, a Nahobino is Dying. A boss spends a Death Ward instead and takes the damage.');
+    if (killed) out.notes.push('Instakill: a demon is knocked out, a character is Dying. A boss spends a Death Ward instead and takes the damage.');
     // After-hit effects
     if (extras.flags.drainHp) out.post.push({ healHp: out.damage.total });
     if (extras.flags.drainMp) out.post.push({ gainMp: out.damage.total });

@@ -10,7 +10,7 @@ Every skill has its own dice formula. Physical skills add St, magic adds Ma, and
 
 | Skill | Type | Target | Damage | MP |
 | --- | --- | --- | --- | --- |
-| Attack | The Nahobino's weapon type, or the type on the demon card | 1 foe | 1d6 + St, can crit. With a gun: 1d4 + St, Ranged | 0 |
+| Attack | The character's weapon type, or the type on the demon card | 1 foe | 1d6 + St, can crit. With a gun: 1d4 + St, Ranged | 0 |
 
 ## Physical skills
 
@@ -172,8 +172,8 @@ Dia, Diarama, Diarahan, Media and Mediarama are on the main tab. As in SMT V, ev
 | Patra | Cure all ailments on 1 ally | 3 | 1 |
 | Me Patra | Cure all ailments on every ally on the field | 6 | 2 |
 | Diamrita | Heal 1 ally 2d8 + Ma and cure its ailments | 6 | 2 |
-| Recarm | Revive a Dying Nahobino or a knocked-out demon at half its max HP | 10 | 2 |
-| Samarecarm | Revive a Dying Nahobino or a knocked-out demon at full HP | 20 | 3 |
+| Recarm | Revive a Dying character or a knocked-out demon at half its max HP | 10 | 2 |
+| Samarecarm | Revive a Dying character or a knocked-out demon at full HP | 20 | 3 |
 
 ## Support skills
 
