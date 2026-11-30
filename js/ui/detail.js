@@ -217,8 +217,8 @@ const STAT_BOXES = {
   St: { left: 0, top: 3.73, width: 23.90, height: 96.27, cx: 11.1 },
   Vi: { left: 19.75, top: 1.49, width: 23.51, height: 98.39, cx: 31.5 },
   Ma: { left: 37.31, top: 0, width: 26.17, height: 95.78, cx: 52.0 },
-  Ag: { left: 42.68, top: 0.37, width: 39.83, height: 96.40, cx: 72.0 },
-  Lu: { left: 70.73, top: 1.49, width: 29.27, height: 95.28, cx: 91.0 },
+  Ag: { left: 42.68, top: 0.37, width: 39.83, height: 96.40, cx: 69.5 },
+  Lu: { left: 70.73, top: 1.49, width: 29.27, height: 95.28, cx: 88.2 },
 };
 
 /** Element icon: the image file if present, else a short label. */
