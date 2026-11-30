@@ -25,10 +25,12 @@ function elementWord(s) {
   return s.element.toLowerCase();
 }
 
-function targetPhrase(s) {
+function targetPhrase(s, data = null) {
   const t = (s.target || '').toLowerCase();
-  if (/random foe/.test(t)) return 'random foes';
-  if (/all foes|foes within/.test(t)) return 'all foes';
+  // AoE skills name their shape (Core Rules: Combat map) instead of "all foes"
+  const shape = () => { const r = data ? reachOf(s, data).replace(/,\s*random foes inside$/i, '') : ''; return /^(Circle|Cone|Wide line|Radius)\b/.test(r) ? r : ''; };
+  if (/random foe/.test(t)) { const sh = shape(); return sh ? `random foes in a ${sh}` : 'random foes'; }
+  if (/all foes|foes within/.test(t)) { const sh = shape(); return sh ? `everyone in a ${sh}` : 'all foes'; }
   if (/all allies/.test(t)) return 'all allies';
   if (/ally/.test(t)) return 'one ally';
   if (/self/.test(t)) return 'yourself';
@@ -46,14 +48,14 @@ export function summarize(s, data = null) {
     const range = hitsRange(s.hits);
     const el = elementWord(s);
     const power = POWER(s.damage.count);
-    const tgt = targetPhrase(s);
-    if (range && range !== '1') parts.push(`${range} ${power.toLowerCase()} ${el} hits${tgt === 'random foes' ? ', each on a random foe' : ` on ${tgt}`}.`);
+    const tgt = targetPhrase(s, data);
+    if (range && range !== '1') parts.push(`${range} ${power.toLowerCase()} ${el} hits${tgt.startsWith('random foes') ? `, each on a ${tgt.replace(/^random foes/, 'random foe')}` : ` on ${tgt}`}.`);
     else parts.push(`${power} ${el} damage to ${tgt}.`);
     if (x.flags.stStrike && !PHYS.includes(s.element)) parts.push('Uses St, so it can crit.');
   } else if (x.flags.dedicated || x.flags.dedicatedRandom || x.flags.dedicatedBoth) {
     const ails = x.flags.dedicatedBoth || (x.flags.dedicatedRandom ? ['Sleep, Confusion or Charm (d6)'] : [x.flags.dedicated]);
     const chance = /high chance/i.test(s.extra || '') || s.inflicts === 'Burning' ? 'High' : 'Medium';
-    parts.push(`${chance} chance to inflict ${ails.map(a => (AILMENT_NOUN[a] || a).toLowerCase()).join(' and ')} on ${targetPhrase(s)}.`);
+    parts.push(`${chance} chance to inflict ${ails.map(a => (AILMENT_NOUN[a] || a).toLowerCase()).join(' and ')} on ${targetPhrase(s, data)}.`);
     if (s.inflicts === 'Burning') parts.push('Burns for 2d4 a round.');
     if (s.inflicts === 'Poison') parts.push('Poisons for d6s a round.');
   } else if (x.flags.mpDrain) {

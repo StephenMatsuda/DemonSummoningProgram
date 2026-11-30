@@ -107,7 +107,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const allyUi = (heals || (support && !effect.self && !effect.foe)) && !effect?.allAllies ? `
     <div><div class="note">Who gets it</div><div class="chips">${party.map(p => `<button class="chip ${state.ally === p.id ? 'on' : ''}" data-ally="${p.id}">${esc(p.name)}</button>`).join('')}<button class="chip ${state.ally === 'other' ? 'on' : ''}" data-ally="other">Someone else</button></div></div>` : '';
 
-  const reference = plan.reference.length ? `<div class="reference"><div class="label">What to roll</div>${plan.reference.map(r => `<div class="mono small">${esc(r)}</div>`).join('')}</div>` : '';
+  const reference = plan.reference.length ? `<div class="reference"><div class="label">What to roll</div>${plan.reference.map(r => `<div class="mono small">${colorElements(r)}</div>`).join('')}</div>` : '';
   const enough = c.mp >= cost;
 
   // Rainbow Feathers: after a roll that landed, a button per weakness hit (the app usually can't know the affinity).
@@ -209,15 +209,15 @@ function resultHtml(r) {
       <span>${h.hit === false ? 'MISS' : h.hit === null ? 'compare' : 'HIT'}${h.crit ? ' · CRIT' : ''}${h.instakill ? ' · INSTAKILL' : ''}</span>
       ${h.diceText ? `<span class="dim mono small">${esc(h.diceText)}: ${h.dice.map(d => d.value).join(' + ')}</span>` : ''}</div>`).join('')}</div>`);
   }
-  if (r.damage) parts.push(`<div class="big">${r.damage.total}<small> ${esc(r.damage.element || '')} damage${r.damage.affinity && r.damage.affinity !== 'Neutral' ? ` (${esc(r.damage.affinity)})` : ''}</small></div>`);
+  if (r.damage) parts.push(`<div class="big">${r.damage.total}<small> ${colorElements(r.damage.element || '')} damage${r.damage.affinity && r.damage.affinity !== 'Neutral' ? ` (${esc(r.damage.affinity)})` : ''}</small></div>`);
   else if (r.hits.length && r.hits.every(h => h.hit === false)) parts.push('<div class="big">Miss</div>');
   if (r.heal) parts.push(`<div class="big">${r.heal.full ? 'Full' : r.heal.total}<small> HP healed</small></div>`);
-  if (r.lines.length) parts.push(`<div class="breakdown">${r.lines.map(l => `<div><span>${esc(l.label)}</span><b>${esc(String(l.value))}</b></div>`).join('')}</div>`);
+  if (r.lines.length) parts.push(`<div class="breakdown">${r.lines.map(l => `<div><span>${colorElements(l.label)}</span><b>${colorElements(String(l.value))}</b></div>`).join('')}</div>`);
   for (const a of r.ailments) {
     const verdict = a.landed === true ? 'lands' : a.landed === false ? "doesn't land" : 'compare';
     parts.push(`<div class="ailment-line"><b>${esc(a.ailment)}</b>${a.picked ? ` (d6 ${a.picked})` : ''}: ${a.natural != null ? `d20 ${a.natural} → ${a.total}${a.vs != null ? ` vs ${a.vs}` : ' vs 10 + target Lu'}` : ''} <b>${verdict}</b>${a.why ? ` <span class="dim">${esc(a.why)}</span>` : ''}${a.dot && a.landed !== false ? `<div class="dim small">${esc(a.dot)}</div>` : ''}</div>`);
   }
-  for (const n of r.notes) parts.push(`<div class="note">${esc(n)}</div>`);
+  for (const n of r.notes) parts.push(`<div class="note">${colorElements(n)}</div>`);
   for (const a of r.applied || []) parts.push(`<div class="applied">✓ ${esc(a)}</div>`);
   return `<div class="result">${parts.join('')}</div>`;
 }

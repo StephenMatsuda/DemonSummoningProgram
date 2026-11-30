@@ -302,7 +302,8 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | Dragon Eye | +4 to hit | 2 |
 | Poison Adept / Poison Master | Your poison dice go 1 or 2 sizes up | 1 / 2 |
 | Boon Boost | Your buffs and debuffs last 1 round longer | 2 |
-| Restore / High Restore | Regain 1d4 or 2d4 MP when you hit a weakness or crit | 2 / 3 |
+| Restore | Regain 1d4 MP when you hit a weakness or crit | 2 |
+| High Restore | Regain 2d4 MP when you hit a weakness or crit | 3 |
 | Curse Siphon | Regain 1d4 MP when an ailment lands on you | 1 |
 | Great Curse Siphon | Regain 1d4 MP when you land an ailment | 2 |
 | Safeguard | Your misses, Nulls, Repels and Drains cost only 1 icon, like a normal action | 3 |
@@ -345,7 +346,9 @@ An auto passive casts its buff or debuff for free the first time its owner enter
 | Skill | Effect | Tier |
 | --- | --- | --- |
 | Auto-Tarukaja / Auto-Rakukaja / Auto-Sukukaja | Attack / Defense / Accuracy and Evasion +1 stage on yourself | 1 |
-| Auto-Mataru / Auto-Maraku / Auto-Masuku | Attack / Defense / Accuracy and Evasion +1 stage on every ally on the field | 2 |
+| Auto-Mataru | Attack +1 stage on every ally on the field | 2 |
+| Auto-Maraku | Defense +1 stage on every ally on the field | 2 |
+| Auto-Masuku | Accuracy and Evasion +1 stage on every ally on the field | 2 |
 | Auto-Tarunda / Auto-Rakunda / Auto-Sukunda | Attack / Defense / Accuracy and Evasion −1 stage on every foe on the field | 2 |
 
 ### Qi (homebrew)

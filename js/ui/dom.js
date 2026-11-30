@@ -83,13 +83,27 @@ export function elIconInline(element) {
 
 /** Escapes the text and colours every element word in it, in that element's colour. Returns HTML. */
 export function colorElements(text) {
-  return esc(text).replace(EL_RE, w => `<span class="el-word el-${EL_ALIASES[w.toLowerCase()].toLowerCase()}">${w}</span>`);
+  return esc(text).replace(EL_RE, (w, _g, at, all) => {
+    const after = all.slice(at + w.length), before = all.slice(Math.max(0, at - 9), at);
+    // Not a damage type: "friendly fire", "Light Life Aid", "Light Mana Aid"
+    if (/friendly\s$/i.test(before) || (/^light$/i.test(w) && /^\s+(Life|Mana)\s+Aid/i.test(after))) return w;
+    // Damage types are written in capitals, except inside a skill name ("Fire Breath", "Dark Pleroma")
+    const inName = /^\s+(Breath|Pleroma|Block|Break|Wall|Boost|Dracostrike|Raptorstrike|Shard|Gale|Age|Reign)\b/.test(after) || /\b(Resist|Null|Repel|Drain|High)\s$/.test(before);
+    const shown = inName ? w : (EL_ALIASES[w.toLowerCase()] === 'Elec' && /^electric$/i.test(w) ? 'ELECTRIC' : w.toUpperCase());
+    return `<span class="el-word el-${EL_ALIASES[w.toLowerCase()].toLowerCase()}">${shown}</span>`;
+  });
 }
+
+/** Damage types in capitals in plain text (for places that show text without colour). */
+export const capsElements = text => String(text ?? '').replace(EL_RE, (w, _g, at, all) =>
+  /friendly\s$/i.test(all.slice(Math.max(0, at - 9), at)) || (/^light$/i.test(w) && /^\s+(Life|Mana)\s+Aid/i.test(all.slice(at + w.length))) ? w : w.toUpperCase());
 
 /** The element a skill belongs to: its damage type, else the first element its name mentions ("Null Ice"). */
 export function skillElement(skill) {
   if (!skill) return null;
   if (skill.element && EL_ALIASES[skill.element.toLowerCase()]) return EL_ALIASES[skill.element.toLowerCase()];
+  // "Light" in Light Life Aid / Light Mana Aid means "small", not the LIGHT element
+  if (/^Light (Life|Mana) Aid$/i.test(skill.name || '')) return null;
   const m = new RegExp(EL_RE.source, 'i').exec(skill.name || '');
   return m ? EL_ALIASES[m[1].toLowerCase()] : null;
 }

@@ -58,7 +58,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           <span class="el-name">${elIcon(e)}</span><span class="el-aff">${AFF_SHORT[aff[e]]}</span></div>` : '<div class="el-box reserve" aria-hidden="true"></div>').join(''))}</div>
 
         <div class="panel innate">
-          <div class="label">Innate</div>
+          <div class="label">Innate skill</div>
           <div><b>${innate ? innate.name : '–'}</b>${innate?.effect ? raw(`: ${colorElements(innate.effect)}`) : ''}</div>
           ${endTurn ? raw(`<button class="btn" data-act="endTurn" style="margin-top:8px">End of turn, no damage: +${endTurn.stages} ${endTurn.kind === 'Accuracy' ? 'Acc/Eva' : endTurn.kind} stage</button>`) : ''}
         </div>

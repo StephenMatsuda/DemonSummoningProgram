@@ -55,7 +55,7 @@ export function showCreate({ name, data, onDone, onBack }) {
   const innates = pickableInnates(data);
   const spent = () => STATS.reduce((s, k) => s + state.stats[k] - 1, 0);
 
-  const steps = ['Name', 'Origin', 'Stats', 'Affinities', 'Innate', 'Skills'];
+  const steps = ['Name', 'Origin', 'Stats', 'Affinities', 'Innate skill', 'Skills'];
   const valid = () => {
     if (state.step === 0) return state.name.trim().length > 0 && state.name.length <= NAME_MAX;
     if (state.step === 2) return spent() === POINTS;
@@ -78,10 +78,10 @@ export function showCreate({ name, data, onDone, onBack }) {
         <div class="origin-pick">${raw(origins.map((o, i) => `<button class="btn ${i === state.originIdx ? 'on' : ''}" data-act="originBtn" data-i="${i}">${esc(o.name)}</button>`).join(''))}</div>
         <div class="panel col" style="margin-top:12px">
           <div><b class="mono">${og.name}</b> <span class="dim">· ${og.playsAs}</span></div>
-          <div class="note">Origin is flavor only. Picking it fills in its template: stats, affinities, innate and starting skills, all of which you can change in the next steps.</div>
+          <div class="note">Origin is flavor only. Picking it fills in its template: stats, affinities, innate skill and starting skills, all of which you can change in the next steps.</div>
           <div class="mono" style="font-size:13px">${STATS.map(s => `${s} ${og.stats[s]}`).join(' · ')}</div>
           <div class="note">Basic attack: ${og.attackText}</div>
-          <div><span class="label">Innate</span><div><b>${og.innate}:</b> ${og.innateEffect}</div></div>
+          <div><span class="label">Innate skill</span><div><b>${og.innate}:</b> ${og.innateEffect}</div></div>
         </div>`;
       case 2: return html`
         <div class="row" style="justify-content:space-between"><div class="label">Stats</div><div class="mono"><span id="cc-left">${POINTS - spent()}</span> of ${POINTS} points left</div></div>
@@ -100,10 +100,10 @@ export function showCreate({ name, data, onDone, onBack }) {
         const list = innates.filter(i => q.every(w => `${i.name} ${i.effect} ${i.from} ${i.about || ''}`.toLowerCase().includes(w)));
         const chosen = innates.find(i => i.name === state.innate);
         return html`
-          <div class="label">Innate (pick 1)</div>
-          <div class="note">Your innate is always on and doesn't use a skill slot. It starts as your template's; you can pick any innate instead.</div>
+          <div class="label">Innate skill (pick 1)</div>
+          <div class="note">Your innate skill is always on and doesn't use a skill slot. It starts as your template's; you can pick any innate skill instead.</div>
           ${chosen ? raw(`<div class="panel"><b class="mono">${esc(chosen.name)}</b><div class="small">${colorElements(chosen.effect)}</div></div>`) : ''}
-          <input class="field" placeholder="Search innates, e.g. fire, crit, heal" value="${state.innateSearch}" data-in="innateSearch">
+          <input class="field" placeholder="Search innate skills, e.g. fire, crit, heal" value="${state.innateSearch}" data-in="innateSearch">
           <div class="list">${raw(list.map(i => `<button class="btn skill-option innate-option ${state.innate === i.name ? 'on' : ''}" data-act="innate" data-n="${esc(i.name)}">
             <b>${esc(i.name)}</b><small>${colorElements(i.effect)}</small><small class="dim">${esc(i.from)}</small></button>`).join('') || '<div class="note">No innates match.</div>')}</div>`;
       }
