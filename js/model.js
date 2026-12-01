@@ -163,3 +163,9 @@ export function findCombatant(account, id) {
 
 export function isGun(c) { return c.gunAttack; }
 export { STATS };
+
+/** Skill names with actions first and passives after, each group in learned order (character screen, replace lists). */
+export function actionsFirst(names, data) {
+  const passive = n => data.skills.get(String(n).toLowerCase())?.kind === 'passive';
+  return [...names].sort((a, b) => passive(a) - passive(b));
+}

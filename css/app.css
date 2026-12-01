@@ -315,3 +315,11 @@ input, select { font: inherit; }
 .type-pick button { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.15; }
 .type-pick button small { font-size: 10px; opacity: .75; font-weight: 400; }
 .type-pick button.on { background: var(--panel-2); box-shadow: inset 0 0 0 2px var(--accent); color: inherit; }
+/* Conditions you're under right now: lit up and sorted to the top of the grid */
+.cond.lit { box-shadow: 0 0 0 1px currentColor inset, 0 0 10px -2px var(--accent); font-weight: 700; }
+.cond.buff.up.lit { background: var(--accent-soft); }
+.cond.buff.down.lit { background: var(--warn-soft); box-shadow: 0 0 0 1px var(--warn) inset, 0 0 10px -2px var(--warn); }
+.cond.on.ail.lit { box-shadow: 0 0 0 1px var(--warn) inset, 0 0 10px -2px var(--warn); }
+/* Using a skill: the player rolls real dice; the app's roll is a smaller second button */
+.btn.small { min-height: 36px; font-size: 13px; }
+.heal-entry { align-items: flex-end; gap: 8px; }

@@ -326,7 +326,7 @@ Fights can use a square grid, kept light. One field is about 1.5 m, and a diagon
 
 An ailment lands on d20 + Lu + skill bonus vs. 10 + the target's Lu. A target Weak to that ailment is hit automatically, one that Resists it gives the attacker −5, and one that Nulls it can't be affected.
 
-**Dedicated or secondary:** a dedicated ailment skill only inflicts the ailment. A damaging skill can carry one as a secondary effect, rolled after it hits. Both use the same roll, so secondary effects land far more often than in the game, but they are weaker. A dedicated poison deals d6s each round (1d6, 2d6 or 4d6 by tier) and a secondary poison deals d4s. Only the strongest poison on a target counts.
+**Dedicated or secondary:** a dedicated ailment skill only inflicts the ailment. A damaging skill can carry one as a secondary effect, rolled after it hits. Both use the same roll, so secondary effects land far more often than in the game, but they are weaker. A dedicated poison deals d6s each round (1d6, 2d6 or 4d6 by tier) and a secondary poison deals d4s by the tier of the skill that inflicted it, like Burning: tier 1 deals 1d4 a round, tier 2 2d4, tier 3 3d4, tier 4 4d4. Only the strongest poison on a target counts.
 
 | Ailment | Effect |
 | --- | --- |

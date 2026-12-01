@@ -29,7 +29,8 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     const aff = affinities(c, data);
     const innate = innateOf(c, data);
     const endTurn = innateEffects(innate).flags.endTurnNoDamage;
-    const skills = skillObjects(c, data);
+    // Actions first, passives after; each group keeps the order the skills were learned in
+    const skills = [...skillObjects(c, data)].sort((a, b) => (a.kind === 'passive') - (b.kind === 'passive'));
     const slots = slotsFor(c.level);
     // 9 elements, then a slot each for Psy and Nuclear: empty until that element is unlocked for this account.
     const barEls = BAR_ELEMENTS;
@@ -93,20 +94,24 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     </div>`;
 
   const grid = () => {
-    const buffs = ['Attack', 'Defense', 'Accuracy'].map(k => {
+    // Every condition as {html, active}; what you're under right now lights up and moves to the top
+    const items = [];
+    for (const k of ['Attack', 'Defense', 'Accuracy']) {
       const v = c.buffs[k] || 0;
-      return `<div class="cond buff ${v > 0 ? 'up' : v < 0 ? 'down' : ''}">
+      items.push({ active: v !== 0, html: `<div class="cond buff ${v > 0 ? 'up lit' : v < 0 ? 'down lit' : ''}">
         <span class="cname">${k === 'Accuracy' ? 'Acc/Eva' : k}</span><b>${v > 0 ? '+' : ''}${v}</b>
-        <span class="steppers"><button data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>`;
-    }).join('');
+        <span class="steppers"><button data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>` });
+    }
     const ailmentList = [...AILMENTS, ...(hidden.includes('Psy') ? ['Madness'] : [])];
-    const ails = ailmentList.map(a => `<button class="cond ${c.ailments.includes(a) ? 'on ail' : ''}" data-act="ail" data-a="${a}">${a}</button>`).join('');
-    const ongoing = ONGOING_KEYS.map(k => `<button class="cond ${c.ongoing[k] ? 'on' : ''}" data-act="ongo" data-k="${k}">${ONGOING_LABEL[k]}</button>`).join('');
-    const wall = `<button class="cond ${c.ongoing.wall ? 'on' : ''}" data-act="wall" data-k="wall">${c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall'}</button>`;
-    const brk = `<button class="cond ${c.ongoing.broken ? 'on ail' : ''}" data-act="wall" data-k="broken">${c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break'}</button>`;
+    for (const a of ailmentList) { const on = c.ailments.includes(a); items.push({ active: on, html: `<button class="cond ${on ? 'on ail lit' : ''}" data-act="ail" data-a="${a}">${a}</button>` }); }
+    for (const k of ONGOING_KEYS) items.push({ active: !!c.ongoing[k], html: `<button class="cond ${c.ongoing[k] ? 'on lit' : ''}" data-act="ongo" data-k="${k}">${ONGOING_LABEL[k]}</button>` });
+    items.push({ active: !!c.ongoing.wall, html: `<button class="cond ${c.ongoing.wall ? 'on lit' : ''}" data-act="wall" data-k="wall">${c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall'}</button>` });
+    items.push({ active: !!c.ongoing.broken, html: `<button class="cond ${c.ongoing.broken ? 'on ail lit' : ''}" data-act="wall" data-k="broken">${c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break'}</button>` });
     // Marked for Ruin (Wizard): the element an implant marked, set by the skill panel; tap to change or clear it
-    const mark = innateEffects(innateOf(c, data)).flags.markOnImplant ? `<button class="cond ${c.ongoing.marked ? 'on' : ''}" data-act="mark">${c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark'}</button>` : '';
-    return `<div class="label" style="margin:14px 0 6px">Conditions</div><div class="cond-grid">${buffs}${ails}${ongoing}${wall}${brk}${mark}</div>`;
+    if (innateEffects(innateOf(c, data)).flags.markOnImplant) items.push({ active: !!c.ongoing.marked, html: `<button class="cond ${c.ongoing.marked ? 'on lit' : ''}" data-act="mark">${c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark'}</button>` });
+    const active = items.filter(i => i.active), rest = items.filter(i => !i.active);
+    return `<div class="label" style="margin:14px 0 6px">Conditions${active.length ? ` <span class="dim">· ${active.length} active</span>` : ''}</div>
+      <div class="cond-grid">${[...active, ...rest].map(i => i.html).join('')}</div>`;
   };
 
   const statPanel = () => {

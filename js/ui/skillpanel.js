@@ -164,10 +164,18 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const weakLeft = wmp && state.result && landed ? (wmp.perHit ? landed : 1) - (state.result.weakTaps || 0) : 0;
   const weakUi = weakLeft > 0 ? `<button class="btn" data-weak>Hit a weakness: +${wmp.count}d${wmp.size} MP${wmp.perHit && landed > 1 ? ` (tap once per weakness hit, ${weakLeft} left)` : ''}</button>` : '';
 
+  // Dice stay at the table: Use only spends the MP and applies what needs no dice. The app rolls only if asked.
+  const xf = skillExtras(skill).flags;
+  const hasDice = !!skill.damage || (skill.heal && !skill.heal.full) || skill.kind === 'ailment' || !!imp?.random || !!xf.mpDrain || !!xf.deathRoll;
+  const ok = enough && !c.down ? '' : 'disabled';
+  const healEntry = state.result?.healEntry ? `
+    <div class="row heal-entry"><label class="note grow">Healed for (dice + Ma)<input class="field small" type="number" inputmode="numeric" data-healed placeholder="?"></label>
+      <button class="btn" data-apply-heal>Apply</button></div>` : '';
   el.innerHTML = `<div class="panel col skill-panel">${header}${foeUi}${typeUi}${reference}${targetUi}${implantUi}${switchesUi}${allyUi}
-    <button class="btn primary" data-use ${enough && !c.down ? '' : 'disabled'}>Use${cost ? ` (−${cost} MP)` : ''}</button>
+    <button class="btn primary" data-use ${ok}>Use${cost ? ` (−${cost} MP)` : ''}${hasDice ? ' · I roll' : ''}</button>
+    ${hasDice ? `<button class="btn ghost small" data-use-roll ${ok}>Use and roll for me</button>` : ''}
     ${!enough ? `<div class="error">Not enough MP (${c.mp}/${cost}).</div>` : ''}${c.down ? '<div class="error">Down: can\'t act.</div>' : ''}
-    ${state.result ? resultHtml(state.result) : ''}${weakUi}</div>`;
+    ${state.result ? resultHtml(state.result) : ''}${healEntry}${weakUi}</div>`;
 
   // ---- wiring
   el.querySelector('[data-close]').onclick = onClose;
@@ -197,14 +205,44 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const ihp = el.querySelector('[data-ihp]');
   if (ihp) ihp.onchange = () => { state.switches.implantHp = Math.max(0, Math.min(c.hp - 1, Math.floor(+ihp.value || 0))); rerender(); };
   const use = el.querySelector('[data-use]');
-  if (use) use.onclick = () => doUse();
+  if (use) use.onclick = () => doUse(false);
+  const useRoll = el.querySelector('[data-use-roll]');
+  if (useRoll) useRoll.onclick = () => doUse(true);
+  const applyHeal = el.querySelector('[data-apply-heal]');
+  if (applyHeal) applyHeal.onclick = () => {
+    const v = Math.floor(+el.querySelector('[data-healed]').value);
+    if (!(v > 0)) return toast('Type what you rolled, Ma included.');
+    const r = state.result;
+    for (const id of r.healEntry) {
+      const p = party.find(x => x.id === id); if (!p) continue;
+      if (p.down) { r.applied.push(`${p.name} is down: healing doesn't revive.`); continue; }
+      const before = p.hp; changeHp(p, v, data); r.applied.push(`${p.name}: HP ${before} → ${p.hp}`);
+    }
+    delete r.healEntry;
+    onChange();
+  };
   if (state.result) el.querySelector('.result')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
   function rerender() { renderSkillPanel(el, { c, account, data, skillName, state, rulesText, onChange, onClose }); }
 
-  function doUse() {
+  /**
+   * Use the skill. `roll` false (the default button): the player rolls real dice, so the app only spends the MP and
+   * applies what needs no dice (buffs, Charge used up, HP sacrificed, a fixed implant's mark); healing waits for the
+   * number they rolled. `roll` true: the app rolls everything, as before.
+   */
+  function doUse(roll) {
     if (c.mp < cost) return toast('Not enough MP.');
-    const res = resolveSkill({ skill, attacker: attackerOf(c, data), target: cleanTarget(t), switches: state.switches, fieldMods, rulesText, mode: 'roll' });
+    const resolved = resolveSkill({ skill, attacker: attackerOf(c, data), target: cleanTarget(t), switches: state.switches, fieldMods, rulesText, mode: 'roll' });
+    const res = roll ? resolved : {
+      ...resolved, manual: true, hits: [], damage: null, heal: resolved.heal?.full ? resolved.heal : null, ailments: [], lines: [], implant: null,
+      post: resolved.post.filter(p => p.clear || p.set || p.loseHp),
+      notes: hasDice ? ['Roll at the table with the steps above.'] : [],
+    };
+    if (!roll) {
+      if (resolved.post.some(p => p.healHp || p.gainMp)) res.notes.push('If it hits, add what it drains to your HP or MP with the + buttons above.');
+      if (own.flags.markOnImplant && imp?.random) res.notes.push(`${innateOf(c, data).name}: tap Mark under Conditions and set the element you rolled.`);
+      if (own.flags.weaknessMp && skill.damage) res.notes.push(`${innateOf(c, data).name}: for each hit that strikes a weakness, roll ${own.flags.weaknessMp.count}d${own.flags.weaknessMp.size} and add it to your MP.`);
+    }
     c.mp -= res.mpCost;
     const applied = [];
     // After-effects on the user
@@ -220,6 +258,13 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
     if (implanted && own.flags.markOnImplant) { c.ongoing.marked = implanted; applied.push(`${c.name}: next ${implanted} attack rolls its dice one extra time (${innateOf(c, data).name})`); }
     // Healing and support land on the chosen ally (or on everyone of ours, for all-allies skills)
     const targets = effect?.allAllies ? [c] : state.ally === 'other' ? [] : [party.find(p => p.id === state.ally) || c];
+    // Rolled at the table: the player types the total healed, then it goes on the chosen ally
+    let healEntry = null;
+    if (!roll && skill.heal && !skill.heal.full) {
+      if (state.ally === 'other') res.notes.push('Tell them how much you healed.');
+      else healEntry = targets.map(p => p.id);
+      if (effect?.cure) for (const p of targets) applied.push(...applySupport(p, { buffs: {}, ongoing: [], cure: true }, data));
+    }
     if (res.heal) {
       for (const p of targets) {
         if (p.down) { applied.push(`${p.name} is down: healing doesn't revive.`); continue; }
@@ -240,7 +285,8 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
     if (endTurn && (!res.damage || res.damage.total === 0 || ['Repel', 'Drain'].includes(res.damage.affinity))) {
       res.notes.push(`${innateOf(c, data).name}: if you deal no damage this turn, tap "End of turn, no damage" under your innate when the turn ends (+${endTurn.stages} ${endTurn.kind === 'Accuracy' ? 'Acc/Eva' : endTurn.kind} stage).`);
     }
-    state.result = { ...res, applied };
+    if (!roll) applied.unshift(`${c.name}: MP ${c.mp + res.mpCost} → ${c.mp}`);
+    state.result = { ...res, applied, healEntry };
     onChange();
   }
 }

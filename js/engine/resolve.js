@@ -220,7 +220,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const chance = s.bonus > 0 ? ', high chance +5' : s.bonus < 0 ? ', low chance −5' : '';
       const what = s.random ? `A random ailment (d6: ${s.random.map((a, i) => `${i + 1} ${a}`).join(', ')})` : s.ailment;
       const when = s.eachHit ? ', for each hit that lands' : multi ? ', once if any hit lands' : ', if it hits';
-      const dot = s.ailment === 'Burning' && s.dice ? ` Burning deals ${s.dice.count}d${s.dice.size} Fire each round.` : '';
+      const dot = s.ailment === 'Burning' && s.dice ? ` Burning deals ${s.dice.count}d${s.dice.size} Fire each round.` : s.ailment === 'Poison' ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : (s.random || []).includes('Poison') ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : '';
       ref.push(`${what}${when}: d20 + ${attacker.stats.Lu + (s.bonus || 0)} (Lu ${attacker.stats.Lu}${chance}) against 10 + ${foe}'s Lu${target.lu != null ? ` (${10 + target.lu})` : ''}.${target.lu != null ? odds(10 + target.lu - attacker.stats.Lu - (s.bonus || 0), null) : ''}${dot}`);
     }
     if (extras.flags.deathRoll) {
@@ -317,6 +317,16 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
 
 const times = n => (n === 1 ? 'once' : n === 2 ? 'twice' : n === 3 ? 'three times' : `${n} times`);
 /**
+ * Poison dice a round (Core Rules: Ailments). Dedicated poisons: d6s, 1d6 / 2d6 / 4d6 by tier. Secondary poisons
+ * from attacks: d4s by the skill's tier, like Burning (1d4 to 4d4; 1 Dec). Poison Adept / Master step the die up 1 or 2.
+ */
+function poisonDice(skill, dedicated, attacker) {
+  const tier = typeof skill?.tier === 'number' ? Math.min(4, Math.max(1, skill.tier)) : 1;
+  const count = dedicated ? [1, 1, 2, 4][tier - 1] : tier;
+  const steps = Math.max(0, ...(attacker?.passives || []).map(p => passiveEffects(p).stats?.poisonSteps || 0));
+  return diceText(ladderDice(count, dedicated ? 6 : 4, steps));
+}
+/**
  * " You need 7+ on the d20 (70%)." `need` is the lowest d20 that reaches the target number; `autoFrom` is where the
  * crit range starts (those always hit), or null. There are no automatic misses (Core Rules: Sure hits).
  */
@@ -373,7 +383,7 @@ function ailmentRoll({ ailment, randomTable, bonus = 0, dice, attacker, target, 
   r.reference = `${r.ailment}: d20 + ${r.parts.reduce((s, p) => s + p.value, 0)} vs 10 + target's Lu`;
   if (r.ailment === 'Burning' && dice) r.dot = `${dice.count}d${dice.size} Fire each round`;
   if (r.ailment === 'Burning' && dedicated) r.dot = '2d4 Fire each round';
-  if (r.ailment === 'Poison') r.dot = dedicated ? `${typeof skill?.tier === 'number' ? [1, 1, 2, 4][skill.tier - 1] || 1 : 1}d6 each round` : 'd4s each round';
+  if (r.ailment === 'Poison') r.dot = `${poisonDice(skill, dedicated, attacker)} each round`;
   if (mode === 'plan') return r;
   if (aff === 'Null') { r.landed = false; r.why = `Target is immune to ${r.ailment}`; return r; }
   if (aff === 'Weak') { r.landed = true; r.why = `Target is weak to ${r.ailment}`; return r; }

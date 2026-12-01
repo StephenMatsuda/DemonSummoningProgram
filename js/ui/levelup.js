@@ -7,7 +7,7 @@
 import { reachOf } from '../engine/reach.js';
 import { mount, html, raw, esc, colorElements, skillName } from './dom.js';
 import { STATS } from '../rules/constants.js';
-import { slotsFor, maxHp, maxMp, LOOP, affinities } from '../model.js';
+import { slotsFor, maxHp, maxMp, LOOP, affinities, actionsFirst } from '../model.js';
 import { buildOffers, learnSkill, levelUpCharacter, levelUpDemon, demonsToLevel, tierCap } from '../levelup.js';
 import { summarize, fullText } from '../summary.js';
 
@@ -69,7 +69,7 @@ export function showLevelUp({ account, data, save, onDone }) {
           <p>Your ${slotsFor(c.level)} skill slots are full. Pick a skill to replace with:</p>
           ${raw(skillCard(chosen, 'new'))}
           <div class="label">Your skills</div>
-          <div class="list">${raw(c.skills.map(n => {
+          <div class="list">${raw(actionsFirst(c.skills, data).map(n => {
             const s = data.skills.get(n.toLowerCase());
             return s ? skillCard(s, `own:${n}`, `<button class="btn grow" data-act="replace" data-n="${esc(n)}">Replace ${esc(n)}</button>`) : '';
           }).join(''))}</div>
@@ -97,7 +97,7 @@ export function showLevelUp({ account, data, save, onDone }) {
           <p><b>${d.name}</b> learns a new skill, but its ${slotsFor(d.level)} slots are full. Pick a skill to drop.</p>
           ${raw(skillCard(learn, 'dnew'))}
           <div class="label">${d.name}'s skills</div>
-          <div class="list">${raw(d.skills.map(n => {
+          <div class="list">${raw(actionsFirst(d.skills, data).map(n => {
             const s = data.skills.get(n.toLowerCase());
             return s ? skillCard(s, `d:${n}`, `<button class="btn grow" data-act="drop" data-n="${esc(n)}">Drop ${esc(n)}</button>`) : '';
           }).join(''))}</div>

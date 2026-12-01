@@ -3,7 +3,7 @@
 // full) or decline; then the next waiting offer shows, until none are left.
 
 import { mount, html, raw, esc, colorElements, skillName } from './dom.js';
-import { allCombatants, slotsFor } from '../model.js';
+import { allCombatants, slotsFor, actionsFirst } from '../model.js';
 import { learnSkill } from '../levelup.js';
 import { summarize, fullText } from '../summary.js';
 
@@ -31,7 +31,7 @@ export function showOffer({ account, data, save, onDone }) {
         <div class="note full-text">${raw(colorElements(fullText(s, data)))}</div>
       </div>
       ${view.replacing ? raw(html`<p>${c.name}'s ${slotsFor(c.level)} slots are full. Pick a skill to replace.</p>
-        <div class="list">${raw(c.skills.map(card).join(''))}</div>`) : ''}
+        <div class="list">${raw(actionsFirst(c.skills, data).map(card).join(''))}</div>`) : ''}
       <div class="footer-actions">
         <button class="btn" data-act="decline">Decline</button>
         ${view.replacing ? '' : raw('<button class="btn primary" data-act="accept">Learn it</button>')}
