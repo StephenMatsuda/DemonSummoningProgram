@@ -6,7 +6,7 @@ import { ownEffect } from '../summary.js';
 import { html, raw, esc, toast, colorElements, skillName as nameWithIcon } from './dom.js';
 import { resolveSkill } from '../engine/resolve.js';
 import { rollDie } from '../engine/dice.js';
-import { innateEffects, passiveEffects } from '../engine/effects.js';
+import { innateEffects, passiveEffects, skillExtras } from '../engine/effects.js';
 import { getInnate } from '../rules/parse.js';
 import { maxHp, passivesOf, innateOf, allCombatants } from '../model.js';
 import { supportEffect, applySupport, changeHp, changeMp } from '../apply.js';
@@ -104,6 +104,14 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
         ${/target's hp/i.test(skill.damageText || '') ? `<div><div class="note">Target's HP</div>${seg('hpState', ['below', 'above', 'full'], t.hpState, ['≤ half', '> half', 'full'])}</div>` : ''}
       </div></details>` : '';
 
+  // Random weakness implants (Skills tab): pick the element for the top band, and HP to add to the d20
+  const imp = skillExtras(skill).flags.implant;
+  const implantUi = imp && imp.elements.length > 1 ? `
+    <div class="col"><div class="note">Top of the d20: the element you want</div>
+      <div class="seg">${imp.elements.map(e => `<button class="${(state.switches.implantTop || imp.elements[imp.elements.length - 1]) === e ? 'on' : ''}" data-itop="${e}">${colorElements(e)}</button>`).join('')}</div>
+      <label class="note">HP to sacrifice: +1 on the d20 each, and you keep at least 1 HP
+        <input class="field small" type="number" inputmode="numeric" min="0" max="${Math.max(0, c.hp - 1)}" data-ihp value="${state.switches.implantHp || 0}"></label></div>` : '';
+
   const relevantField = fieldMods.filter(m => offensive || heals || support);
   const switchesUi = (ownSwitches.length || relevantField.length || qiSwitches.length) ? `
     <details class="targets" ${state.openSwitches || qiSwitches.length ? 'open' : ''}><summary class="label">Situational</summary><div class="list" style="margin-top:8px">
@@ -124,7 +132,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const weakLeft = wmp && state.result && landed ? (wmp.perHit ? landed : 1) - (state.result.weakTaps || 0) : 0;
   const weakUi = weakLeft > 0 ? `<button class="btn" data-weak>Hit a weakness: +${wmp.count}d${wmp.size} MP${wmp.perHit && landed > 1 ? ` (tap once per weakness hit, ${weakLeft} left)` : ''}</button>` : '';
 
-  el.innerHTML = `<div class="panel col skill-panel">${header}${reference}${targetUi}${switchesUi}${allyUi}
+  el.innerHTML = `<div class="panel col skill-panel">${header}${reference}${targetUi}${implantUi}${switchesUi}${allyUi}
     <button class="btn primary" data-use ${enough && !c.down ? '' : 'disabled'}>Use${cost ? ` (−${cost} MP)` : ''}</button>
     ${!enough ? `<div class="error">Not enough MP (${c.mp}/${cost}).</div>` : ''}${c.down ? '<div class="error">Down: can\'t act.</div>' : ''}
     ${state.result ? resultHtml(state.result) : ''}${weakUi}</div>`;
@@ -152,6 +160,9 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
     onChange();
   };
   el.querySelectorAll('[data-ally]').forEach(b => b.onclick = () => { state.ally = b.dataset.ally; rerender(); });
+  el.querySelectorAll('[data-itop]').forEach(b => b.onclick = () => { state.switches.implantTop = b.dataset.itop; rerender(); });
+  const ihp = el.querySelector('[data-ihp]');
+  if (ihp) ihp.onchange = () => { state.switches.implantHp = Math.max(0, Math.min(c.hp - 1, Math.floor(+ihp.value || 0))); rerender(); };
   const use = el.querySelector('[data-use]');
   if (use) use.onclick = () => doUse();
   if (state.result) el.querySelector('.result')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -169,6 +180,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
       if (p.set) { c.ongoing[p.set] = true; applied.push(`${c.name}: ${p.set === 'charge' ? 'Charge' : 'Concentrate'}`); }
       if (p.gainMp) { changeMp(c, p.gainMp, data); applied.push(`${c.name} regains ${p.gainMp} MP${p.source ? ` (${p.source})` : ''}`); }
       if (p.healHp) { changeHp(c, p.healHp, data); applied.push(`${c.name} heals ${p.healHp} HP`); }
+      if (p.loseHp) { const before = c.hp; c.hp = Math.max(1, c.hp - p.loseHp); applied.push(`${c.name}: HP ${before} → ${c.hp} (sacrificed)`); delete state.switches.implantHp; }
     }
     // Healing and support land on the chosen ally (or on everyone of ours, for all-allies skills)
     const targets = effect?.allAllies ? [c] : state.ally === 'other' ? [] : [party.find(p => p.id === state.ally) || c];

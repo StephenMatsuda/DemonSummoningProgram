@@ -215,6 +215,7 @@ function kindFromSection(path) {
   if (p.includes('ailment skills')) return 'ailment';
   if (p.includes('recovery')) return 'recovery';
   if (p.includes('support') || p.includes('breaks, walls')) return 'support';
+  if (p.includes('weakness implant')) return 'support';
   if (p.includes('physical')) return 'physical';
   if (p.includes('magic') || p.includes('light and dark') || p.includes('almighty')) return 'magic';
   return null;

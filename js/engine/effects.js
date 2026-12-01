@@ -65,6 +65,10 @@ export function skillExtras(skill) {
   if (skill.inflicts) out.flags.dedicated = skill.inflicts;
   if (/rolls d6 for the ailment: 1–2 sleep, 3–4 confusion, 5–6 charm/i.test(text)) out.flags.dedicatedRandom = ['Sleep', 'Sleep', 'Confusion', 'Confusion', 'Charm', 'Charm'];
   if (/tries sleep and mirage/i.test(text)) out.flags.dedicatedBoth = ['Sleep', 'Mirage'];
+  // Weakness implants (Skills tab): "Random weakness, rolled on the d20: Fire, Ice, Elec or Force", "Weakness to Fire"
+  if ((m = /random weakness, rolled on the d20: ([^.|]+)/i.exec(text))) out.flags.implant = { elements: m[1].split(/,\s*|\s+or\s+/).map(canon).filter(Boolean) };
+  else if ((m = /^\s*weakness to (\w+)( on everyone inside)?/i.exec(text)) && canon(m[1])) out.flags.implant = { elements: [canon(m[1])], area: !!m[2] };
+  if ((m = /reveals the target's (weaknesses|whole affinity chart)/i.exec(text)) && skill.damage) out.flags.reads = m[1].toLowerCase() === 'weaknesses' ? 'weaknesses' : 'chart';
   return out;
 }
 

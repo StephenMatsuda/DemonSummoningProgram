@@ -29,6 +29,12 @@ export function reachOf(s, data, c = null) {
   if (/line of sight/.test(t)) return 'Everyone who can see you';
   const damaging = !!(s.damage || s.damageText);
   const ailmentOnly = s.kind === 'ailment' && !damaging;
+  // Skills whose target names their reach (Weakness reading and implant: "1 foe, Melee", "Foes in a circle 3")
+  const named = /,\s*(Melee|Ranged)$/i.exec(s.target || '');
+  if (named) return named[1].charAt(0).toUpperCase() + named[1].slice(1).toLowerCase();
+  const shaped = /^Foes in an? (circle|cone|wide line|radius) (\d+)$/i.exec(s.target || '');
+  if (shaped) return `${shaped[1].charAt(0).toUpperCase()}${shaped[1].slice(1)} ${shaped[2]}`;
+  if (/^every foe on the field$/.test(t)) return 'Whole field';
   if (!damaging && !ailmentOnly) return /^self$/.test(t) || /^(Charge|Concentrate)$/i.test(s.name) ? 'Self' : 'Anyone on the field';
   const random = s.random || /random/.test(t);
   const all = s.allFoes || /all foes|foes within/.test(t);

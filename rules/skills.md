@@ -339,7 +339,7 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | Resist Elemental / Mental / Detrimental | −5 to inflict any ailment of that group on you. Replaces the single passives it covers | 2 |
 | Null Elemental / Mental / Detrimental | No ailment of that group can affect you. Replaces the single passives it covers | 3 |
 | Abyssal Mask | Ailment rolls against you get −3, and instakills only land on a natural 20 | 3 |
-| Sturdy Stance | Every hit on you deals your Vi less damage, never below 0. You can't dodge: attacks on you always hit | 3 |
+| Sturdy Stance | Every hit on you deals your Vi less damage, but never less than half its damage, rounded down. You can't dodge: attacks on you always hit | 3 |
 | Dodge Master | Hits on you never crit: a d20 in the attacker's crit range is a normal hit | 3 |
 | Endure | Once per fight, a hit that would drop you to 0 HP leaves you at 1 HP | 2 |
 | Enduring Soul | Once per fight, a hit that would drop you to 0 HP leaves you at full HP | 4 |
@@ -449,3 +449,68 @@ Ranged magic that deals Thrust or Bludgeon damage. They use Ma and count as magi
 | Conjure Hammer | Bludgeon (magic) | 1 foe | 4d8 + Ma | 1 | 12 | Ranged. Can crit | 3 |
 
 **Who learns Qi, conjured weapons and Heavy Weight:** Cast Dagger goes to Pixie, Conjure Dagger to Leanan Sidhe, Heavy Weight Powerhouse and Heavy Weight Champion to Ippon-Datara, Jian Qi to Ose, and Divine Jian Qi to Archangel. Each one replaced an extra (\*) at the same level on the Demons tab.
+
+## Weakness implant and reading (homebrew)
+
+Two playstyles that work in any fight. Implants make a foe Weak and suit Vi builds, which have the HP to push the roll. Readings reveal a foe's affinities and suit Ag builds.
+
+### Weakness implant
+
+- **Lands without a roll,** like a debuff. Until the end of your side's next round, the target counts as Weak to the implanted element: every hit of that element on it, from anyone, works like a weakness hit, Press Turn included.
+- **What it replaces:** a neutral or Resist affinity becomes Weak. Null, Repel and Drain don't change.
+- **Random implants** split the d20 into equal bands, one per element: four elements 1–5, 6–10, 11–15, 16–20; three elements 1–6, 7–13, 14–20; two elements 1–10, 11–20. Before rolling, you choose which element goes in which band, so the one you want sits at the top.
+- **Sacrificing HP:** before the roll, you can lose any amount of HP, as long as you keep at least 1. Each HP lost adds +1 to the d20, and a total above 20 counts as the top band. Vi adds nothing to the roll itself.
+- **Reach:** single-target implants reach any foe on the field, like debuffs. Greater implants are a circle 3 and, like every AoE, catch allies inside too.
+
+| Skill | Effect | Target | MP | Tier |
+| --- | --- | --- | --- | --- |
+| Makinesis | Random weakness, rolled on the d20: Fire, Ice, Elec or Force | 1 foe | 6 | 1 |
+| Tetrakinesis | Random weakness, rolled on the d20: Slash, Thrust or Bludgeon | 1 foe | 8 | 1 |
+| Axiakinesis | Random weakness, rolled on the d20: Light or Dark | 1 foe | 8 | 2 |
+| Thermakinesis | Random weakness, rolled on the d20: Fire or Ice | 1 foe | 8 | 2 |
+| Kairoskinesis | Random weakness, rolled on the d20: Elec or Force | 1 foe | 8 | 2 |
+| Pyrokinesis | Weakness to Fire | 1 foe | 12 | 3 |
+| Cryokinesis | Weakness to Ice | 1 foe | 12 | 3 |
+| Electrokinesis | Weakness to Elec | 1 foe | 12 | 3 |
+| Aerokinesis | Weakness to Force | 1 foe | 12 | 3 |
+| Photokinesis | Weakness to Light | 1 foe | 12 | 3 |
+| Skotokinesis | Weakness to Dark | 1 foe | 12 | 3 |
+| Xiphokinesis | Weakness to Slash | 1 foe | 12 | 3 |
+| Dorykinesis | Weakness to Thrust | 1 foe | 12 | 3 |
+| Rhopalokinesis | Weakness to Bludgeon | 1 foe | 12 | 3 |
+| Greater Pyrokinesis | Weakness to Fire on everyone inside | Foes in a circle 3 | 18 | 4 |
+| Greater Cryokinesis | Weakness to Ice on everyone inside | Foes in a circle 3 | 18 | 4 |
+| Greater Electrokinesis | Weakness to Elec on everyone inside | Foes in a circle 3 | 18 | 4 |
+| Greater Aerokinesis | Weakness to Force on everyone inside | Foes in a circle 3 | 18 | 4 |
+| Greater Photokinesis | Weakness to Light on everyone inside | Foes in a circle 3 | 18 | 4 |
+| Greater Skotokinesis | Weakness to Dark on everyone inside | Foes in a circle 3 | 18 | 4 |
+| Greater Xiphokinesis | Weakness to Slash on everyone inside | Foes in a circle 3 | 18 | 4 |
+| Greater Dorykinesis | Weakness to Thrust on everyone inside | Foes in a circle 3 | 18 | 4 |
+| Greater Rhopalokinesis | Weakness to Bludgeon on everyone inside | Foes in a circle 3 | 18 | 4 |
+
+The tier 3 and 4 names come from Greek: Skoto- is darkness, Xipho- a sword, Dory- a spear and Rhopalo- a club.
+
+### Weakness reading
+
+- **Always works,** with no roll. The GM tells the party what it shows, and the party knows it for the rest of the fight.
+- **A whole affinity chart** means every element affinity and every ailment affinity on the target's card.
+- Tarot Reading is Ranged, Hand Reading Melee, Astral Reading a circle 2, and Feng Shui Reading reaches the whole field. Each costs 1 icon, like any action.
+
+| Skill | Effect | Target | MP | Tier |
+| --- | --- | --- | --- | --- |
+| Tarot Reading | Reveals two of the target's element affinities that aren't neutral (Weak, Resist, Null, Repel or Drain), picked at random. If it has fewer, the GM reveals all of them and says so | 1 foe, Ranged | 3 | 1 |
+| Hand Reading | Reveals the target's whole affinity chart | 1 foe, Melee | 4 | 1 |
+| Astral Reading | Reveals every weakness of every foe inside, ailment weaknesses included | Foes in a circle 2 | 6 | 2 |
+| Feng Shui Reading | Reveals the whole affinity chart of every foe on the field | Every foe on the field | 12 | 3 |
+
+| Skill | Type | Target | Damage | Hits | MP | Extra | Tier |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Palm Strike | Bludgeon | 1 foe | 2d6 + St | 1 | 5 | When it hits, reveals the target's weaknesses | 1 |
+| Pressure Point | Thrust | 1 foe | 3d8 + St | 1 | 7 | When it hits, reveals the target's whole affinity chart | 2 |
+
+### Reading passives
+
+| Skill | Effect | Tier |
+| --- | --- | --- |
+| Auto Tarot Reading | The first time you enter the field in a fight, cast Tarot Reading for free on a foe of your choice | 2 |
+| Auto Feng Shui Reading | The first time you enter the field in a fight, cast Feng Shui Reading for free. Replaces Auto Tarot Reading | 4 |

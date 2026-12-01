@@ -88,6 +88,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
 
   if (!damaging) {
     if (extras.flags.mpDrain) return mpDrain(out, extras.flags.mpDrain, attacker, target, active, mode, line);
+    if (extras.flags.implant) return implant(out, extras.flags.implant, attacker, switches, mode, line);
     out.notes.push(skill.effect || skill.extra || 'No roll needed');
     return finish(out, mode);
   }
@@ -326,6 +327,44 @@ function mpDrain(out, rule, attacker, target, active, mode, line) {
   line('MP drain', `${diceText(dice)} + ${rule.stat}`, total);
   out.post.push({ gainMp: total });
   out.notes.push(`The target loses ${total} MP and you regain that much, if it hits.`);
+  return finish(out, mode);
+}
+
+/**
+ * Upper ends of the equal d20 bands for a random implant (Skills tab: Weakness implant):
+ * four elements 5/10/15/20, three 6/13/20, two 10/20.
+ */
+export function implantBands(n) {
+  return { 1: [20], 2: [10, 20], 3: [6, 13, 20], 4: [5, 10, 15, 20] }[n] || Array.from({ length: n }, (_, i) => Math.round(20 * (i + 1) / n));
+}
+
+/**
+ * Weakness implants: always land. A random one rolls d20 + the HP sacrificed; the element the player puts on top
+ * (switches.implantTop) takes the highest band, the others keep their listed order below it.
+ * switches.implantHp: HP lost before the roll (at most HP − 1, checked by the caller).
+ */
+function implant(out, rule, attacker, switches, mode, line) {
+  const after = el => `The target counts as Weak to ${el} until the end of your side's next round: neutral and Resist become Weak, Null, Repel and Drain don't change.`;
+  if (rule.elements.length === 1) {
+    out.notes.push(rule.area ? after(rule.elements[0]).replace('The target counts', 'Every foe inside counts') : after(rule.elements[0]));
+    return finish(out, mode);
+  }
+  const top = rule.elements.includes(switches.implantTop) ? switches.implantTop : rule.elements[rule.elements.length - 1];
+  const order = [...rule.elements.filter(e => e !== top), top];
+  const bands = implantBands(order.length);
+  const hp = Math.max(0, Math.floor(+switches.implantHp || 0));
+  out.reference.push(`d20${hp ? ` + ${hp} (HP sacrificed)` : ''}: ${order.map((e, i) => `${i ? bands[i - 1] + 1 : 1}–${bands[i]}${i === order.length - 1 ? '+' : ''} ${e}`).join(' · ')}`);
+  if (mode === 'plan') return finish(out, mode);
+  const nat = d20();
+  const total = nat + hp;
+  line('Implant', 'd20', nat);
+  if (hp) line('Implant', 'HP sacrificed', hp);
+  const idx = bands.findIndex(b => total <= b);
+  const el = order[idx === -1 ? order.length - 1 : idx];
+  line('Implant', `Total ${total}`, el);
+  out.implant = { element: el, natural: nat, total, hp };
+  if (hp) out.post.push({ loseHp: hp });
+  out.notes.push(after(el));
   return finish(out, mode);
 }
 

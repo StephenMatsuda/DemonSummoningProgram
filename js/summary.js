@@ -67,6 +67,10 @@ export function summarize(s, data = null) {
     const cure = /cure/i.test(s.effect || '') ? ' and cures its ailments' : '';
     if (s.heal.full) return `Heals ${targetPhrase(s) === 'all allies' || /every ally/i.test(s.effect) ? 'every ally on the field' : 'one ally'} to full HP${cure}.`;
     return `Heals ${/every ally/i.test(s.effect) ? 'every ally on the field' : 'one ally'} for ${s.heal.count}d${s.heal.size} + Ma${cure}.`;
+  } else if (x.flags.implant) {
+    const els = x.flags.implant.elements.map(e => e.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1');
+    const who = x.flags.implant.area ? 'every foe in a circle 3' : 'one foe';
+    return `Makes ${who} Weak to ${els}${x.flags.implant.elements.length > 1 ? ' (rolled on the d20, sacrifice HP to push it)' : ''} until the end of your side's next round. Not Null, Repel or Drain.`;
   } else {
     const stage = /^(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/.exec(s.effect || '');
     if (stage) {
@@ -97,6 +101,7 @@ export function summarize(s, data = null) {
   if (/above half (your|the target's) hp/i.test(s.damageText || '')) parts.push(/target/i.test(s.damageText) ? 'Stronger the healthier the target.' : 'Stronger the healthier you are.');
   if (x.flags.drainHp) parts.push(x.flags.drainMp ? 'Drains HP and MP.' : 'Heals you for the damage.');
   if (x.flags.mpDrain) parts.push('Drains MP from the target.');
+  if (x.flags.reads) parts.push(x.flags.reads === 'weaknesses' ? 'On a hit, reveals its weaknesses.' : 'On a hit, reveals its whole affinity chart.');
   if (x.flags.after) parts.push(`Gives you ${x.flags.after === 'charge' ? 'Charge' : 'Concentrate'} afterwards.`);
   // Hammer of Justice, Mania Bullet: a one-time weakness (Metaphor)
   { const w = /counts as Weak to (.+?) for the next/i.exec(s.extra || ''); if (w) parts.push(`Leaves it Weak to ${w[1].toLowerCase()} for the next hit.`); }
