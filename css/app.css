@@ -308,3 +308,10 @@ input, select { font: inherit; }
   background: var(--accent); color: #062019; border: none; border-radius: var(--radius);
   font: 700 15px var(--sans); cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
 }
+/* Skill panel: the foe's Ag and Lu, always in view, and the damage-type picker (Jian Qi, Absolute Wicker) */
+.foe-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.foe-stats label { display: flex; align-items: center; gap: 4px; }
+.field.tiny { width: 56px; padding: 6px 8px; text-align: center; }
+.type-pick button { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.15; }
+.type-pick button small { font-size: 10px; opacity: .75; font-weight: 400; }
+.type-pick button.on { background: var(--panel-2); box-shadow: inset 0 0 0 2px var(--accent); color: inherit; }

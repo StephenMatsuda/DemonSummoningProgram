@@ -59,10 +59,13 @@ function passiveSwitches(c, data, skill, target) {
   return passivesOf(c, data).flatMap(p => passiveEffects(p).mods).filter(m => m.kind === 'switch' && (!m.when || m.when(ctx)));
 }
 
+// The foe's Ag and Lu, remembered between skills while the app is open: the same foe usually takes several attacks.
+const lastFoe = { ag: undefined, lu: undefined };
+
 export function renderSkillPanel(el, { c, account, data, skillName, state, rulesText, onChange, onClose }) {
   const skill = skillName === 'Attack' ? data.skills.get('attack') : data.skills.get(skillName.toLowerCase());
   if (!skill) { el.innerHTML = `<div class="panel">Unknown skill: ${esc(skillName)}</div>`; return; }
-  state.target ??= { affinity: 'Neutral', defense: 0, ailments: [], ailmentAffinity: 'Neutral', hpState: 'above' };
+  state.target ??= { affinity: 'Neutral', defense: 0, ailments: [], ailmentAffinity: 'Neutral', hpState: 'above', ag: lastFoe.ag, lu: lastFoe.lu };
   state.switches ??= {};
   state.ally ??= c.id;
   const t = state.target;
@@ -77,6 +80,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const ownSwitches = own.mods.filter(m => m.kind === 'switch');
   const qiSwitches = isPassive ? [] : passiveSwitches(c, data, skill, t);
   const qiOn = qiSwitches.find(m => state.switches[`passive:${m.source}`]);
+  const convertOn = ownSwitches.find(m => m.convertTo && state.switches[`innate:${m.source}`]);
   const party = allCombatants(account);
 
   const plan = isPassive ? null : resolveSkill({ skill, attacker, target: cleanTarget(t), switches: state.switches, fieldMods, rulesText, mode: 'plan' });
@@ -102,12 +106,9 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const targetUi = offensive ? `
     <details class="targets" ${state.openTarget ? 'open' : ''}><summary class="label">Target</summary>
       <div class="col" style="margin-top:8px">
-        ${skill.damage ? `<div><div class="note">Affinity to ${esc(qiOn ? qiOn.affinityAs : skill.element || c.attackType || 'this')}</div>${seg('affinity', AFFS, t.affinity, ['Weak', '—', 'Res', 'Null', 'Rpl', 'Drn'])}</div>
+        ${skill.damage ? `<div><div class="note">Affinity to ${esc(qiOn ? qiOn.affinityAs : convertOn ? convertOn.convertTo : skill.element || c.attackType || 'this')}</div>${seg('affinity', AFFS, t.affinity, ['Weak', '—', 'Res', 'Null', 'Rpl', 'Drn'])}</div>
         <div><div class="note">Target's Defense stages</div>${seg('defense', [-2, -1, 0, 1, 2], t.defense, ['−2', '−1', '0', '+1', '+2'])}</div>` : ''}
         ${skill.kind === 'ailment' || /secondary|chance/i.test(skill.extra || '') || ['Fire', 'Ice', 'Elec'].includes(skill.element) ? `<div><div class="note">Target's affinity to the ailment</div>${seg('ailmentAffinity', ['Weak', 'Neutral', 'Resist', 'Null'], t.ailmentAffinity, ['Weak', '—', 'Res', 'Null'])}</div>` : ''}
-        <div class="row"><label class="note grow">Target Ag <input class="field small" type="number" inputmode="numeric" data-num="ag" value="${t.ag ?? ''}" placeholder="?"></label>
-          <label class="note grow">Target Lu <input class="field small" type="number" inputmode="numeric" data-num="lu" value="${t.lu ?? ''}" placeholder="?"></label></div>
-        <div class="note">Without Ag and Lu the app shows your totals and you compare at the table.</div>
         <div><div class="note">Target has</div><div class="chips">${TARGET_AILMENTS.map(a => `<button class="chip ${t.ailments.includes(a) ? 'on' : ''}" data-tail="${a}">${a}</button>`).join('')}</div></div>
         ${/target's hp/i.test(skill.damageText || '') ? `<div><div class="note">Target's HP</div>${seg('hpState', ['below', 'above', 'full'], t.hpState, ['≤ half', '> half', 'full'])}</div>` : ''}
       </div></details>` : '';
@@ -120,11 +121,33 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
       <label class="note">HP to sacrifice: +1 on the d20 each, and you keep at least 1 HP
         <input class="field small" type="number" inputmode="numeric" min="0" max="${Math.max(0, c.hp - 1)}" data-ihp value="${state.switches.implantHp || 0}"></label></div>` : '';
 
+  // The foe's Ag and Lu, always in view: they turn the to-hit, crit and ailment steps into exact numbers and odds
+  const foeUi = offensive ? `
+    <div class="foe-stats"><span class="label">Foe</span>
+      <label class="note">Ag <input class="field tiny" type="number" inputmode="numeric" data-num="ag" value="${t.ag ?? ''}" placeholder="?"></label>
+      <label class="note">Lu <input class="field tiny" type="number" inputmode="numeric" data-num="lu" value="${t.lu ?? ''}" placeholder="?"></label>
+      <span class="note dim">${t.ag == null || t.lu == null ? 'Fill in for exact odds' : 'Kept for your next skill'}</span></div>` : '';
+
+  // Damage type: skills and innates that change it (Jian Qi, Divine Jian Qi, Absolute Wicker, Absolute Purity) as a visible choice
+  const baseType = skill.basicAttack ? c.attackType : skill.element;
+  const typeOptions = [
+    ...qiSwitches.filter(m => m.affinityAs).map(m => ({ key: `passive:${m.source}`, el: m.affinityAs, src: `${m.source}, at range` })),
+    ...ownSwitches.filter(m => m.convertTo && (skill.kind === 'physical' || skill.basicAttack)).map(m => ({ key: `innate:${m.source}`, el: m.convertTo, src: m.source })),
+  ];
+  const typeOn = typeOptions.find(o => state.switches[o.key]);
+  const typeUi = typeOptions.length ? `
+    <div><div class="label">Damage type</div><div class="seg type-pick">
+      <button class="${typeOn ? '' : 'on'}" data-type="">${colorElements((baseType || '').toUpperCase())}<small>normal</small></button>
+      ${typeOptions.map(o => `<button class="${typeOn === o ? 'on' : ''}" data-type="${esc(o.key)}">${colorElements(o.el.toUpperCase())}<small>${esc(o.src)}</small></button>`).join('')}
+    </div></div>` : '';
+
+  const otherQi = qiSwitches.filter(m => !m.affinityAs);
+  const otherOwn = ownSwitches.filter(m => !m.convertTo);
   const relevantField = fieldMods.filter(m => offensive || heals || support);
-  const switchesUi = (ownSwitches.length || relevantField.length || qiSwitches.length) ? `
-    <details class="targets" ${state.openSwitches || qiSwitches.length ? 'open' : ''}><summary class="label">Situational</summary><div class="list" style="margin-top:8px">
-      ${qiSwitches.map(m => switchRow(`passive:${m.source}`, `${esc(m.label)} <span class="dim">(${esc(m.source)})</span>`, state.switches)).join('')}
-      ${ownSwitches.map(m => switchRow(`innate:${m.source}`, `${m.label}${m.count ? '' : ''} <span class="dim">(${esc(m.source)})</span>`, state.switches, m.count)).join('')}
+  const switchesUi = (otherOwn.length || relevantField.length || otherQi.length) ? `
+    <details class="targets" ${state.openSwitches ? 'open' : ''}><summary class="label">Situational</summary><div class="list" style="margin-top:8px">
+      ${otherQi.map(m => switchRow(`passive:${m.source}`, `${esc(m.label)} <span class="dim">(${esc(m.source)})</span>`, state.switches)).join('')}
+      ${otherOwn.map(m => switchRow(`innate:${m.source}`, `${m.label}${m.count ? '' : ''} <span class="dim">(${esc(m.source)})</span>`, state.switches, m.count)).join('')}
       ${relevantField.map(m => switchRow(`field:${m.source}`, esc(m.label), state.switches)).join('')}
     </div></details>` : '';
 
@@ -141,7 +164,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const weakLeft = wmp && state.result && landed ? (wmp.perHit ? landed : 1) - (state.result.weakTaps || 0) : 0;
   const weakUi = weakLeft > 0 ? `<button class="btn" data-weak>Hit a weakness: +${wmp.count}d${wmp.size} MP${wmp.perHit && landed > 1 ? ` (tap once per weakness hit, ${weakLeft} left)` : ''}</button>` : '';
 
-  el.innerHTML = `<div class="panel col skill-panel">${header}${reference}${targetUi}${implantUi}${switchesUi}${allyUi}
+  el.innerHTML = `<div class="panel col skill-panel">${header}${foeUi}${typeUi}${reference}${targetUi}${implantUi}${switchesUi}${allyUi}
     <button class="btn primary" data-use ${enough && !c.down ? '' : 'disabled'}>Use${cost ? ` (−${cost} MP)` : ''}</button>
     ${!enough ? `<div class="error">Not enough MP (${c.mp}/${cost}).</div>` : ''}${c.down ? '<div class="error">Down: can\'t act.</div>' : ''}
     ${state.result ? resultHtml(state.result) : ''}${weakUi}</div>`;
@@ -149,7 +172,8 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   // ---- wiring
   el.querySelector('[data-close]').onclick = onClose;
   el.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; t[k] = ['defense'].includes(k) ? +b.dataset.v : b.dataset.v; state.openTarget = true; rerender(); });
-  el.querySelectorAll('[data-num]').forEach(i => i.onchange = () => { const v = i.value === '' ? undefined : +i.value; t[i.dataset.num] = v; state.openTarget = true; rerender(); });
+  el.querySelectorAll('[data-num]').forEach(i => i.onchange = () => { const v = i.value === '' ? undefined : +i.value; t[i.dataset.num] = v; lastFoe[i.dataset.num] = v; rerender(); });
+  el.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { for (const o of typeOptions) delete state.switches[o.key]; if (b.dataset.type) state.switches[b.dataset.type] = true; rerender(); });
   el.querySelectorAll('[data-tail]').forEach(b => b.onclick = () => { const a = b.dataset.tail; t.ailments = t.ailments.includes(a) ? t.ailments.filter(x => x !== a) : [...t.ailments, a]; state.openTarget = true; rerender(); });
   el.querySelectorAll('[data-sw]').forEach(i => i.onchange = () => {
     // Only one Qi applies to an attack: turning one on turns the others off.

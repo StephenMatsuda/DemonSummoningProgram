@@ -90,7 +90,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     for (const a of out.ailments) {
       const sum = a.parts.reduce((s, p) => s + p.value, 0);
       const why = a.parts.map((p, i) => (i === 0 ? `${p.label} ${p.value}` : `${p.label} ${sign(p.value)}`)).join(', ');
-      out.reference.push(`${extras.flags.dedicatedRandom ? 'That ailment' : a.ailment}${allFoes ? ', for each foe' : ''}: d20 + ${sum} (${why}) against 10 + the foe's Lu${a.vs != null ? ` (${a.vs})` : ''}.${a.dot ? ` It deals ${a.dot}.` : ''}`);
+      out.reference.push(`${extras.flags.dedicatedRandom ? 'That ailment' : a.ailment}${allFoes ? ', for each foe' : ''}: d20 + ${sum} (${why}) against 10 + the foe's Lu${a.vs != null ? ` (${a.vs})` : ''}.${a.vs != null ? odds(a.vs - sum, null) : ''}${a.dot ? ` It deals ${a.dot}.` : ''}`);
     }
     out.reference.push("No to-hit roll and no damage. A foe Weak to the ailment always gets it, Resist gives −5, Null can't be affected.");
     return finish(out, mode);
@@ -189,7 +189,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (allFoes) ref.push('Everyone in the shape: roll to hit and damage separately for each foe.');
     // 2. To hit
     const hitWhy = hitParts.map((p, i) => (i === 0 ? `${p.label} ${p.value}` : `${p.label} ${sign(p.value)}`)).join(', ');
-    ref.push(`To hit${multi ? ', for each hit' : ''}: d20 + ${hitBonus} (${hitWhy}) against ${evasion != null ? `Evasion ${evasion}` : `${foe}'s Evasion (5 + its Ag)`}.`);
+    ref.push(`To hit${multi ? ', for each hit' : ''}: d20 + ${hitBonus} (${hitWhy}) against ${evasion != null ? `Evasion ${evasion}` : `${foe}'s Evasion (5 + its Ag)`}.${evasion != null ? odds(evasion - hitBonus, canCrit || instakill ? critFrom : null) : ''}`);
     // 3. Crit range
     const range = critFrom === 20 ? 'a 20' : `${critFrom}–20`;
     const critWhy = critParts.length ? ` (${critParts.map(p => `${p.label} +${p.value}`).join(', ')})` : '';
@@ -221,12 +221,13 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const what = s.random ? `A random ailment (d6: ${s.random.map((a, i) => `${i + 1} ${a}`).join(', ')})` : s.ailment;
       const when = s.eachHit ? ', for each hit that lands' : multi ? ', once if any hit lands' : ', if it hits';
       const dot = s.ailment === 'Burning' && s.dice ? ` Burning deals ${s.dice.count}d${s.dice.size} Fire each round.` : '';
-      ref.push(`${what}${when}: d20 + ${attacker.stats.Lu + (s.bonus || 0)} (Lu ${attacker.stats.Lu}${chance}) against 10 + ${foe}'s Lu${target.lu != null ? ` (${10 + target.lu})` : ''}.${dot}`);
+      ref.push(`${what}${when}: d20 + ${attacker.stats.Lu + (s.bonus || 0)} (Lu ${attacker.stats.Lu}${chance}) against 10 + ${foe}'s Lu${target.lu != null ? ` (${10 + target.lu})` : ''}.${target.lu != null ? odds(10 + target.lu - attacker.stats.Lu - (s.bonus || 0), null) : ''}${dot}`);
     }
     if (extras.flags.deathRoll) {
       const d = extras.flags.deathRoll;
       ref.push(`If it hits, roll another d20: on ${d.natural ? 'a 20' : `${d.from}+`} it kills outright${d.lu ? ', widened by 1 for every 3 Lu you have over the target' : ''}. A boss spends a Death Ward instead.`);
     }
+    if (convert) ref.push(`${convert.source}: this hit counts as ${element} in every way: the foe's ${element} affinity, ${element} Pleroma, Concentrate instead of Charge${['Light', 'Dark'].includes(element) ? ', and the Light and Dark instakill rule' : ''}. It keeps its dice + St, so it can still crit.`);
     if (qi) ref.push(`Used at range (${qi.source}): the target's ${hitAs} affinity applies${qi.instakill ? ', and so does the Light and Dark instakill rule' : ''}. Everything else stays physical.`);
   }
   if (mode === 'plan') return finish(out, mode);
@@ -315,6 +316,19 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
 }
 
 const times = n => (n === 1 ? 'once' : n === 2 ? 'twice' : n === 3 ? 'three times' : `${n} times`);
+/**
+ * " You need 7+ on the d20 (70%)." `need` is the lowest d20 that reaches the target number; `autoFrom` is where the
+ * crit range starts (those always hit), or null. There are no automatic misses (Core Rules: Sure hits).
+ */
+function odds(need, autoFrom) {
+  let n = 0;
+  for (let d = 1; d <= 20; d++) if (d >= need || (autoFrom != null && d >= autoFrom)) n++;
+  if (n === 20) return ' Any d20 does it (100%).';
+  if (n === 0) return " Even a 20 isn't enough (0%).";
+  const from = autoFrom != null && need > autoFrom ? autoFrom : Math.max(1, need);
+  const onlyCrit = autoFrom != null && need > 20;
+  return onlyCrit ? ` Only the crit range does it: ${from}+ (${n * 5}%).` : ` You need ${from}+ on the d20 (${n * 5}%).`;
+}
 /** Where a random-target skill's hits go: physical ones to adjacent foes, others inside the skill's shape. */
 function randomWhere(skill) {
   if (!(skill.random || /random/i.test(skill.target || ''))) return '';
