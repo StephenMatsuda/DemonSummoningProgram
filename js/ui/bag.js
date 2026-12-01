@@ -2,7 +2,7 @@
 // Tapping an item shows its details; using it rolls it and removes it from the bag.
 
 import { mount, html, raw, esc, dialog, toast, colorElements, skillName } from './dom.js';
-import { bagCount, allCombatants, maxHp, maxMp } from '../model.js';
+import { bagCount, cleanBag, allCombatants, maxHp, maxMp } from '../model.js';
 import { itemEffect, useItem } from '../apply.js';
 import { findItem, useEssence } from '../essences.js';
 import { unlockFor } from '../commands.js';
@@ -24,6 +24,8 @@ export function showBag({ account, data, save, onBack }) {
   let first = true;
   const render = () => {
     const keepScroll = !first; first = false;
+    // Repairs counts broken by an old bug (using an item that was already gone left NaN behind)
+    if (cleanBag(account)) save();
     const entries = Object.entries(account.bag.items).filter(([, n]) => n > 0).sort((a, b) => a[0].localeCompare(b[0]));
     const openItem = view.open ? findItem(data, view.open) : null;
     const essence = openItem?.essence || null;
@@ -35,9 +37,11 @@ export function showBag({ account, data, save, onBack }) {
     if (!party.some(p => p.id === view.target)) view.target = party[0]?.id || account.character.id;
     const needsTarget = !!essence || (eff && !eff.shard);
     const target = party.find(p => p.id === view.target);
+    // How many of the open item are still in the bag: the panel stays open after the last one is used, to show what it did
+    const left = () => (account.bag.items[view.open] > 0 ? account.bag.items[view.open] : 0);
     // Takes the used item out of the bag
     const usedUp = () => {
-      account.bag.items[view.open] -= 1; if (account.bag.items[view.open] <= 0) delete account.bag.items[view.open];
+      account.bag.items[view.open] = left() - 1; if (account.bag.items[view.open] <= 0) delete account.bag.items[view.open];
       // A Psy or Nuclear skill learned from an essence unlocks that element for this account
       if (essence?.kind === 'skill') unlockFor(account, { skills: [essence.target] }, data);
     };
@@ -50,7 +54,7 @@ export function showBag({ account, data, save, onBack }) {
           <div class="row" style="justify-content:space-between"><b class="mono">${openItem.name}</b><span class="note">${openItem.lootOnly ? 'Loot only' : `${openItem.price?.toLocaleString()} Macca`}</span></div>
           <div>${raw(colorElements(itemText(openItem, data)))}</div>
           ${needsTarget ? raw(`<div><div class="note">Who gets it</div><div class="chips">${party.map(p => `<button class="chip ${view.target === p.id ? 'on' : ''}" data-act="target" data-id="${p.id}">${esc(p.name)} <span class="dim">${p.hp}/${maxHp(p, data)}</span></button>`).join('')}</div></div>`) : ''}
-          ${view.replacing ? raw(`<p>${esc(target.name)}'s slots are full. Pick a skill to replace, or Cancel.</p><div class="list">${target.skills.map(n => `<button class="btn skill-option" data-act="replace" data-n="${esc(n)}"><span>${skillName(n, data)}</span><small>replace</small></button>`).join('')}</div><button class="btn" data-act="cancelReplace">Cancel</button>`) : needsTarget && !target ? raw('<div class="note">You have no demon to use it on.</div>') : raw('<button class="btn primary" data-act="use">Use</button>')}
+          ${view.replacing ? raw(`<p>${esc(target.name)}'s slots are full. Pick a skill to replace, or Cancel.</p><div class="list">${target.skills.map(n => `<button class="btn skill-option" data-act="replace" data-n="${esc(n)}"><span>${skillName(n, data)}</span><small>replace</small></button>`).join('')}</div><button class="btn" data-act="cancelReplace">Cancel</button>`) : !left() ? raw('<div class="note">None left in the bag.</div>') : needsTarget && !target ? raw('<div class="note">You have no demon to use it on.</div>') : raw('<button class="btn primary" data-act="use">Use</button>')}
           ${view.result ? raw(`<div class="result">${view.result.map(l => `<div class="applied">✓ ${esc(l)}</div>`).join('')}</div>`) : ''}
         </div>`) : ''}
       </div>`, {
@@ -61,6 +65,7 @@ export function showBag({ account, data, save, onBack }) {
         const warn = essence?.kind === 'affinity' ? ' Your current affinities are replaced.' : '';
         const ok = await dialog({ title: `Use ${openItem.name}?`, body: `<p>${needsTarget ? `On ${esc(target.name)}. ` : ''}It's removed from the bag.${warn}</p>`, buttons: [{ label: 'Cancel', value: false }, { label: 'Use', value: true, primary: true }] });
         if (!ok) return;
+        if (!left()) { render(); return; } // used up meanwhile (a second tap)
         const res = essence ? useEssence(openItem, target, data) : useItem(openItem, needsTarget ? target : null, data);
         if (res.full) { view.replacing = true; view.result = null; render(); return; }
         if (res.blocked) { view.result = res.lines; render(); return; }
@@ -70,6 +75,7 @@ export function showBag({ account, data, save, onBack }) {
         toast(`${openItem.name} used.`);
       },
       replace: el => {
+        if (!left()) { view.replacing = false; render(); return; }
         const res = useEssence(openItem, target, data, el.dataset.n);
         view.replacing = false;
         if (res.blocked || res.full) { view.result = res.lines; render(); return; }

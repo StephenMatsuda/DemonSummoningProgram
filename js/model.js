@@ -150,7 +150,17 @@ export function createAccount(name, character) {
 }
 
 export function bagCount(account) {
-  return Object.values(account.bag.items).reduce((s, n) => s + n, 0);
+  return Object.values(account.bag.items).reduce((s, n) => s + (n > 0 ? n : 0), 0);
+}
+
+/** Drops bag entries that aren't a positive count (NaN or 0). Returns whether anything changed. */
+export function cleanBag(account) {
+  let changed = false;
+  for (const [k, n] of Object.entries(account.bag.items)) {
+    if (!(n > 0) || !Number.isFinite(n)) { delete account.bag.items[k]; changed = true; }
+    else if (!Number.isInteger(n)) { account.bag.items[k] = Math.floor(n); changed = true; }
+  }
+  return changed;
 }
 
 export function allCombatants(account) {

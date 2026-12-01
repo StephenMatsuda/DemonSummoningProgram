@@ -9,7 +9,7 @@
 //   /msg "player" text                      /players                     /help
 //   /deleteaccount "player"   (admin screen asks first, then the mailbox moves the account to its Deleted tab)
 
-import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount } from './model.js';
+import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount, cleanBag } from './model.js';
 import { rest, changeHp, changeMp } from './apply.js';
 import { levelUpDemon } from './levelup.js';
 import { parseEssence } from './essences.js';
@@ -310,6 +310,7 @@ export function applyCommand(account, text, data) {
       break;
     }
     case 'item': {
+      cleanBag(account);
       const room = account.bag.capacity - bagCount(account);
       const n = Math.min(room, args.n);
       if (n > 0) account.bag.items[args.item] = (account.bag.items[args.item] || 0) + n;
@@ -317,6 +318,7 @@ export function applyCommand(account, text, data) {
       break;
     }
     case 'take': {
+      cleanBag(account);
       const have = account.bag.items[args.item] || 0;
       const n = Math.min(have, args.n);
       if (n) { account.bag.items[args.item] = have - n; if (!account.bag.items[args.item]) delete account.bag.items[args.item]; }
