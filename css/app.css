@@ -344,3 +344,11 @@ body.sheet-open { overflow: hidden; }
 .cond-info-row { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
 .cond-info-row.lit { border-color: var(--accent); }
 .cond-info-row > div { margin-top: 2px; }
+
+/* ---------- element box info (tap an affinity) ---------- */
+button.el-box { color: inherit; font: inherit; cursor: pointer; }
+.el-box.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.aff-now { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; font-size: 15px; }
+.aff-table { display: flex; flex-direction: column; gap: 4px; }
+.aff-row { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 8px; align-items: baseline; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.aff-row.on { border-color: var(--accent); background: var(--accent-soft); }

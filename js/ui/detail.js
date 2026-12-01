@@ -5,7 +5,7 @@
 import { reachOf } from '../engine/reach.js';
 import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName } from './dom.js';
 import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
-import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT } from '../rules/constants.js';
+import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT, ELEMENTAL_AILMENTS } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
 import { renderSkillPanel } from './skillpanel.js';
 import { checkBonuses, rollCheck, CHECK_TARGETS } from '../engine/oocheck.js';
@@ -56,8 +56,8 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           <div class="stats">${raw(STATS.map(s => `<button class="stat ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}"><span class="label">${s}</span><b>${c.stats[s]}</b></button>`).join(''))}</div>
         </div>
 
-        <div class="el-bar">${raw([...barEls, ...hiddenSlots].map(e => e ? `<div class="el-box ${aff[e].toLowerCase()}" title="${e}: ${aff[e]}">
-          <span class="el-name">${elIcon(e)}</span><span class="el-aff">${AFF_SHORT[aff[e]]}</span></div>` : '<div class="el-box reserve" aria-hidden="true"></div>').join(''))}</div>
+        <div class="el-bar">${raw([...barEls, ...hiddenSlots].map(e => e ? `<button class="el-box ${aff[e].toLowerCase()} ${view.mode === 'el' && view.el === e ? 'on' : ''}" data-act="el" data-e="${e}" aria-label="${e}: ${aff[e]}. Tap for what it means">
+          <span class="el-name">${elIcon(e)}</span><span class="el-aff">${AFF_SHORT[aff[e]]}</span></button>` : '<div class="el-box reserve" aria-hidden="true"></div>').join(''))}</div>
 
         <div class="panel innate">
           <div class="label">Innate skill</div>
@@ -76,9 +76,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
 
         ${raw(grid())}
         ${view.mode !== 'grid' ? raw(`<div class="sheet-back" data-act="closeSheet" aria-hidden="true"></div>
-          <div class="sheet" role="dialog" aria-modal="true" aria-label="${view.mode === 'skill' ? esc(view.skill) : `${view.stat} check`}">
+          <div class="sheet" role="dialog" aria-modal="true" aria-label="${view.mode === 'skill' ? esc(view.skill) : view.mode === 'el' ? `${view.el} affinity` : `${view.stat} check`}">
             <div class="sheet-grip" data-act="closeSheet" aria-hidden="true"></div>
-            <div id="lower">${view.mode === 'stat' ? statPanel() : ''}</div>
+            <div id="lower">${view.mode === 'stat' ? statPanel() : view.mode === 'el' ? elPanel(aff) : ''}</div>
           </div>`) : ''}
       </div>`, actions, { keepScroll });
     // The skill or check panel is a layer over the screen: the page behind keeps its place and doesn't scroll
@@ -91,7 +91,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       });
     }
     // Re-rendering rebuilds the sheet: put it back where the player had scrolled it (after its content is in)
-    const sheetKey = view.mode === 'grid' ? null : `${view.mode}:${view.skill || view.stat}`;
+    const sheetKey = view.mode === 'grid' ? null : `${view.mode}:${view.mode === 'el' ? view.el : view.skill || view.stat}`;
     const sheet = document.querySelector('.sheet');
     if (sheetKey !== lastSheet.key) lastSheet.y = 0;
     lastSheet.key = sheetKey;
@@ -161,6 +161,28 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     </div>`;
   };
 
+  // Tapping an element box: what this affinity does when that element hits, from the rules' Affinity table
+  const elPanel = aff => {
+    const e = view.el, a = aff[e] || 'Neutral';
+    const info = data.affinityInfo || new Map();
+    const row = info.get(a);
+    const E = e.toUpperCase();
+    const notes = [];
+    if (['Slash', 'Thrust', 'Bludgeon'].includes(e) && info.physical) notes.push(info.physical);
+    if (['Light', 'Dark'].includes(e) && info.lightDark) notes.push(info.lightDark);
+    const ailment = Object.entries(ELEMENTAL_AILMENTS).find(([, el]) => el === e)?.[0];
+    if (ailment) notes.push(`${E} spells can inflict ${ailment}. "More" under Conditions says what it does.`);
+    if (['Resist', 'Null', 'Drain'].includes(a) && info.pierce) notes.push(info.pierce);
+    return `<div class="panel col skill-panel">
+      <div class="row" style="justify-content:space-between"><b class="mono">${elIcon(e)} ${colorElements(E)} · ${a}</b><button class="btn mini" data-act="closeSheet" aria-label="Close">✕</button></div>
+      ${row ? `<div>When ${/^[AEIOU]/.test(E) ? 'an' : 'a'} ${colorElements(E)} hit lands on ${esc(c.name)}:</div>
+      <div class="aff-now"><div><span class="label">Damage</span> ${esc(row.damage)}</div><div><span class="label">Attacker's Press Turn</span> ${esc(row.pressTurn)}</div></div>` : ''}
+      ${notes.map(n => `<div class="note">${colorElements(n)}</div>`).join('')}
+      <div class="label" style="margin-top:6px">Every affinity</div>
+      <div class="aff-table">${[...info.entries()].map(([k, v]) => `<div class="aff-row ${k === a ? 'on' : ''}"><b>${k}</b><span>${esc(v.damage)}</span><span class="dim">${esc(v.pressTurn)}</span></div>`).join('')}</div>
+    </div>`;
+  };
+
   const askNumber = async (label, current, max) => {
     const v = await dialog({ title: `Set ${label}`, body: `<input id="num-in" class="field" type="number" inputmode="numeric" min="0" max="${max}" value="${current}">`, buttons: [{ label: 'Cancel', value: null }, { label: 'Set', value: 'ok', primary: true }] });
     if (v !== 'ok') return null;
@@ -189,6 +211,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     pic: () => pickImage(c, () => { save(); render(); }),
     stat: el => { view.mode = view.mode === 'stat' && view.stat === el.dataset.s ? 'grid' : 'stat'; view.stat = el.dataset.s; view.check.result = null; render(); },
     closeStat: () => { view.mode = 'grid'; render(); },
+    el: el => { const e = el.dataset.e; view.mode = view.mode === 'el' && view.el === e ? 'grid' : 'el'; view.el = e; render(); },
     checkOn: el => { view.check.on[el.dataset.k] = el.checked; render(); },
     tn: el => { view.check.tn = +el.dataset.n; render(); },
     rollCheck: () => {
