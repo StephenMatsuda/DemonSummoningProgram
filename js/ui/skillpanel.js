@@ -106,7 +106,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
 
   // Random weakness implants (Skills tab): pick the element for the top band, and HP to add to the d20
   const imp = skillExtras(skill).flags.implant;
-  const implantUi = imp && imp.elements.length > 1 ? `
+  const implantUi = imp?.random ? `
     <div class="col"><div class="note">Top of the d20: the element you want</div>
       <div class="seg">${imp.elements.map(e => `<button class="${(state.switches.implantTop || imp.elements[imp.elements.length - 1]) === e ? 'on' : ''}" data-itop="${e}">${colorElements(e)}</button>`).join('')}</div>
       <label class="note">HP to sacrifice: +1 on the d20 each, and you keep at least 1 HP

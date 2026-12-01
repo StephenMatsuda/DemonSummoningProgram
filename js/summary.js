@@ -68,9 +68,11 @@ export function summarize(s, data = null) {
     if (s.heal.full) return `Heals ${targetPhrase(s) === 'all allies' || /every ally/i.test(s.effect) ? 'every ally on the field' : 'one ally'} to full HP${cure}.`;
     return `Heals ${/every ally/i.test(s.effect) ? 'every ally on the field' : 'one ally'} for ${s.heal.count}d${s.heal.size} + Ma${cure}.`;
   } else if (x.flags.implant) {
-    const els = x.flags.implant.elements.map(e => e.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1');
-    const who = x.flags.implant.area ? 'every foe in a circle 3' : 'one foe';
-    return `Makes ${who} Weak to ${els}${x.flags.implant.elements.length > 1 ? ' (rolled on the d20, sacrifice HP to push it)' : ''} until the end of your side's next round. Not Null, Repel or Drain.`;
+    const imp = x.flags.implant;
+    if (imp.pick) return "Makes one foe Weak to an element you pick, for every hit of it until the end of the current round. Not Null, Repel or Drain.";
+    const els = imp.elements.map(e => e.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1');
+    const who = imp.area ? 'every foe in a circle 3' : 'one foe';
+    return `Makes ${who} Weak to ${els}${imp.random ? ' (rolled on the d20, sacrifice HP to push it)' : ''} for the next hit of it. Not Null, Repel or Drain.`;
   } else {
     const stage = /^(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/.exec(s.effect || '');
     if (stage) {

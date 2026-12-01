@@ -221,7 +221,7 @@ Breaks and Walls come from Persona, Spirit Drain from SMT and Lost Wall from Met
 | --- | --- | --- | --- | --- |
 | Fire / Ice / Elec / Force / Light / Dark Break | The target's Resist to that element counts as neutral. Null, Repel and Drain still work | 1 foe | 4 | 2 |
 | Fire / Ice / Elec / Force / Light / Dark Wall | Raises the ally's affinity to that element one step: Weak becomes neutral, neutral becomes Resist. Null, Repel and Drain don't change | 1 ally | 4 | 2 |
-| Lost Wall | Pick Fire, Ice, Elec, Force, Light or Dark. The target counts as Weak to it for the next hit of that element, until the end of your side's next round. Null, Repel and Drain still work | 1 foe | 8 | 3 |
+| Lost Wall | Pick Fire, Ice, Elec, Force, Light or Dark. The target counts as Weak to it for the next hit of that element, until the end of your side's next round. It works on a Null too: the Null becomes Weak. Repel and Drain still work | 1 foe | 8 | 3 |
 | Spirit Drain | Almighty. Rolls to hit like magic. The target loses 1d6 + Ma MP and you regain that much. Deals no HP damage | 1 foe | 2 | 1 |
 
 - A Break on a target with a matching Wall removes the Wall instead.
@@ -456,39 +456,42 @@ Two playstyles that work in any fight. Implants make a foe Weak and suit Vi buil
 
 ### Weakness implant
 
-- **Lands without a roll,** like a debuff. Until the end of your side's next round, the target counts as Weak to the implanted element: every hit of that element on it, from anyone, works like a weakness hit, Press Turn included.
-- **What it replaces:** a neutral or Resist affinity becomes Weak. Null, Repel and Drain don't change.
+- **Lands without a roll,** like a debuff. The target counts as Weak to the implanted element for the next hit of that element, from anyone, as long as it comes before the end of your side's next round. That hit works like any weakness hit, Press Turn included. Pankinesis is the exception: it lasts for every hit until the end of the current round.
+- **What it replaces:** a neutral or Resist affinity becomes Weak. Null, Repel and Drain don't change. Lost Wall (Breaks and Walls) also turns a Null into Weak.
 - **Random implants** split the d20 into equal bands, one per element: four elements 1–5, 6–10, 11–15, 16–20; three elements 1–6, 7–13, 14–20; two elements 1–10, 11–20. Before rolling, you choose which element goes in which band, so the one you want sits at the top.
 - **Sacrificing HP:** before the roll, you can lose any amount of HP, as long as you keep at least 1. Each HP lost adds +1 to the d20, and a total above 20 counts as the top band. Vi adds nothing to the roll itself.
-- **Reach:** single-target implants reach any foe on the field, like debuffs. Greater implants are a circle 3 and, like every AoE, catch allies inside too.
+- **Reach:** single-target implants reach any foe on the field, like debuffs. Greater implants are a circle 3 and, like every AoE, catch allies inside too: each one inside is Weak for its own next hit of that element.
 
 | Skill | Effect | Target | MP | Tier |
 | --- | --- | --- | --- | --- |
-| Makinesis | Random weakness, rolled on the d20: Fire, Ice, Elec or Force | 1 foe | 6 | 1 |
-| Tetrakinesis | Random weakness, rolled on the d20: Slash, Thrust or Bludgeon | 1 foe | 8 | 1 |
-| Axiakinesis | Random weakness, rolled on the d20: Light or Dark | 1 foe | 8 | 2 |
-| Thermakinesis | Random weakness, rolled on the d20: Fire or Ice | 1 foe | 8 | 2 |
-| Kairoskinesis | Random weakness, rolled on the d20: Elec or Force | 1 foe | 8 | 2 |
-| Pyrokinesis | Weakness to Fire | 1 foe | 12 | 3 |
-| Cryokinesis | Weakness to Ice | 1 foe | 12 | 3 |
-| Electrokinesis | Weakness to Elec | 1 foe | 12 | 3 |
-| Aerokinesis | Weakness to Force | 1 foe | 12 | 3 |
-| Photokinesis | Weakness to Light | 1 foe | 12 | 3 |
-| Skotokinesis | Weakness to Dark | 1 foe | 12 | 3 |
-| Xiphokinesis | Weakness to Slash | 1 foe | 12 | 3 |
-| Dorykinesis | Weakness to Thrust | 1 foe | 12 | 3 |
-| Rhopalokinesis | Weakness to Bludgeon | 1 foe | 12 | 3 |
-| Greater Pyrokinesis | Weakness to Fire on everyone inside | Foes in a circle 3 | 18 | 4 |
-| Greater Cryokinesis | Weakness to Ice on everyone inside | Foes in a circle 3 | 18 | 4 |
-| Greater Electrokinesis | Weakness to Elec on everyone inside | Foes in a circle 3 | 18 | 4 |
-| Greater Aerokinesis | Weakness to Force on everyone inside | Foes in a circle 3 | 18 | 4 |
-| Greater Photokinesis | Weakness to Light on everyone inside | Foes in a circle 3 | 18 | 4 |
-| Greater Skotokinesis | Weakness to Dark on everyone inside | Foes in a circle 3 | 18 | 4 |
-| Greater Xiphokinesis | Weakness to Slash on everyone inside | Foes in a circle 3 | 18 | 4 |
-| Greater Dorykinesis | Weakness to Thrust on everyone inside | Foes in a circle 3 | 18 | 4 |
-| Greater Rhopalokinesis | Weakness to Bludgeon on everyone inside | Foes in a circle 3 | 18 | 4 |
+| Makinesis | Random weakness, rolled on the d20: Fire, Ice, Elec or Force | 1 foe | 3 | 1 |
+| Tetrakinesis | Random weakness, rolled on the d20: Slash, Thrust or Bludgeon | 1 foe | 4 | 1 |
+| Axiakinesis | Random weakness, rolled on the d20: Light or Dark | 1 foe | 4 | 2 |
+| Thermakinesis | Random weakness, rolled on the d20: Fire or Ice | 1 foe | 4 | 2 |
+| Kairoskinesis | Random weakness, rolled on the d20: Elec or Force | 1 foe | 4 | 2 |
+| Pyrokinesis | Weakness to Fire | 1 foe | 6 | 3 |
+| Cryokinesis | Weakness to Ice | 1 foe | 6 | 3 |
+| Electrokinesis | Weakness to Elec | 1 foe | 6 | 3 |
+| Aerokinesis | Weakness to Force | 1 foe | 6 | 3 |
+| Photokinesis | Weakness to Light | 1 foe | 6 | 3 |
+| Skotokinesis | Weakness to Dark | 1 foe | 6 | 3 |
+| Xiphokinesis | Weakness to Slash | 1 foe | 6 | 3 |
+| Dorykinesis | Weakness to Thrust | 1 foe | 6 | 3 |
+| Rhopalokinesis | Weakness to Bludgeon | 1 foe | 6 | 3 |
+| Greater Pyrokinesis | Weakness to Fire on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Greater Cryokinesis | Weakness to Ice on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Greater Electrokinesis | Weakness to Elec on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Greater Aerokinesis | Weakness to Force on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Greater Photokinesis | Weakness to Light on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Greater Skotokinesis | Weakness to Dark on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Greater Xiphokinesis | Weakness to Slash on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Greater Dorykinesis | Weakness to Thrust on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Greater Rhopalokinesis | Weakness to Bludgeon on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Pankinesis | Weakness to an element you pick: Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light or Dark. It lasts for every hit of that element until the end of the current round | 1 foe | 20 | 4 |
 
-The tier 3 and 4 names come from Greek: Skoto- is darkness, Xipho- a sword, Dory- a spear and Rhopalo- a club.
+**Why one hit:** a weakness hit flips an icon instead of spending it, so a weakness that lasted two rounds would give a party of four about 14 weak hits for one icon. A one-hit implant pays back its own icon and adds one doubled hit. Pankinesis, lasting the current round, turns about 6 hits of a four-player round into weak hits: about twice the damage on that foe for that round.
+
+The tier 3 and 4 names come from Greek: Skoto- is darkness, Xipho- a sword, Dory- a spear, Rhopalo- a club and Pan- all.
 
 ### Weakness reading
 

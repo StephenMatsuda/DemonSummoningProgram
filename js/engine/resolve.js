@@ -344,9 +344,13 @@ export function implantBands(n) {
  * switches.implantHp: HP lost before the roll (at most HP − 1, checked by the caller).
  */
 function implant(out, rule, attacker, switches, mode, line) {
-  const after = el => `The target counts as Weak to ${el} until the end of your side's next round: neutral and Resist become Weak, Null, Repel and Drain don't change.`;
-  if (rule.elements.length === 1) {
-    out.notes.push(rule.area ? after(rule.elements[0]).replace('The target counts', 'Every foe inside counts') : after(rule.elements[0]));
+  const after = el => `The target counts as Weak to ${el} for the next ${el} hit on it, until the end of your side's next round: neutral and Resist become Weak, Null, Repel and Drain don't change.`;
+  if (rule.pick) {
+    out.notes.push("Pick an element: the target counts as Weak to it for every hit of that element until the end of the current round. Neutral and Resist become Weak; Null, Repel and Drain don't change.");
+    return finish(out, mode);
+  }
+  if (!rule.random) {
+    out.notes.push(rule.area ? after(rule.elements[0]).replace('The target counts', 'Every foe inside counts').replace('on it', 'on it') : after(rule.elements[0]));
     return finish(out, mode);
   }
   const top = rule.elements.includes(switches.implantTop) ? switches.implantTop : rule.elements[rule.elements.length - 1];
