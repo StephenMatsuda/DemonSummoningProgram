@@ -108,13 +108,18 @@ export function passiveEffects(skill) {
     }
     return out;
   }
-  // Qi: single-target melee skills of one physical type used at range, hitting another affinity.
-  if ((m = /^Your single-target melee (Slash|Thrust|Bludgeon) skills, and your basic attack if it's \1, can be used at range\. Used at range, the hit deals (Force|Light|Dark) damage/.exec(effect))) {
-    const type = m[1], as = m[2];
+  // Qi: single-target melee skills of one physical type used at range, hitting another affinity. Since 1 Dec also the
+  // skills of that type that hit random adjacent foes: at range their hits go to random foes the user can see.
+  if ((m = /^Your single-target melee (Slash|Thrust|Bludgeon) skills, (your \1 skills that hit random adjacent foes, )?and your basic attack if it's \1, can be used at range\. Used at range, the hit deals (Force|Light|Dark) damage/.exec(effect))) {
+    const type = m[1], random = !!m[2], as = m[3];
     out.mods.push({
       source: name, kind: 'switch', label: `Use it at range: ${as} damage`, affinityAs: as,
       instakill: as === 'Light' || as === 'Dark',
-      when: ctx => ctx.element === type && isPhysicalHit(ctx) && !ctx.ranged && /^1 foe$/i.test(ctx.basicAttack ? '1 foe' : (ctx.skill.target || '')),
+      when: ctx => {
+        if (ctx.element !== type || !isPhysicalHit(ctx) || ctx.ranged) return false;
+        const t = ctx.basicAttack ? '1 foe' : (ctx.skill.target || '');
+        return /^1 foe$/i.test(t) || (random && /random foe/i.test(t));
+      },
     });
     return out;
   }

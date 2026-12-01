@@ -183,9 +183,9 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (!hitsInfo.fixed) {
       const h = hitsInfo;
       const range = [h.min ? `at least ${h.min}` : '', h.max ? `at most ${h.max}` : ''].filter(Boolean).join(', ');
-      ref.push(`Hits: roll 1d${h.die}${h.plus ? ` + ${h.plus}` : ''}${range ? ` (${range})` : ''}. That's how many hits you make.${randomWhere(skill)}`);
-    } else if (hitsInfo.fixed > 1) ref.push(`Hits: ${hitsInfo.fixed}.${randomWhere(skill)}`);
-    else if (skill.random || /random/i.test(skill.target || '')) ref.push(`Target:${randomWhere(skill)}`);
+      ref.push(`Hits: roll 1d${h.die}${h.plus ? ` + ${h.plus}` : ''}${range ? ` (${range})` : ''}. That's how many hits you make.${randomWhere(skill, qi)}`);
+    } else if (hitsInfo.fixed > 1) ref.push(`Hits: ${hitsInfo.fixed}.${randomWhere(skill, qi)}`);
+    else if (skill.random || /random/i.test(skill.target || '')) ref.push(`Target:${randomWhere(skill, qi)}`);
     if (allFoes) ref.push('Everyone in the shape: roll to hit and damage separately for each foe.');
     // 2. To hit
     const hitWhy = hitParts.map((p, i) => (i === 0 ? `${p.label} ${p.value}` : `${p.label} ${sign(p.value)}`)).join(', ');
@@ -340,9 +340,9 @@ function odds(need, autoFrom) {
   return onlyCrit ? ` Only the crit range does it: ${from}+ (${n * 5}%).` : ` You need ${from}+ on the d20 (${n * 5}%).`;
 }
 /** Where a random-target skill's hits go: physical ones to adjacent foes, others inside the skill's shape. */
-function randomWhere(skill) {
+function randomWhere(skill, qi = null) {
   if (!(skill.random || /random/i.test(skill.target || ''))) return '';
-  if (skill.gun) return ' Each hit goes to a random foe you can see.';
+  if (skill.gun || qi) return ' Each hit goes to a random foe you can see.';
   return skill.kind === 'physical' ? ' Each hit goes to a random adjacent foe.' : ' Each hit goes to a random foe inside the shape.';
 }
 

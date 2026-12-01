@@ -384,8 +384,8 @@ Qi lets a melee fighter strike from a distance. A combatant can hold several Qi 
 
 | Skill | Effect | Tier |
 | --- | --- | --- |
-| Jian Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, crits, Charge, Slash Pleroma) | 2 |
-| Divine Jian Qi | Your single-target melee Slash skills, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Charge, Slash Pleroma). You can hold it next to Jian Qi | 2 |
+| Jian Qi | Your single-target melee Slash skills, your Slash skills that hit random adjacent foes, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, crits, Charge, Slash Pleroma). Used at range, a random-target skill sends each hit to a random foe you can see | 2 |
+| Divine Jian Qi | Your single-target melee Slash skills, your Slash skills that hit random adjacent foes, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Charge, Slash Pleroma). Used at range, a random-target skill sends each hit to a random foe you can see. You can hold it next to Jian Qi | 2 |
 
 ### Heavy Weight (homebrew)
 

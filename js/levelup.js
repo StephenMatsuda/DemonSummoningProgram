@@ -235,7 +235,7 @@ function attackElements(c, owned) {
 
 /** Passives that would do nothing for this character: Qi and Heavy Weight without the skills they change, Pleromas for elements it doesn't attack with. */
 function passiveUseful(c, s, owned) {
-  if (/Jian Qi$/.test(s.name)) return (c.attackType === 'Slash' && !c.gunAttack) || owned.some(o => o.kind === 'physical' && o.element === 'Slash' && single(o));
+  if (/Jian Qi$/.test(s.name)) return (c.attackType === 'Slash' && !c.gunAttack) || owned.some(o => o.kind === 'physical' && o.element === 'Slash' && ['foe', 'random'].includes(targetClass(o)));
   if (/^Heavy Weight /.test(s.name)) return owned.some(o => o.kind === 'physical' && o.element === 'Bludgeon' && single(o));
   const pl = /^(?:High )?(\w+) Pleroma$/.exec(s.name);
   if (pl && pl[1] !== 'Heal') {
