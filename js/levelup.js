@@ -39,6 +39,12 @@ export function tagsOfText(text) {
   if (/\bDefense\b[^.]{0,25}\bstages?\b/.test(text)) tags.add('buff:Defense');
   if (/\bAccuracy(?: and |\/)Evasion\b[^.]{0,25}\bstages?\b/.test(text)) tags.add('buff:Accuracy');
   if (/\bAll three\b[^.]{0,10}\bstage/.test(text) || /Attack, Defense and Accuracy/.test(text)) ['Attack', 'Defense', 'Accuracy'].forEach(k => tags.add(`buff:${k}`));
+  // Playstyles (1 Dec): healing, taunting, counters, crits and weaknesses count as "fitting" too
+  if (/\bheal|\bregain[^.]*\bHP\b|\brevive|\bcures?\b/i.test(text)) tags.add('style:heal');
+  if (/the GM targets you|^Taunt\b/i.test(text)) tags.add('style:taunt');
+  if (/\bhit back\b/i.test(text)) tags.add('style:counter');
+  if (/\bcrit/i.test(text.replace(/can't crit|never crit[^.|]*/gi, ''))) tags.add('style:crit');
+  if (/\bweak(ness|nesses)?\b|\breveals?\b/i.test(text.replace(/Weak becomes neutral/g, ''))) tags.add('style:weakness');
   return tags;
 }
 
@@ -48,6 +54,11 @@ export function tagsOfSkill(s) {
   const tags = tagsOfText([s.name, effect, s.extra, s.damageText].filter(Boolean).join(' '));
   if (s.element) tags.add(`el:${s.element}`);
   if (s.inflicts) tags.add(`ail:${s.inflicts}`);
+  // Healing skills are healing; a damage skill that heals the user (Life Drain) is still an attack
+  if (s.heal || /^(Dia|Media|Recarm|Samarecarm|Patra|Me Patra)/.test(s.name)) tags.add('style:heal');
+  else if (s.damage) tags.delete('style:heal');
+  // Every Thrust skill has +1 crit range (Skills tab)
+  if (s.kind === 'physical' && s.element === 'Thrust') tags.add('style:crit');
   // Agi, Bufu and Zio spells carry Burning, Frozen and Shock
   if (s.kind === 'magic' && /magic skills/i.test(s.source) && !/more skills/i.test(s.source)) {
     const carried = { Fire: 'Burning', Ice: 'Frozen', Elec: 'Shock' }[s.element];
@@ -99,14 +110,19 @@ export function statCategories(s) {
   if (s.kind === 'ailment' || [...tags].some(t => t.startsWith('ail:')) || /instakill|dies outright|\bcrit/i.test(text)
     || (s.damage && ['Light', 'Dark'].includes(s.element))) out.add('Lu');
   if (/Pleroma$/.test(s.name)) { out.add('St'); out.add('Ma'); }
+  // Weakness implants belong to Vi (HP to push the roll), weakness readings to Ag (1 Dec)
+  if (/kinesis$/.test(s.name)) out.add('Vi');
+  if (/ Reading$/.test(s.name) || /\breveals the target's/i.test(text)) out.add('Ag');
   for (const [stat, names] of Object.entries(STAT_EXTRAS)) if (names.includes(s.name)) out.add(stat);
+  // A skill no rule above sorts goes under St (Heavy Weight, Jian Qi and the like), so it isn't offered under every stat
+  if (!out.size) out.add('St');
   return out;
 }
 
 /**
  * Picks one skill, weighted by the character's stats: each stat's range equals its value, one roll across the
  * ranges picks a category, and the skill comes from that category. Categories with nothing to offer drop out;
- * a skill in no category can come up under any stat, so no option is ever impossible.
+ * every skill sits in at least one category (St when nothing else fits), so no option is ever impossible.
  */
 function weightedPick(list, stats) {
   if (!list.length) return null;
@@ -172,19 +188,99 @@ export function buildOffers(c, data, account, level = c.level) {
   const cap = tierCap(level);
   const known = new Set(c.skills.map(n => n.toLowerCase()));
   const tags = tagsOfCombatant(c, data);
+  const owned = c.skills.map(n => data.skills.get(n.toLowerCase())).filter(Boolean);
   // Only the current tier and the one below (a late-game character is never offered Agi)
   const base = [...data.skills.values()].filter(s => !s.unique && !s.basicAttack && typeof s.tier === 'number'
     && s.tier <= cap && s.tier >= cap - 1 && !known.has(s.name.toLowerCase()) && hiddenOk(s, account)
-    && (s.kind !== 'passive' || (familyCheck(c, s, data) !== null && improvesDefense(c, s, data))));
-  const fits = s => [...tagsOfSkill(s)].some(t => tags.has(t));
-  const active = weightedPick(base.filter(s => s.kind !== 'passive' && fits(s)), c.stats);
+    && (s.kind !== 'passive' || (familyCheck(c, s, data) !== null && improvesDefense(c, s, data) && passiveUseful(c, s, owned))));
+  const fits = s => {
+    let own = [...tagsOfSkill(s)];
+    // Resisting an ailment doesn't fit just because you inflict it
+    if (/^(Resist|Null|Repel|Drain) /.test(s.name)) own = own.filter(t => !t.startsWith('ail:'));
+    return own.some(t => tags.has(t));
+  };
+  // The fits slot: one 50% roll for a direct upgrade of a skill you own, when there is one
+  const upgrades = base.filter(s => s.kind !== 'passive' && owned.some(o => isUpgrade(s, o)));
+  const upgrade = upgrades.length && rollDie(2) === 1 ? weightedPick(upgrades, c.stats) : null;
+  const active = upgrade || weightedPick(base.filter(s => s.kind !== 'passive' && fits(s)), c.stats);
   const passive = weightedPick(base.filter(s => s.kind === 'passive' && fits(s) && s !== active), c.stats);
   const wild = weightedPick(base.filter(s => s !== active && s !== passive), c.stats);
+  const upgraded = upgrade ? owned.find(o => isUpgrade(upgrade, o)) : null;
   return [
-    active && { slot: 'Fits your skills', name: active.name },
+    active && { slot: upgraded ? `Upgrade of ${upgraded.name}` : 'Fits your skills', name: active.name },
     passive && { slot: 'Passive that fits', name: passive.name },
     wild && { slot: 'Wildcard', name: wild.name },
   ].filter(Boolean);
+}
+
+// ---------- useless offers and direct upgrades (1 Dec) ----------
+
+const single = s => targetClass(s) === 'foe';
+function targetClass(s) {
+  const t = `${s.target || ''} ${s.kind === 'recovery' ? s.effect || '' : ''}`.toLowerCase();
+  if (/random/.test(t)) return 'random';
+  if (/all foes|foes in|every foe|foes within/.test(t)) return 'foes';
+  if (/all allies|every ally|allies within|allies on/.test(t)) return 'allies';
+  if (/^self/.test(t.trim())) return 'self';
+  if (/ally/.test(t)) return 'ally';
+  return 'foe';
+}
+
+/** Elements the character attacks with: its damaging skills and its basic attack. */
+function attackElements(c, owned) {
+  const els = new Set(owned.filter(s => s.damage || s.damageText).map(s => s.element).filter(Boolean));
+  if (c.attackType) els.add(c.attackType);
+  return els;
+}
+
+/** Passives that would do nothing for this character: Qi and Heavy Weight without the skills they change, Pleromas for elements it doesn't attack with. */
+function passiveUseful(c, s, owned) {
+  if (/Jian Qi$/.test(s.name)) return (c.attackType === 'Slash' && !c.gunAttack) || owned.some(o => o.kind === 'physical' && o.element === 'Slash' && single(o));
+  if (/^Heavy Weight /.test(s.name)) return owned.some(o => o.kind === 'physical' && o.element === 'Bludgeon' && single(o));
+  const pl = /^(?:High )?(\w+) Pleroma$/.exec(s.name);
+  if (pl && pl[1] !== 'Heal') {
+    const els = pl[1] === 'Phys' ? PHYS : [pl[1]];
+    const mine = attackElements(c, owned);
+    return els.some(e => mine.has(e));
+  }
+  return true;
+}
+
+const damageStat = s => (/\bSt\b/.test(s.damageText || s.damage?.text || '') || s.stStrike ? 'St' : 'Ma');
+const multiHit = s => !s.hits?.fixed || s.hits.fixed > 1;
+const isImplant = s => /kinesis$/.test(s.name);
+const implantElements = s => {
+  const m = /rolled on the d20: ([^.|]+)/i.exec(s.effect || '') || /^Weakness to (\w+)/.exec(s.effect || '');
+  if (/an element you pick/i.test(s.effect || '')) return null; // Pankinesis covers them all
+  return m ? m[1].split(/,\s*|\s+or\s+/) : [];
+};
+
+/**
+ * Whether `cand` is a direct upgrade of the owned skill `o`: a higher tier doing the same job.
+ * Attacks: same kind, element, stat, target and single- or multi-hit (Agi → Agilao, Fire Raptorstrike → Fire Dracostrike).
+ * Healing: same target. Implants: a higher one covering an element of the owned one (Pankinesis covers all).
+ * Readings: any higher one. Anything else: same kind and target, keeping every tag of the owned skill (Taunt → Roar).
+ */
+export function isUpgrade(cand, o) {
+  if (typeof cand.tier !== 'number' || typeof o.tier !== 'number' || cand.tier <= o.tier) return false;
+  if (isImplant(o) || isImplant(cand)) {
+    if (!isImplant(o) || !isImplant(cand)) return false;
+    const ce = implantElements(cand), oe = implantElements(o);
+    return ce === null || (oe !== null && ce.some(e => oe.includes(e)));
+  }
+  if (/ Reading$/.test(o.name) || / Reading$/.test(cand.name)) return / Reading$/.test(o.name) && / Reading$/.test(cand.name) && cand.kind === o.kind;
+  const dmg = x => !!(x.damage || x.damageText);
+  // Raptorstrike → Dracostrike → Tiamatstrike of one element is one line, even though the Tiamatstrike hits several times
+  const strike = x => /(Raptor|Draco|Tiamat)strike$/.test(x.name);
+  if (strike(o) && strike(cand)) return cand.element === o.element;
+  if (dmg(o) || dmg(cand)) {
+    return dmg(o) && dmg(cand) && cand.kind === o.kind && cand.element === o.element && damageStat(cand) === damageStat(o)
+      && targetClass(cand) === targetClass(o) && multiHit(cand) === multiHit(o);
+  }
+  if (o.heal || cand.heal) return !!(o.heal && cand.heal) && targetClass(cand) === targetClass(o);
+  if (cand.kind !== o.kind || targetClass(cand) !== targetClass(o)) return false;
+  const ot = tagsOfSkill(o), ct = tagsOfSkill(cand);
+  return ot.size > 0 && [...ot].every(t => ct.has(t));
 }
 
 // ---------- learning ----------
