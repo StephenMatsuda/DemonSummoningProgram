@@ -1,11 +1,11 @@
 // Detail screen: the same for the character and each demon.
 // Top to bottom: back + rest, name and level, HP/MP, picture + stats, element bar, innate, skills (a plain list),
-// then the condition grid with its "More" descriptions. Tapping a skill or a stat opens its panel as a sheet over the screen.
+// then the condition grid (each box has an "i" for what it does). Tapping a skill or a stat opens its panel as a sheet over the screen.
 
 import { reachOf } from '../engine/reach.js';
 import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName } from './dom.js';
 import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
-import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT, ELEMENTAL_AILMENTS } from '../rules/constants.js';
+import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
 import { renderSkillPanel } from './skillpanel.js';
 import { checkBonuses, rollCheck, CHECK_TARGETS } from '../engine/oocheck.js';
@@ -76,9 +76,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
 
         ${raw(grid())}
         ${view.mode !== 'grid' ? raw(`<div class="sheet-back" data-act="closeSheet" aria-hidden="true"></div>
-          <div class="sheet" role="dialog" aria-modal="true" aria-label="${view.mode === 'skill' ? esc(view.skill) : view.mode === 'el' ? `${view.el} affinity` : `${view.stat} check`}">
+          <div class="sheet" role="dialog" aria-modal="true" aria-label="${view.mode === 'skill' ? esc(view.skill) : view.mode === 'el' ? `${view.el} affinity` : view.mode === 'cond' ? 'Condition' : `${view.stat} check`}">
             <div class="sheet-grip" data-act="closeSheet" aria-hidden="true"></div>
-            <div id="lower">${view.mode === 'stat' ? statPanel() : view.mode === 'el' ? elPanel(aff) : ''}</div>
+            <div id="lower">${view.mode === 'stat' ? statPanel() : view.mode === 'el' ? elPanel(aff) : view.mode === 'cond' ? condPanel() : ''}</div>
           </div>`) : ''}
       </div>`, actions, { keepScroll });
     // The skill or check panel is a layer over the screen: the page behind keeps its place and doesn't scroll
@@ -91,7 +91,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       });
     }
     // Re-rendering rebuilds the sheet: put it back where the player had scrolled it (after its content is in)
-    const sheetKey = view.mode === 'grid' ? null : `${view.mode}:${view.mode === 'el' ? view.el : view.skill || view.stat}`;
+    const sheetKey = view.mode === 'grid' ? null : `${view.mode}:${view.mode === 'el' ? view.el : view.mode === 'cond' ? view.cond : view.skill || view.stat}`;
     const sheet = document.querySelector('.sheet');
     if (sheetKey !== lastSheet.key) lastSheet.y = 0;
     lastSheet.key = sheetKey;
@@ -114,30 +114,38 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     const skillText = n => data.skills.get(n.toLowerCase())?.effect || '';
     for (const k of ['Attack', 'Defense', 'Accuracy']) {
       const v = c.buffs[k] || 0;
-      items.push({ active: v !== 0, name: k === 'Accuracy' ? 'Accuracy and Evasion' : k, info: cond(k), html: `<div class="cond buff ${v > 0 ? 'up lit' : v < 0 ? 'down lit' : ''}">
+      items.push({ key: `buff:${k}`, active: v !== 0, name: k === 'Accuracy' ? 'Accuracy and Evasion' : k, info: cond(k), html: `<div class="cond buff ${v > 0 ? 'up lit' : v < 0 ? 'down lit' : ''}">
         <span class="cname">${k === 'Accuracy' ? 'Acc/Eva' : k}</span><b>${v > 0 ? '+' : ''}${v}</b>
         <span class="steppers"><button data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>` });
     }
     const ailmentList = [...AILMENTS, ...Object.keys(HIDDEN_AILMENT_ELEMENT).filter(a => hidden.includes(HIDDEN_AILMENT_ELEMENT[a]))];
-    for (const a of ailmentList) { const on = c.ailments.includes(a); items.push({ active: on, name: a, info: cond(a), ailment: true, html: `<button class="cond ${on ? 'on ail lit' : ''}" data-act="ail" data-a="${a}">${a}</button>` }); }
-    for (const k of ONGOING_KEYS) items.push({ active: !!c.ongoing[k], name: ONGOING_LABEL[k], info: skillText(ONGOING_LABEL[k]), html: `<button class="cond ${c.ongoing[k] ? 'on lit' : ''}" data-act="ongo" data-k="${k}">${ONGOING_LABEL[k]}</button>` });
-    items.push({ active: !!c.ongoing.wall, name: c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall', info: `${skillText('Fire Wall')} Tap the box to pick the element.`, html: `<button class="cond ${c.ongoing.wall ? 'on lit' : ''}" data-act="wall" data-k="wall">${c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall'}</button>` });
-    items.push({ active: !!c.ongoing.broken, name: c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break', info: `${skillText('Fire Break')} Tap the box to pick the element.`, html: `<button class="cond ${c.ongoing.broken ? 'on ail lit' : ''}" data-act="wall" data-k="broken">${c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break'}</button>` });
+    for (const a of ailmentList) { const on = c.ailments.includes(a); items.push({ key: `ail:${a}`, active: on, name: a, info: cond(a), ailment: true, html: `<button class="cond ${on ? 'on ail lit' : ''}" data-act="ail" data-a="${a}">${a}</button>` }); }
+    for (const k of ONGOING_KEYS) items.push({ key: `ongo:${k}`, active: !!c.ongoing[k], name: ONGOING_LABEL[k], info: skillText(ONGOING_LABEL[k]), html: `<button class="cond ${c.ongoing[k] ? 'on lit' : ''}" data-act="ongo" data-k="${k}">${ONGOING_LABEL[k]}</button>` });
+    items.push({ key: 'wall', active: !!c.ongoing.wall, name: c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall', info: `${skillText('Fire Wall')} Tap the box to pick the element.`, html: `<button class="cond ${c.ongoing.wall ? 'on lit' : ''}" data-act="wall" data-k="wall">${c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall'}</button>` });
+    items.push({ key: 'broken', active: !!c.ongoing.broken, name: c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break', info: `${skillText('Fire Break')} Tap the box to pick the element.`, html: `<button class="cond ${c.ongoing.broken ? 'on ail lit' : ''}" data-act="wall" data-k="broken">${c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break'}</button>` });
     // Marked for Ruin (Wizard): the element an implant marked, set by the skill panel; tap to change or clear it
     const innate = innateOf(c, data);
-    if (innateEffects(innate).flags.markOnImplant) items.push({ active: !!c.ongoing.marked, name: c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark', info: innate.effect, html: `<button class="cond ${c.ongoing.marked ? 'on lit' : ''}" data-act="mark">${c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark'}</button>` });
+    if (innateEffects(innate).flags.markOnImplant) items.push({ key: 'mark', active: !!c.ongoing.marked, name: c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark', info: innate.effect, html: `<button class="cond ${c.ongoing.marked ? 'on lit' : ''}" data-act="mark">${c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark'}</button>` });
     const active = items.filter(i => i.active), rest = items.filter(i => !i.active);
     const ordered = [...active, ...rest];
-    // "More": what each box means, in the same order as the grid, so what's active comes first
-    const more = `<div class="cond-more">
-      <button class="more-toggle" data-act="condMore" aria-expanded="${view.condMore ? 'true' : 'false'}">${view.condMore ? '▾' : '▸'} More: what each condition does</button>
-      ${view.condMore ? `<div class="cond-info">
-        ${data.conditions?.get('shake off') ? `<p class="note">${colorElements(data.conditions.get('shake off'))}</p>` : ''}
-        ${ordered.filter(i => i.info).map(i => `<div class="cond-info-row ${i.active ? 'lit' : ''}"><b>${esc(i.name)}</b>${i.active ? ' <span class="dim">· active</span>' : ''}<div>${colorElements(i.info)}</div></div>`).join('')}
-      </div>` : ''}
-    </div>`;
+    // Each box has its own "i" in the corner: it opens what that condition does in the sheet (condPanel)
+    condItems = new Map(ordered.map((i, n) => [i.key || i.name, i]));
+    const cell = i => `<div class="cond-cell">${i.html}${i.info ? `<button class="cond-info-btn" data-act="condInfo" data-k="${esc(i.key || i.name)}" aria-label="What ${esc(i.name)} does">i</button>` : ''}</div>`;
     return `<div class="label" style="margin:14px 0 6px">Conditions${active.length ? ` <span class="dim">· ${active.length} active</span>` : ''}</div>
-      <div class="cond-grid">${ordered.map(i => i.html).join('')}</div>${more}`;
+      <div class="cond-grid">${ordered.map(cell).join('')}</div>`;
+  };
+
+  // The "i" on a condition box: its description from the rules, plus the shake-off rule for ailments that allow it
+  let condItems = new Map();
+  const condPanel = () => {
+    const i = condItems.get(view.cond);
+    if (!i) return '<div class="panel">That condition is gone.</div>';
+    const shake = i.ailment && !HIDDEN_AILMENTS.includes(i.name) ? data.conditions?.get('shake off') : '';
+    return `<div class="panel col skill-panel">
+      <div class="row" style="justify-content:space-between"><b class="mono">${esc(i.name)}${i.active ? ' <span class="dim">· active</span>' : ''}</b><button class="btn mini" data-act="closeSheet" aria-label="Close">✕</button></div>
+      <div class="cond-desc">${colorElements(i.info)}</div>
+      ${shake ? `<div class="note">${colorElements(shake)}</div>` : ''}
+    </div>`;
   };
 
   const statPanel = () => {
@@ -193,7 +201,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
   const actions = {
     back: () => { document.body.classList.remove('sheet-open'); onBack(); },
     closeSheet: () => { view.mode = 'grid'; render(); },
-    condMore: () => { view.condMore = !view.condMore; render(); },
+    condInfo: el => { view.mode = 'cond'; view.cond = el.dataset.k; render(); },
     rest: async () => {
       const ok = await dialog({ title: `Rest ${c.name}?`, body: '<p>Full HP and MP, ailments cleared, and a knocked-out demon is revived. Only this one character.</p>', buttons: [{ label: 'Cancel', value: false }, { label: 'Rest', value: true, primary: true }] });
       if (ok) { rest(c, data); save(); render(); toast(`${c.name} rested.`); }

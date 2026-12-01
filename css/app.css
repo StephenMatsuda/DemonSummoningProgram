@@ -337,13 +337,17 @@ body.sheet-open { overflow: hidden; }
 .sheet-grip::after { content: ''; position: absolute; left: 50%; top: 9px; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: var(--line); }
 .sheet .skill-panel { margin-top: 0; }
 
-/* ---------- conditions: "More" list ---------- */
-.cond-more { margin-top: 8px; }
-.more-toggle { background: none; border: 0; color: var(--accent); font: 600 13px var(--mono); padding: 10px 0; min-height: 44px; cursor: pointer; text-align: left; }
-.cond-info { display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.4; }
-.cond-info-row { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-.cond-info-row.lit { border-color: var(--accent); }
-.cond-info-row > div { margin-top: 2px; }
+/* ---------- conditions: each box has an "i" that opens what it does ---------- */
+.cond-cell { position: relative; display: flex; }
+.cond-cell > .cond { flex: 1; min-height: 54px; padding-top: 16px; }
+.cond-cell > .cond.buff { padding-top: 6px; }
+.cond-info-btn {
+  position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--bg-deep); color: var(--accent);
+  font: italic 700 12px Georgia, serif; line-height: 1; cursor: pointer; padding: 0;
+}
+.cond-info-btn::before { content: ""; position: absolute; inset: -8px; }
+.cond-desc { font-size: 15px; line-height: 1.45; }
 
 /* ---------- element box info (tap an affinity) ---------- */
 button.el-box { color: inherit; font: inherit; cursor: pointer; }
