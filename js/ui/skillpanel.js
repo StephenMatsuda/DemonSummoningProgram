@@ -2,7 +2,16 @@
 // Defense stages, a Use button that takes the MP and rolls everything, and the breakdown of the result.
 
 import { reachOf } from '../engine/reach.js';
-import { ownEffect } from '../summary.js';
+import { ownEffect, summarize } from '../summary.js';
+
+/** The skill's rules text as written on the Skills tab, folded away: the summary and the steps say it in plain words. */
+function rulesText_(skill) {
+  const parts = [];
+  if (skill.damageText || skill.damage) parts.push(`<div class="mono">${colorElements(skill.damageText || skill.damage.text)}${skill.hits && skill.hits.text !== '1' ? ` · ${esc(skill.hits.text)} hits` : ''}</div>`);
+  if (skill.extra) parts.push(`<div>${colorElements(skill.extra)}</div>`);
+  if (skill.effect && !skill.damage) parts.push(`<div>${colorElements(ownEffect(skill))}</div>`);
+  return parts.length ? `<details class="rules-text"><summary class="note">Rules text</summary><div class="small">${parts.join('')}</div></details>` : '';
+}
 import { html, raw, esc, toast, colorElements, skillName as nameWithIcon } from './dom.js';
 import { resolveSkill } from '../engine/resolve.js';
 import { rollDie } from '../engine/dice.js';
@@ -79,9 +88,8 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
         <div class="note">${raw(colorElements([skill.basicAttack ? `${c.attackType || ''} basic attack` : cap(skill.kind), skill.element, typeof skill.tier === 'number' ? `tier ${skill.tier}` : skill.unique ? 'unique' : '', skill.mp != null ? `${cost} MP` : '', reachLine(skill, data, c)].filter(Boolean).join(' · ')))}</div></div>
       <button class="btn mini" data-close aria-label="Close">✕</button>
     </div>
-    ${skill.damageText || skill.damage ? raw(`<div class="mono">${colorElements(skill.damageText || skill.damage.text)}${skill.hits && skill.hits.text !== '1' ? ` · ${esc(skill.hits.text)} hits` : ''}</div>`) : ''}
-    ${skill.extra ? raw(`<div>${colorElements(skill.extra)}</div>`) : ''}
-    ${skill.effect && !skill.damage ? raw(`<div>${colorElements(ownEffect(skill))}</div>`) : ''}`;
+    ${raw(`<div>${colorElements(summarize(skill, data))}</div>`)}
+    ${raw(rulesText_(skill))}`;
 
   if (isPassive) {
     const pe = passiveEffects(skill);
@@ -123,7 +131,8 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const allyUi = (heals || (support && !effect.self && !effect.foe)) && !effect?.allAllies ? `
     <div><div class="note">Who gets it</div><div class="chips">${party.map(p => `<button class="chip ${state.ally === p.id ? 'on' : ''}" data-ally="${p.id}">${esc(p.name)}</button>`).join('')}<button class="chip ${state.ally === 'other' ? 'on' : ''}" data-ally="other">Someone else</button></div></div>` : '';
 
-  const reference = plan.reference.length ? `<div class="reference"><div class="label">What to roll</div>${plan.reference.map(r => `<div class="mono small">${colorElements(r)}</div>`).join('')}</div>` : '';
+  // What to roll: numbered steps in plain words, in the order they happen at the table
+  const reference = plan.reference.length ? `<div class="reference"><div class="label">What to roll</div><ol class="roll-steps">${plan.reference.map(r => `<li>${colorElements(r)}</li>`).join('')}</ol></div>` : '';
   const enough = c.mp >= cost;
 
   // Rainbow Feathers: after a roll that landed, a button per weakness hit (the app usually can't know the affinity).

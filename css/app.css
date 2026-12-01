@@ -231,6 +231,10 @@ input, select { font: inherit; }
 /* ---------- skill panel ---------- */
 .skill-panel { margin-top: 14px; border-color: var(--accent); }
 .reference { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; display: flex; flex-direction: column; gap: 3px; }
+.roll-steps { margin: 2px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.4; }
+.roll-steps li::marker { color: var(--accent); font-weight: 700; }
+.rules-text summary { cursor: pointer; }
+.rules-text > div { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; }
 .small { font-size: 12px; }
 .targets summary { cursor: pointer; padding: 6px 0; }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }

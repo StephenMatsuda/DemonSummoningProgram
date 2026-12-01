@@ -64,7 +64,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (h.full) { out.heal = { full: true }; line('Heal', 'Heals to full HP', 'full'); return finish(out, mode); }
     const rolls = attacker.ongoing?.hygeianCup ? 2 : 1;
     const dice = ladderDice(h.count, h.size, 0);
-    out.reference.push(`Roll ${diceText(dice)}${rolls > 1 ? ' twice (Hygeian Cup)' : ''} + Ma ${attacker.stats.Ma}`);
+    out.reference.push(`Heal: ${diceText(dice)}${rolls > 1 ? ', rolled twice (Hygeian Cup),' : ''} + ${attacker.stats.Ma} (Ma). Healing never misses and never crits.`);
+    { const pl = bestPleroma(active); if (pl) out.reference.push(`Then: ${pl.label} adds ${pl.pleroma === 0.5 ? 'half' : 'a quarter'} of the dice rolled, rounded down.`); }
     if (mode === 'plan') return finish(out, mode);
     let diceTotal = 0; const rolled = [];
     for (let r = 0; r < rolls; r++) { const x = rollList(dice); diceTotal += x.total; rolled.push(...x.rolls); }
@@ -83,12 +84,22 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     const bonus = /high chance/i.test(skill.extra || '') ? 5 : 0;
     const list = extras.flags.dedicatedBoth || [extras.flags.dedicated || null];
     for (const a of list) out.ailments.push(ailmentRoll({ ailment: a, randomTable: extras.flags.dedicatedRandom, bonus: dedicatedChance(skill, a), attacker, target, active, mode, dedicated: true, skill }));
+    // What to roll, in plain words: no to-hit roll, just the ailment roll per foe
+    const allFoes = skill.allFoes || /all foes/i.test(skill.target || '');
+    if (extras.flags.dedicatedRandom) out.reference.push(`Ailment${allFoes ? ', for each foe' : ''}: roll d6. 1–2 Sleep, 3–4 Confusion, 5–6 Charm.`);
+    for (const a of out.ailments) {
+      const sum = a.parts.reduce((s, p) => s + p.value, 0);
+      const why = a.parts.map((p, i) => (i === 0 ? `${p.label} ${p.value}` : `${p.label} ${sign(p.value)}`)).join(', ');
+      out.reference.push(`${extras.flags.dedicatedRandom ? 'That ailment' : a.ailment}${allFoes ? ', for each foe' : ''}: d20 + ${sum} (${why}) against 10 + the foe's Lu${a.vs != null ? ` (${a.vs})` : ''}.${a.dot ? ` It deals ${a.dot}.` : ''}`);
+    }
+    out.reference.push("No to-hit roll and no damage. A foe Weak to the ailment always gets it, Resist gives −5, Null can't be affected.");
     return finish(out, mode);
   }
 
   if (!damaging) {
     if (extras.flags.mpDrain) return mpDrain(out, extras.flags.mpDrain, attacker, target, active, mode, line);
     if (extras.flags.implant) return implant(out, extras.flags.implant, attacker, switches, mode, line);
+    out.reference.push(['support', 'recovery'].includes(skill.kind) && !extras.flags.deathRoll ? 'No roll: it always works. Tap Use to spend the MP and apply it.' : (skill.effect || skill.extra || 'Settle it at the table.'));
     out.notes.push(skill.effect || skill.extra || 'No roll needed');
     return finish(out, mode);
   }
@@ -110,7 +121,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   const canCrit = stStrike || active.some(m => m.canCrit);
   const critParts = [];
   if (element === 'Thrust' && physical && !basicAttack) critParts.push({ label: 'Thrust', value: 1 });
-  for (const m of active) if (m.critRange) critParts.push({ label: m.source === skill.name ? m.label : m.source, value: m.critRange * countOf(m) });
+  for (const m of active) if (m.critRange) critParts.push({ label: m.source === skill.name ? 'this skill' : m.source, value: m.critRange * countOf(m) });
   if (attacker.ongoing?.criticalEye && physical) critParts.push({ label: 'Critical Eye', value: 3 });
   if (target.lu != null && attacker.stats.Lu > target.lu) {
     const lu = Math.floor((attacker.stats.Lu - target.lu) / 3);
@@ -162,22 +173,62 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
 
   const diceNormal = ladderDice(count, size, steps - (zealot ? 1 : 0));
   const diceCrit = ladderDice(count, size, steps);
-  out.reference.push(
-    `To hit: d20 + ${hitBonus >= 0 ? hitBonus : hitBonus} (${hitParts.map(p => `${p.label} ${sign(p.value)}`).join(', ')})${evasion != null ? ` vs Evasion ${evasion}` : ''}.`,
-    canCrit || instakill ? `Crit${instakill ? ' / instakill' : ''} range: ${critFrom === 20 ? '20' : `${critFrom}–20`}${critParts.length ? ` (${critParts.map(p => `${p.label} +${p.value}`).join(', ')})` : ''}. A d20 in this range always hits.` : 'This skill can\'t crit.',
-    `Damage: ${hitsInfo.fixed ? (hitsInfo.fixed > 1 ? `${hitsInfo.fixed} hits, each ` : '') : `${hitsInfo.text} hits, each `}${diceText(diceNormal)}${baseRolls > 1 ? ` rolled ${baseRolls}×` : ''}${canCrit ? `; on a crit ${diceText(diceCrit)} rolled ${critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active)}×` : ''}. ${hitsInfo.fixed === 1 ? `Add ${statName} ${statValue}.` : `Add ${statName} ${statValue} to every hit that lands.`}`,
-  );
+  // ---------- what to roll: numbered steps in plain words (1 Dec) ----------
   {
+    const ref = out.reference;
+    const multi = !hitsInfo.fixed || hitsInfo.fixed > 1;
+    const allFoes = skill.allFoes || /all foes|foes within/i.test(skill.target || '');
+    const foe = allFoes ? 'each foe' : 'the foe';
+    // 1. Hits
+    if (!hitsInfo.fixed) {
+      const h = hitsInfo;
+      const range = [h.min ? `at least ${h.min}` : '', h.max ? `at most ${h.max}` : ''].filter(Boolean).join(', ');
+      ref.push(`Hits: roll 1d${h.die}${h.plus ? ` + ${h.plus}` : ''}${range ? ` (${range})` : ''}. That's how many hits you make.${randomWhere(skill)}`);
+    } else if (hitsInfo.fixed > 1) ref.push(`Hits: ${hitsInfo.fixed}.${randomWhere(skill)}`);
+    else if (skill.random || /random/i.test(skill.target || '')) ref.push(`Target:${randomWhere(skill)}`);
+    if (allFoes) ref.push('Everyone in the shape: roll to hit and damage separately for each foe.');
+    // 2. To hit
+    const hitWhy = hitParts.map((p, i) => (i === 0 ? `${p.label} ${p.value}` : `${p.label} ${sign(p.value)}`)).join(', ');
+    ref.push(`To hit${multi ? ', for each hit' : ''}: d20 + ${hitBonus} (${hitWhy}) against ${evasion != null ? `Evasion ${evasion}` : `${foe}'s Evasion (5 + its Ag)`}.`);
+    // 3. Crit range
+    const range = critFrom === 20 ? 'a 20' : `${critFrom}–20`;
+    const critWhy = critParts.length ? ` (${critParts.map(p => `${p.label} +${p.value}`).join(', ')})` : '';
+    if (canCrit) {
+      const n = critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active);
+      const nWeak = ctx.weak ? null : critRollCount(baseRolls + 1, true, critRollsMod, zealot, active);
+      const zealotDice = diceText(diceCrit) !== diceText(diceNormal) ? ` ${diceText(diceCrit)}` : '';
+      ref.push(`Crit on ${range}${critWhy}: ${critAlways ? 'this skill always crits. A crit' : 'the hit always lands and'} rolls its damage dice${zealotDice} ${times(n)}${nWeak ? ` (${times(nWeak)} on a weakness)` : ''}.${instakill ? ' On a weakness it also kills outright.' : ''}`);
+    } else if (instakill) {
+      ref.push(`On ${range}${critWhy}: the hit always lands, and on a weakness it kills outright. This skill can't crit.`);
+    } else ref.push("This skill can't crit.");
+    // 4. Damage
+    const now = diceText(diceNormal);
+    const stepWhy = stepParts.map(p => (/[+−-]\d/.test(p.label) ? p.label : `${p.label} ${sign(p.value)}`)).join(', ');
+    const ladder = steps ? ` ${stepWhy} turns the base ${count}d${size} into ${now}.` : '';
+    const rollWhy = [ctx.weak ? 'weakness' : '', ...extraRollParts.map(p => p.label)].filter(Boolean).join(', ');
+    const rolled = baseRolls > 1 ? ` (roll the ${now} ${times(baseRolls)}: ${rollWhy})` : '';
+    ref.push(`Damage${multi ? ', for each hit that lands' : ''}: ${now}${rolled} + ${statValue} (${statName}).${ladder}`);
+    const pl = bestPleroma(active);
+    const charge = (stStrike && !convert && attacker.ongoing?.charge) ? 'Charge' : (!stStrike || convert) && attacker.ongoing?.concentrate ? 'Concentrate' : null;
+    const extrasLine = [pl ? `${pl.label} adds ${pl.pleroma === 0.5 ? 'half' : 'a quarter'} of the dice rolled, rounded down` : '', charge ? `${charge} doubles the total` : '', ...active.filter(m => m.double).map(m => `${m.source} doubles the total`)].filter(Boolean);
+    if (extrasLine.length) ref.push(`Then: ${extrasLine.join('; ')}.`);
+    // 5. Ailments and kill rolls
     const secs = [...extras.secondary];
     const es = elementalSecondary({ ...skill, element }, rulesText);
     if (es && !secs.some(s => s.ailment === es.ailment)) secs.push(es);
     for (const s of secs) {
-      const chance = s.bonus > 0 ? 'high chance, +5' : s.bonus < 0 ? 'low chance, −5' : 'medium chance';
-      out.reference.push(`Then ${s.random ? 'a random ailment (d6)' : s.ailment}${s.eachHit ? ' on each hit' : ''}: d20 + Lu ${attacker.stats.Lu}${s.bonus ? ` ${sign(s.bonus)}` : ''} vs 10 + target's Lu (${chance}).`);
+      const chance = s.bonus > 0 ? ', high chance +5' : s.bonus < 0 ? ', low chance −5' : '';
+      const what = s.random ? `A random ailment (d6: ${s.random.map((a, i) => `${i + 1} ${a}`).join(', ')})` : s.ailment;
+      const when = s.eachHit ? ', for each hit that lands' : multi ? ', once if any hit lands' : ', if it hits';
+      const dot = s.ailment === 'Burning' && s.dice ? ` Burning deals ${s.dice.count}d${s.dice.size} Fire each round.` : '';
+      ref.push(`${what}${when}: d20 + ${attacker.stats.Lu + (s.bonus || 0)} (Lu ${attacker.stats.Lu}${chance}) against 10 + ${foe}'s Lu${target.lu != null ? ` (${10 + target.lu})` : ''}.${dot}`);
     }
+    if (extras.flags.deathRoll) {
+      const d = extras.flags.deathRoll;
+      ref.push(`If it hits, roll another d20: on ${d.natural ? 'a 20' : `${d.from}+`} it kills outright${d.lu ? ', widened by 1 for every 3 Lu you have over the target' : ''}. A boss spends a Death Ward instead.`);
+    }
+    if (qi) ref.push(`Used at range (${qi.source}): the target's ${hitAs} affinity applies${qi.instakill ? ', and so does the Light and Dark instakill rule' : ''}. Everything else stays physical.`);
   }
-  if (steps) out.reference.push(`Dice ladder: ${sign(steps)} step${Math.abs(steps) > 1 ? 's' : ''} (${stepParts.map(p => `${p.label} ${sign(p.value)}`).join(', ')})`);
-  if (qi) out.reference.push(`Used at range (${qi.source}): the target's ${hitAs} affinity applies${qi.instakill ? ', and so does the Light and Dark instakill rule' : ''}. Everything else stays physical.`);
   if (mode === 'plan') return finish(out, mode);
 
   // ---------- roll ----------
@@ -263,6 +314,14 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   return finish(out, mode);
 }
 
+const times = n => (n === 1 ? 'once' : n === 2 ? 'twice' : n === 3 ? 'three times' : `${n} times`);
+/** Where a random-target skill's hits go: physical ones to adjacent foes, others inside the skill's shape. */
+function randomWhere(skill) {
+  if (!(skill.random || /random/i.test(skill.target || ''))) return '';
+  if (skill.gun) return ' Each hit goes to a random foe you can see.';
+  return skill.kind === 'physical' ? ' Each hit goes to a random adjacent foe.' : ' Each hit goes to a random foe inside the shape.';
+}
+
 function critRollCount(base, weak, critRollsMod, zealot, active) {
   let n;
   if (zealot) n = weak ? 4 : 3;
@@ -322,7 +381,8 @@ function deathRoll(rule, attacker, target, element) {
 
 function mpDrain(out, rule, attacker, target, active, mode, line) {
   const dice = Array(rule.count).fill(rule.size);
-  out.reference.push(`To hit like magic, then ${diceText(dice)} + ${rule.stat} MP drained`);
+  out.reference.push(`To hit: d20 + ${attacker.stats.Ag} (Ag ${attacker.stats.Ag}) against the foe's Evasion (5 + its Ag).`,
+    `If it hits: the foe loses ${diceText(dice)} + ${attacker.stats[rule.stat]} (${rule.stat}) MP, and you regain that much. It deals no HP damage.`);
   if (mode === 'plan') return finish(out, mode);
   const x = rollList(dice);
   const total = x.total + attacker.stats[rule.stat];
@@ -348,10 +408,12 @@ export function implantBands(n) {
 function implant(out, rule, attacker, switches, mode, line) {
   const after = el => `The target counts as Weak to ${el} for the next ${el} hit on it, until the end of your side's next round: neutral and Resist become Weak, Null, Repel and Drain don't change.`;
   if (rule.pick) {
+    out.reference.push('No roll: pick an element (any but Almighty). The foe is Weak to it for every hit of it until the end of this round.');
     out.notes.push("Pick an element: the target counts as Weak to it for every hit of that element until the end of the current round. Neutral and Resist become Weak; Null, Repel and Drain don't change.");
     return finish(out, mode);
   }
   if (!rule.random) {
+    out.reference.push(`No roll: it always lands. ${rule.area ? 'Every foe in the circle is' : 'The foe is'} Weak to ${rule.elements[0]} for its next ${rule.elements[0]} hit.`);
     out.notes.push(rule.area ? after(rule.elements[0]).replace('The target counts', 'Every foe inside counts').replace('on it', 'on it') : after(rule.elements[0]));
     return finish(out, mode);
   }
@@ -359,7 +421,8 @@ function implant(out, rule, attacker, switches, mode, line) {
   const order = [...rule.elements.filter(e => e !== top), top];
   const bands = implantBands(order.length);
   const hp = Math.max(0, Math.floor(+switches.implantHp || 0));
-  out.reference.push(`d20${hp ? ` + ${hp} (HP sacrificed)` : ''}: ${order.map((e, i) => `${i ? bands[i - 1] + 1 : 1}–${bands[i]}${i === order.length - 1 ? '+' : ''} ${e}`).join(' · ')}`);
+  out.reference.push(`Roll d20${hp ? ` + ${hp} (HP sacrificed)` : ''} for the weakness: ${order.map((e, i) => `${i ? bands[i - 1] + 1 : 1}–${bands[i]}${i === order.length - 1 ? '+' : ''} ${e}`).join(' · ')}.`,
+    'It always lands, with no to-hit roll. The foe is Weak to that element for its next hit of it.');
   if (mode === 'plan') return finish(out, mode);
   const nat = d20();
   const total = nat + hp;
