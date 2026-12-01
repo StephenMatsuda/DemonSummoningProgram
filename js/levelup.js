@@ -8,7 +8,7 @@
 // Demons gain a level whenever their owner does, up to the owner's level: two growth rolls
 // and the skills their list gives at that level.
 
-import { PHYS, ELEMENTS, AILMENTS, AILMENT_ALIASES, BUFF_WORDS, HIDDEN_ELEMENTS } from './rules/constants.js';
+import { PHYS, ELEMENTS, AILMENTS, AILMENT_ALIASES, BUFF_WORDS, HIDDEN_ELEMENTS, HIDDEN_AILMENTS } from './rules/constants.js';
 import { slotsFor, maxHp, maxMp, rollGrowth, LOOP, innateOf, improvesDefense } from './model.js';
 import { rollDie } from './engine/dice.js';
 
@@ -20,7 +20,7 @@ export function tierCap(level) {
 
 const WORD = w => new RegExp(`\\b${w}\\b`, 'i');
 const ELEMENT_WORDS = ELEMENTS.filter(e => !HIDDEN_ELEMENTS.includes(e));
-const AILMENT_WORDS = [...AILMENTS, 'Madness', ...Object.keys(AILMENT_ALIASES)];
+const AILMENT_WORDS = [...AILMENTS, ...HIDDEN_AILMENTS, ...Object.keys(AILMENT_ALIASES)];
 
 /** Tags of one text: "el:Fire", "ail:Poison", "buff:Attack". */
 export function tagsOfText(text) {

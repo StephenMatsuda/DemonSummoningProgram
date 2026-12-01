@@ -6,7 +6,7 @@ import { skillExtras, elementalSecondary, passiveEffects } from './engine/effect
 import { PHYS } from './rules/constants.js';
 
 const POWER = n => (n >= 6 ? 'Severe' : n >= 4 ? 'Heavy' : n >= 2 ? 'Medium' : 'Low');
-const AILMENT_NOUN = { Burning: 'burn', Frozen: 'freeze', Shock: 'shock', Poison: 'poison', Sleep: 'sleep', Confusion: 'confusion', Charm: 'charm', Seal: 'seal', Mirage: 'mirage', Trapped: 'trap', Madness: 'madness' };
+const AILMENT_NOUN = { Burning: 'burn', Frozen: 'freeze', Shock: 'shock', Poison: 'poison', Sleep: 'sleep', Confusion: 'confusion', Charm: 'charm', Seal: 'seal', Mirage: 'mirage', Trapped: 'trap', Madness: 'madness', Cancer: 'cancer' };
 const CHANCE_WORD = b => (b > 0 ? 'High' : b < 0 ? 'Low' : 'Medium');
 const DEBUFF = { Tarunda: 'attack', Rakunda: 'defense', Sukunda: 'accuracy and evasion' };
 const BUFF_NOUN = { Attack: 'attack', Defense: 'defense', Accuracy: 'accuracy and evasion' };
@@ -36,6 +36,9 @@ function targetPhrase(s, data = null) {
   if (/self/.test(t)) return 'yourself';
   if (/lowest hp/.test(t)) return 'the weakest on the field';
   if (/line of sight/.test(t)) return 'everyone who can see you, your own allies too';
+  // "Everyone in a circle 9" (Fat Man): allies and the user too; "Foes in a circle 3"
+  const area = /^(everyone|foes) in an? (circle|cone|wide line|radius) (\d+)$/.exec(t);
+  if (area) return area[1] === 'everyone' ? `everyone in a ${area[2]} ${area[3]}, your allies and you too` : `every foe in a ${area[2]} ${area[3]}`;
   return 'one foe';
 }
 

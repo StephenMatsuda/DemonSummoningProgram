@@ -7,10 +7,10 @@
 //   when(ctx) -> boolean: whether it applies to this roll
 // `kind`: 'auto' (always applied when `when` is true) or 'switch' (the player turns it on).
 
-import { PHYS, ELEMENTS, AILMENTS, AILMENT_GROUPS, AILMENT_ALIASES } from '../rules/constants.js';
+import { PHYS, ELEMENTS, AILMENTS, AILMENT_GROUPS, AILMENT_ALIASES, HIDDEN_AILMENTS } from '../rules/constants.js';
 
 const canon = w => (ELEMENTS.find(e => e.toLowerCase() === (w || '').toLowerCase()) || null);
-const ailmentName = w => AILMENT_ALIASES[w] || AILMENTS.find(a => a.toLowerCase() === (w || '').toLowerCase()) || (w === 'Madness' ? 'Madness' : null);
+const ailmentName = w => AILMENT_ALIASES[w] || AILMENTS.find(a => a.toLowerCase() === (w || '').toLowerCase()) || HIDDEN_AILMENTS.find(a => a.toLowerCase() === (w || '').toLowerCase()) || null;
 const CHANCE = { low: -5, medium: 0, high: 5 };
 
 /** Elements a passive name covers: "Phys" -> the three physical types. */

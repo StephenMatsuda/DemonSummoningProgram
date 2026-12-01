@@ -3,6 +3,7 @@
 import { loadRules } from './rules/parse.js';
 import { listAccounts, loadAccount, saveAccount, hasBooted, markBooted } from './store.js';
 import { createCharacter, createAccount } from './model.js';
+import { unlockFor } from './commands.js';
 import { playBoot } from './ui/boot.js';
 import { showLogin } from './ui/login.js';
 import { showCreate } from './ui/create.js';
@@ -66,6 +67,7 @@ function create(name) {
     onDone: picks => {
       const character = createCharacter(picks, app.data);
       app.account = createAccount(picks.name, character);
+      unlockFor(app.account, { demon: character }, app.data); // Marie's template starts with Nuclear unlocked
       saveAccount(app.account);
       enter();
     },

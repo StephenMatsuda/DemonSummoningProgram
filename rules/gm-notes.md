@@ -2,7 +2,7 @@
 
 Nov 25, 2026 · @Hen Man
 
-GM only. Keep this doc away from players: it holds the hidden Psychic and Nuclear elements, the Madness ailment, the campaign version of Hastur and the Psy version of Shiki-Ouji.
+GM only. Keep this doc away from players: it holds the hidden Psychic and Nuclear elements, the Madness and Cancer ailments, the campaign version of Hastur, the Psy version of Shiki-Ouji and Marie's level 25 template.
 
 ## Psychic
 
@@ -62,6 +62,17 @@ Madness is a hidden ailment that only Psy sources inflict. It hurts every turn a
 | Can't be overwritten | It replaces any ailment the target already has, the way Mud does. While it lasts, no other ailment can land on the target, and a second Madness doesn't replace it |
 | Ending | No skill, item or shake-off roll ends it. It goes away only when the afflicted leaves the field |
 
+## Cancer
+
+Cancer is a hidden ailment that only Nuclear sources inflict, so far only Marie's Fat Man. It wears down every buff and burns a little each turn, and nothing cures it.
+
+| Part | Effect |
+| --- | --- |
+| Decay | At the end of each of its turns, its Attack, Defense and Accuracy/Evasion stages each drop 1 stage, down to the −2 floor. Buffs fade first, then it slides into debuffs |
+| Damage | Then it takes 1d8 Nuclear damage. Nuclear affinity applies: Weak rolls the d8 twice, Resist halves, Null takes none, Drain heals |
+| Alongside other ailments | It doesn't replace other ailments, and they don't replace it. A second Cancer changes nothing |
+| Ending | No skill, item, shake-off roll or rest ends it, and it doesn't end after combat. Only the GM can end it, for example as the reward of a sidequest |
+
 ## Hastur, campaign version
 
 Hastur is a level 28 Psy caster who spreads Madness, both when he attacks and when he's hit. He starts with all 8 skills and learns nothing after that. He's cut from the player docs, so this card is his only record.
@@ -111,6 +122,32 @@ Shiki-Ouji is a level 10 Psy caster that seals and debuffs. It's built from its 
 **Skills by level:** **10** Psi\*, Mudo, Makajama, Mapsi\* · **11** Psio\* · **12** Mamudo\* · **13** Psy Pleroma\* · **14** Mapsio\* · **15** Mudoon\* · **16** Pulinpa\* · **17** Concentrate\* · **18** Resist Psy\* · **19** Psiodyne\* · **20** Makajamaon\* · **21** Mamudoon\* · **22** Tentarafoo\* · **23** Mapsiodyne\* · **24** High Psy Pleroma\* · **25** Mind Stremma\* · **26** Null Psy\* · **27** Psycho Force\* · **28** Mudobarion\*
 
 Mudo and Makajama come from its SMT V list. Psi and Mapsi take the place of its Hama and Mahama. Skills marked \* are extras, as on the Demons tab. It has no Madness skill, so Madness still comes only from Hastur.
+
+## Marie, named template (level 25)
+
+Marie is a level 25 Nuclear caster. Her template works like the level-5 named templates on the main tab: the app offers it only to a player who types "Marie" when creating a character, and creates her at level 25 as written here. Creating her unlocks Nuclear for her account. She lives here because Nuclear is hidden from player docs.
+
+Her 61 stat points are the 13 of creation plus 24 level-ups. Each level-up gave 1 loop point (5 each to St, Vi, Ma and Ag, 4 to Lu, so the next loop point goes to Lu) and 1 free point. Her free points went 17 to Ma and 7 to Lu. At level 25 she has 8 skill slots, all full: her two unique skills plus six Nuclear and support skills.
+
+| Template | Origin | Level | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Skills | Innate | Plays as |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Marie | Human | 25 | 6 / 7 / 28 / 7 / 13 | 131 / 111 | Bludgeon | Fat Man, Auto-Röntgen, Atomic Flare, Cosmic Flare, Freidyne, High Nuclear Pleroma, Concentrate, Diarahan | **Transhumanism:** at the end of each of your side's rounds, heal 20% of your max HP, rounded down (26 HP at 131 max HP) | Nuclear glass cannon who reads a foe and drops the bomb |
+
+| Template | Weak | Resist |
+| --- | --- | --- |
+| Marie | Nuclear | Force, Elec |
+
+### Marie's unique skills
+
+| Skill | Element | Target | Damage | MP | Tier | Effect |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fat Man (unique: Marie) | Nuclear | Everyone in a circle 9 | 6d8 + Ma | 60 | 4 | A circle of radius 9, centred on any field Marie can see. It hits everyone inside, her allies and Marie herself included, and she is Weak to Nuclear. Secondary Cancer, medium chance, on each target hit |
+
+### Marie's unique passive
+
+| Skill | Effect |
+| --- | --- |
+| Auto-Röntgen (unique: Marie) | At the start of each fight, pick 1 foe you can see. You learn its whole affinity chart, and one of its Resist or neutral elements, your pick, becomes Weak for the rest of the fight. Null, Repel and Drain can't be picked |
 
 ## Items
 

@@ -5,7 +5,7 @@
 import { reachOf } from '../engine/reach.js';
 import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName } from './dom.js';
 import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
-import { STATS, BAR_ELEMENTS, AILMENTS } from '../rules/constants.js';
+import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
 import { renderSkillPanel } from './skillpanel.js';
 import { checkBonuses, rollCheck, CHECK_TARGETS } from '../engine/oocheck.js';
@@ -102,7 +102,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         <span class="cname">${k === 'Accuracy' ? 'Acc/Eva' : k}</span><b>${v > 0 ? '+' : ''}${v}</b>
         <span class="steppers"><button data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>` });
     }
-    const ailmentList = [...AILMENTS, ...(hidden.includes('Psy') ? ['Madness'] : [])];
+    const ailmentList = [...AILMENTS, ...Object.keys(HIDDEN_AILMENT_ELEMENT).filter(a => hidden.includes(HIDDEN_AILMENT_ELEMENT[a]))];
     for (const a of ailmentList) { const on = c.ailments.includes(a); items.push({ active: on, html: `<button class="cond ${on ? 'on ail lit' : ''}" data-act="ail" data-a="${a}">${a}</button>` }); }
     for (const k of ONGOING_KEYS) items.push({ active: !!c.ongoing[k], html: `<button class="cond ${c.ongoing[k] ? 'on lit' : ''}" data-act="ongo" data-k="${k}">${ONGOING_LABEL[k]}</button>` });
     items.push({ active: !!c.ongoing.wall, html: `<button class="cond ${c.ongoing.wall ? 'on lit' : ''}" data-act="wall" data-k="wall">${c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall'}</button>` });

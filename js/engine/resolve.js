@@ -220,7 +220,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const chance = s.bonus > 0 ? ', high chance +5' : s.bonus < 0 ? ', low chance −5' : '';
       const what = s.random ? `A random ailment (d6: ${s.random.map((a, i) => `${i + 1} ${a}`).join(', ')})` : s.ailment;
       const when = s.eachHit ? ', for each hit that lands' : multi ? ', once if any hit lands' : ', if it hits';
-      const dot = s.ailment === 'Burning' && s.dice ? ` Burning deals ${s.dice.count}d${s.dice.size} Fire each round.` : s.ailment === 'Poison' ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : (s.random || []).includes('Poison') ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : '';
+      const dot = s.ailment === 'Burning' && s.dice ? ` Burning deals ${s.dice.count}d${s.dice.size} Fire each round.` : s.ailment === 'Poison' ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : (s.random || []).includes('Poison') ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : s.ailment === 'Cancer' ? ' Cancer: at the end of each of its turns its Attack, Defense and Acc/Eva drop 1 stage (down to −2), then it takes 1d8 NUCLEAR. Nothing cures it.' : '';
       ref.push(`${what}${when}: d20 + ${attacker.stats.Lu + (s.bonus || 0)} (Lu ${attacker.stats.Lu}${chance}) against 10 + ${foe}'s Lu${target.lu != null ? ` (${10 + target.lu})` : ''}.${target.lu != null ? odds(10 + target.lu - attacker.stats.Lu - (s.bonus || 0), null) : ''}${dot}`);
     }
     if (extras.flags.deathRoll) {

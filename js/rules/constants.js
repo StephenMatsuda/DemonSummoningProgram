@@ -10,7 +10,9 @@ export const HIDDEN_ELEMENTS = ['Psy', 'Nuclear'];
 export const ELEMENTS = [...BAR_ELEMENTS, 'Almighty', ...HIDDEN_ELEMENTS];
 
 export const AILMENTS = ['Poison', 'Sleep', 'Confusion', 'Charm', 'Seal', 'Mirage', 'Trapped', 'Mud', 'Shroud', 'Burning', 'Shock', 'Frozen'];
-export const HIDDEN_AILMENTS = ['Madness'];
+export const HIDDEN_AILMENTS = ['Madness', 'Cancer'];
+// The hidden element whose unlock shows each hidden ailment.
+export const HIDDEN_AILMENT_ELEMENT = { Madness: 'Psy', Cancer: 'Nuclear' };
 // Ailments listed on demon cards (the rest have no card affinity).
 export const CARD_AILMENTS = ['Charm', 'Seal', 'Confusion', 'Poison', 'Sleep', 'Mirage'];
 // Burning, Shock and Frozen follow the card's Fire, Elec and Ice affinity.

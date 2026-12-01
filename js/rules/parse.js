@@ -4,7 +4,7 @@
 import { parseMarkdown, rowsAsObjects, unescapeMd, stripBold } from './markdown.js';
 import {
   STATS, PHYS, ELEMENTS, BAR_ELEMENTS, AILMENTS, CARD_AILMENTS, ELEMENTAL_AILMENTS,
-  AFFINITY_WORDS, ELEMENT_ALIASES, AILMENT_ALIASES, ORIGINS,
+  AFFINITY_WORDS, ELEMENT_ALIASES, AILMENT_ALIASES, ORIGINS, HIDDEN_AILMENTS,
 } from './constants.js';
 
 export const RULE_FILES = {
@@ -35,7 +35,7 @@ function canonElement(word) {
 function canonAilment(word) {
   const w = word.trim();
   if (AILMENT_ALIASES[w]) return AILMENT_ALIASES[w];
-  return [...AILMENTS, 'Madness'].find(a => a.toLowerCase() === w.toLowerCase()) || null;
+  return [...AILMENTS, ...HIDDEN_AILMENTS].find(a => a.toLowerCase() === w.toLowerCase()) || null;
 }
 
 /** Pulls "(Gun)", "(homebrew)", "(unique: X)", "(tier 2)" and similar notes off a skill name. */
@@ -623,9 +623,9 @@ function parseOrigins(blocks, data) {
     const og = data.origins.get((o['Template'] || o['Origin']).toLowerCase());
     if (og) { og.weak = splitList(o['Weak']).map(canonElement).filter(Boolean); og.resist = splitList(o['Resist']).map(canonElement).filter(Boolean); }
   }
-  // Named templates use their player's own innate (Demons tab), so only the level-1 templates define one here.
+  // Named templates use their player's own innate (Demons tab) unless the row spells it out (Marie, GM Notes).
   for (const og of data.origins.values()) {
-    if (og.named || !og.innateEffect) continue;
+    if (!og.innateEffect || data.innates.has(og.innate.toLowerCase())) continue;
     data.innates.set(og.innate.toLowerCase(), { name: og.innate, owners: [og.name], effect: og.innateEffect, origin: true });
   }
 }
@@ -647,9 +647,8 @@ function parseGmExtras(blocks, data) {
     cloneForElement(data, 'Fire Break', `${w} Break`, canonElement(w));
     cloneForElement(data, 'Fire Wall', `${w} Wall`, canonElement(w));
   }
-  // GM-only ailment
-  const mad = blocks.find(b => b.type === 'heading' && /^madness$/i.test(b.text));
-  if (mad) data.gmAilments = ['Madness'];
+  // GM-only ailments
+  data.gmAilments = HIDDEN_AILMENTS.filter(a => blocks.some(b => b.type === 'heading' && b.text.toLowerCase() === a.toLowerCase()));
 }
 
 function cloneForElement(data, fromName, toName, element) {
@@ -702,6 +701,7 @@ export function buildData(texts) {
   parseGmDemons(blocks.gm, data, issues);
   parseItems(blocks.core, data);
   parseOrigins(blocks.core, data);
+  parseOrigins(blocks.gm, data); // Marie's level 25 template
   parseGmExtras(blocks.gm, data);
   // "Same as Beatdown, but ..." borrows that skill's dice.
   for (const s of data.skills.values()) {

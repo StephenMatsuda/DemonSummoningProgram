@@ -32,8 +32,9 @@ export function reachOf(s, data, c = null) {
   // Skills whose target names their reach (Weakness reading and implant: "1 foe, Melee", "Foes in a circle 3")
   const named = /,\s*(Melee|Ranged)$/i.exec(s.target || '');
   if (named) return named[1].charAt(0).toUpperCase() + named[1].slice(1).toLowerCase();
-  const shaped = /^Foes in an? (circle|cone|wide line|radius) (\d+)$/i.exec(s.target || '');
-  if (shaped) return `${shaped[1].charAt(0).toUpperCase()}${shaped[1].slice(1)} ${shaped[2]}`;
+  // "Everyone in a circle 9" (Fat Man, GM Notes) hits allies and the user too
+  const shaped = /^(Foes|Everyone) in an? (circle|cone|wide line|radius) (\d+)$/i.exec(s.target || '');
+  if (shaped) return `${shaped[2].charAt(0).toUpperCase()}${shaped[2].slice(1)} ${shaped[3]}${/^everyone/i.test(shaped[1]) ? ', everyone inside' : ''}`;
   if (/^every foe on the field$/.test(t)) return 'Whole field';
   if (!damaging && !ailmentOnly) return /^self$/.test(t) || /^(Charge|Concentrate)$/i.test(s.name) ? 'Self' : 'Anyone on the field';
   const random = s.random || /random/.test(t);
