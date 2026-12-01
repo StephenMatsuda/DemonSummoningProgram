@@ -1,6 +1,6 @@
 // Detail screen: the same for the character and each demon.
-// Top to bottom: back + rest, name and level, HP/MP, picture + stats, element bar, innate, skills,
-// then the condition grid. Tapping a skill swaps the grid for the skill panel; tapping a stat opens a check.
+// Top to bottom: back + rest, name and level, HP/MP, picture + stats, element bar, innate, skills (a plain list),
+// then the condition grid with its "More" descriptions. Tapping a skill or a stat opens its panel as a sheet over the screen.
 
 import { reachOf } from '../engine/reach.js';
 import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName } from './dom.js';
@@ -23,6 +23,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
   const hidden = Object.entries(account.unlocked || {}).filter(([, v]) => v).map(([k]) => k);
 
   let firstRender = true;
+  const lastSheet = { key: null, y: 0 };
   const render = () => {
     const keepScroll = !firstRender; firstRender = false;
     const hpMax = maxHp(c, data), mpMax = maxMp(c, data);
@@ -73,8 +74,15 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}
         </div>
 
-        <div id="lower">${raw(view.mode === 'skill' ? '' : view.mode === 'stat' ? statPanel() : grid())}</div>
+        ${raw(grid())}
+        ${view.mode !== 'grid' ? raw(`<div class="sheet-back" data-act="closeSheet" aria-hidden="true"></div>
+          <div class="sheet" role="dialog" aria-modal="true" aria-label="${view.mode === 'skill' ? esc(view.skill) : `${view.stat} check`}">
+            <div class="sheet-grip" data-act="closeSheet" aria-hidden="true"></div>
+            <div id="lower">${view.mode === 'stat' ? statPanel() : ''}</div>
+          </div>`) : ''}
       </div>`, actions, { keepScroll });
+    // The skill or check panel is a layer over the screen: the page behind keeps its place and doesn't scroll
+    document.body.classList.toggle('sheet-open', view.mode !== 'grid');
     if (view.mode === 'skill') {
       renderSkillPanel(document.getElementById('lower'), {
         c, account, data, skillName: view.skill, state: view.panel, rulesText,
@@ -82,6 +90,12 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         onClose: () => { view.mode = 'grid'; render(); },
       });
     }
+    // Re-rendering rebuilds the sheet: put it back where the player had scrolled it (after its content is in)
+    const sheetKey = view.mode === 'grid' ? null : `${view.mode}:${view.skill || view.stat}`;
+    const sheet = document.querySelector('.sheet');
+    if (sheetKey !== lastSheet.key) lastSheet.y = 0;
+    lastSheet.key = sheetKey;
+    if (sheet) { sheet.scrollTop = lastSheet.y; sheet.onscroll = () => { lastSheet.y = sheet.scrollTop; }; }
   };
 
   const meter = (label, v, max, cls) => `
@@ -96,22 +110,34 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
   const grid = () => {
     // Every condition as {html, active}; what you're under right now lights up and moves to the top
     const items = [];
+    const cond = k => data.conditions?.get(k.toLowerCase()) || '';
+    const skillText = n => data.skills.get(n.toLowerCase())?.effect || '';
     for (const k of ['Attack', 'Defense', 'Accuracy']) {
       const v = c.buffs[k] || 0;
-      items.push({ active: v !== 0, html: `<div class="cond buff ${v > 0 ? 'up lit' : v < 0 ? 'down lit' : ''}">
+      items.push({ active: v !== 0, name: k === 'Accuracy' ? 'Accuracy and Evasion' : k, info: cond(k), html: `<div class="cond buff ${v > 0 ? 'up lit' : v < 0 ? 'down lit' : ''}">
         <span class="cname">${k === 'Accuracy' ? 'Acc/Eva' : k}</span><b>${v > 0 ? '+' : ''}${v}</b>
         <span class="steppers"><button data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>` });
     }
     const ailmentList = [...AILMENTS, ...Object.keys(HIDDEN_AILMENT_ELEMENT).filter(a => hidden.includes(HIDDEN_AILMENT_ELEMENT[a]))];
-    for (const a of ailmentList) { const on = c.ailments.includes(a); items.push({ active: on, html: `<button class="cond ${on ? 'on ail lit' : ''}" data-act="ail" data-a="${a}">${a}</button>` }); }
-    for (const k of ONGOING_KEYS) items.push({ active: !!c.ongoing[k], html: `<button class="cond ${c.ongoing[k] ? 'on lit' : ''}" data-act="ongo" data-k="${k}">${ONGOING_LABEL[k]}</button>` });
-    items.push({ active: !!c.ongoing.wall, html: `<button class="cond ${c.ongoing.wall ? 'on lit' : ''}" data-act="wall" data-k="wall">${c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall'}</button>` });
-    items.push({ active: !!c.ongoing.broken, html: `<button class="cond ${c.ongoing.broken ? 'on ail lit' : ''}" data-act="wall" data-k="broken">${c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break'}</button>` });
+    for (const a of ailmentList) { const on = c.ailments.includes(a); items.push({ active: on, name: a, info: cond(a), ailment: true, html: `<button class="cond ${on ? 'on ail lit' : ''}" data-act="ail" data-a="${a}">${a}</button>` }); }
+    for (const k of ONGOING_KEYS) items.push({ active: !!c.ongoing[k], name: ONGOING_LABEL[k], info: skillText(ONGOING_LABEL[k]), html: `<button class="cond ${c.ongoing[k] ? 'on lit' : ''}" data-act="ongo" data-k="${k}">${ONGOING_LABEL[k]}</button>` });
+    items.push({ active: !!c.ongoing.wall, name: c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall', info: `${skillText('Fire Wall')} Tap the box to pick the element.`, html: `<button class="cond ${c.ongoing.wall ? 'on lit' : ''}" data-act="wall" data-k="wall">${c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall'}</button>` });
+    items.push({ active: !!c.ongoing.broken, name: c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break', info: `${skillText('Fire Break')} Tap the box to pick the element.`, html: `<button class="cond ${c.ongoing.broken ? 'on ail lit' : ''}" data-act="wall" data-k="broken">${c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break'}</button>` });
     // Marked for Ruin (Wizard): the element an implant marked, set by the skill panel; tap to change or clear it
-    if (innateEffects(innateOf(c, data)).flags.markOnImplant) items.push({ active: !!c.ongoing.marked, html: `<button class="cond ${c.ongoing.marked ? 'on lit' : ''}" data-act="mark">${c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark'}</button>` });
+    const innate = innateOf(c, data);
+    if (innateEffects(innate).flags.markOnImplant) items.push({ active: !!c.ongoing.marked, name: c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark', info: innate.effect, html: `<button class="cond ${c.ongoing.marked ? 'on lit' : ''}" data-act="mark">${c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark'}</button>` });
     const active = items.filter(i => i.active), rest = items.filter(i => !i.active);
+    const ordered = [...active, ...rest];
+    // "More": what each box means, in the same order as the grid, so what's active comes first
+    const more = `<div class="cond-more">
+      <button class="more-toggle" data-act="condMore" aria-expanded="${view.condMore ? 'true' : 'false'}">${view.condMore ? '▾' : '▸'} More: what each condition does</button>
+      ${view.condMore ? `<div class="cond-info">
+        ${data.conditions?.get('shake off') ? `<p class="note">${colorElements(data.conditions.get('shake off'))}</p>` : ''}
+        ${ordered.filter(i => i.info).map(i => `<div class="cond-info-row ${i.active ? 'lit' : ''}"><b>${esc(i.name)}</b>${i.active ? ' <span class="dim">· active</span>' : ''}<div>${colorElements(i.info)}</div></div>`).join('')}
+      </div>` : ''}
+    </div>`;
     return `<div class="label" style="margin:14px 0 6px">Conditions${active.length ? ` <span class="dim">· ${active.length} active</span>` : ''}</div>
-      <div class="cond-grid">${[...active, ...rest].map(i => i.html).join('')}</div>`;
+      <div class="cond-grid">${ordered.map(i => i.html).join('')}</div>${more}`;
   };
 
   const statPanel = () => {
@@ -143,7 +169,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
   };
 
   const actions = {
-    back: () => onBack(),
+    back: () => { document.body.classList.remove('sheet-open'); onBack(); },
+    closeSheet: () => { view.mode = 'grid'; render(); },
+    condMore: () => { view.condMore = !view.condMore; render(); },
     rest: async () => {
       const ok = await dialog({ title: `Rest ${c.name}?`, body: '<p>Full HP and MP, ailments cleared, and a knocked-out demon is revived. Only this one character.</p>', buttons: [{ label: 'Cancel', value: false }, { label: 'Rest', value: true, primary: true }] });
       if (ok) { rest(c, data); save(); render(); toast(`${c.name} rested.`); }
@@ -172,7 +200,6 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       const n = el.dataset.n;
       if (view.mode === 'skill' && view.skill === n) { view.mode = 'grid'; } else { view.mode = 'skill'; view.skill = n; view.panel = {}; }
       render();
-      if (view.mode === 'skill') document.getElementById('lower')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     buff: el => { const k = el.dataset.k; c.buffs[k] = Math.max(-2, Math.min(2, (c.buffs[k] || 0) + +el.dataset.d)); save(); render(); },
     // Expert Pizza Carrier and similar: a stage at the end of a turn without damage. A debuff cancels stage for stage.

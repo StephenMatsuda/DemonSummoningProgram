@@ -651,6 +651,45 @@ function parseGmExtras(blocks, data) {
   data.gmAilments = HIDDEN_AILMENTS.filter(a => blocks.some(b => b.type === 'heading' && b.text.toLowerCase() === a.toLowerCase()));
 }
 
+// ---------- conditions (the detail screen's "More" list) ----------
+
+/**
+ * What each condition box means, from the rules' own tables: the ailment tables and the buff table on the
+ * main tab, and the Madness and Cancer "Part | Effect" tables in the GM Notes. Keys are lower case.
+ */
+function parseConditions(core, gm, data) {
+  const out = new Map();
+  for (const b of core) {
+    // "**Shaking it off:** at the end of each of its side's rounds, ..."
+    if (b.type === 'text' && /^\*\*Shaking it off:\*\*/.test(b.text.trim())) out.set('shake off', `Shaking off an ailment: ${stripBold(b.text.trim()).replace(/^Shaking it off:\s*/, '')}`);
+    if (b.type !== 'table') continue;
+    if (b.headers[0] === 'Ailment' && b.headers.includes('Effect')) {
+      for (const o of rowsAsObjects(b)) {
+        const extra = o['Takes extra damage from'] ? ` Takes extra damage from ${o['Takes extra damage from']}.` : '';
+        out.set(o['Ailment'].toLowerCase(), `${o['Effect'].replace(/\.?\s*$/, '.')}${extra}`);
+      }
+    }
+    if (b.headers[0] === 'Kind' && b.headers.includes('Per stage')) {
+      for (const o of rowsAsObjects(b)) {
+        const key = /^accuracy/i.test(o['Kind']) ? 'accuracy' : o['Kind'].toLowerCase();
+        out.set(key, `Each stage: ${o['Per stage'].charAt(0).toLowerCase()}${o['Per stage'].slice(1)}. Raised by ${o['Raise (-kaja)']}, lowered by ${o['Lower (-nda)']}. Stages stack to ±2, and a buff and a debuff cancel stage for stage.`);
+      }
+    }
+  }
+  // Burning's row says "(dice below)": the "**Burning dice** are ..." paragraph is that part
+  const burnDice = core.find(b => b.type === 'text' && /^\*\*Burning dice\*\*/.test(b.text.trim()));
+  if (burnDice && out.has('burning')) out.set('burning', out.get('burning').replace(/\s*\(dice below\)/, '') + ` ${stripBold(burnDice.text.trim())}`);
+  // GM ailments: "## Madness" followed by a "Part | Effect" table
+  let heading = '';
+  for (const b of gm) {
+    if (b.type === 'heading') { heading = b.text; continue; }
+    if (b.type === 'table' && b.headers[0] === 'Part' && HIDDEN_AILMENTS.includes(heading)) {
+      out.set(heading.toLowerCase(), rowsAsObjects(b).map(o => `${o['Part']}: ${o['Effect'].replace(/\.?\s*$/, '.')}`).join(' '));
+    }
+  }
+  data.conditions = out;
+}
+
 function cloneForElement(data, fromName, toName, element) {
   const src = data.skills.get(fromName.toLowerCase());
   if (!src) return;
@@ -703,6 +742,7 @@ export function buildData(texts) {
   parseOrigins(blocks.core, data);
   parseOrigins(blocks.gm, data); // Marie's level 25 template
   parseGmExtras(blocks.gm, data);
+  parseConditions(blocks.core, blocks.gm, data);
   // "Same as Beatdown, but ..." borrows that skill's dice.
   for (const s of data.skills.values()) {
     const same = /^same as ([^,]+)/i.exec(s.damage ? '' : (s.damageText || ''));
