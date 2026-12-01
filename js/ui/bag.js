@@ -28,9 +28,11 @@ export function showBag({ account, data, save, onBack }) {
     const openItem = view.open ? findItem(data, view.open) : null;
     const essence = openItem?.essence || null;
     // An Affinity Essence only works on the player character
-    const party = essence?.kind === 'affinity' ? [account.character] : allCombatants(account);
-    if (!party.some(p => p.id === view.target)) view.target = account.character.id;
     const eff = openItem && !essence ? itemEffect(openItem) : null;
+    // Incenses go to demons, balms to the player character (Core Rules: Items)
+    const party = essence?.kind === 'affinity' || eff?.stat?.who === 'character' ? [account.character]
+      : eff?.stat?.who === 'demon' ? allCombatants(account).filter(p => p.kind === 'demon') : allCombatants(account);
+    if (!party.some(p => p.id === view.target)) view.target = party[0]?.id || account.character.id;
     const needsTarget = !!essence || (eff && !eff.shard);
     const target = party.find(p => p.id === view.target);
     // Takes the used item out of the bag
@@ -48,7 +50,7 @@ export function showBag({ account, data, save, onBack }) {
           <div class="row" style="justify-content:space-between"><b class="mono">${openItem.name}</b><span class="note">${openItem.lootOnly ? 'Loot only' : `${openItem.price?.toLocaleString()} Macca`}</span></div>
           <div>${raw(colorElements(itemText(openItem, data)))}</div>
           ${needsTarget ? raw(`<div><div class="note">Who gets it</div><div class="chips">${party.map(p => `<button class="chip ${view.target === p.id ? 'on' : ''}" data-act="target" data-id="${p.id}">${esc(p.name)} <span class="dim">${p.hp}/${maxHp(p, data)}</span></button>`).join('')}</div></div>`) : ''}
-          ${view.replacing ? raw(`<p>${esc(target.name)}'s slots are full. Pick a skill to replace, or Cancel.</p><div class="list">${target.skills.map(n => `<button class="btn skill-option" data-act="replace" data-n="${esc(n)}"><span>${skillName(n, data)}</span><small>replace</small></button>`).join('')}</div><button class="btn" data-act="cancelReplace">Cancel</button>`) : raw('<button class="btn primary" data-act="use">Use</button>')}
+          ${view.replacing ? raw(`<p>${esc(target.name)}'s slots are full. Pick a skill to replace, or Cancel.</p><div class="list">${target.skills.map(n => `<button class="btn skill-option" data-act="replace" data-n="${esc(n)}"><span>${skillName(n, data)}</span><small>replace</small></button>`).join('')}</div><button class="btn" data-act="cancelReplace">Cancel</button>`) : needsTarget && !target ? raw('<div class="note">You have no demon to use it on.</div>') : raw('<button class="btn primary" data-act="use">Use</button>')}
           ${view.result ? raw(`<div class="result">${view.result.map(l => `<div class="applied">✓ ${esc(l)}</div>`).join('')}</div>`) : ''}
         </div>`) : ''}
       </div>`, {

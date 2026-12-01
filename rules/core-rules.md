@@ -202,7 +202,7 @@ Healing is dice + Ma, like magic damage. It never crits and costs 1 icon like an
 
 **Money:** Macca is the demons' currency, and every deal with a demon uses it. In the current setting, humans pay in Dollars. Mammon is the main salesman: he turns up to trade and takes only Macca. Any other merchant is whoever the party happens to meet, and takes whatever currency suits them. When someone is willing to swap Dollars for Macca, the GM sets the rate.
 
-**Using items:** for now there are heal, cure, shard and essence items. The combatant on the field uses an item from its player's bag, and it costs 1 icon like any other action. Heal and cure items always work and reach anyone on the field, like support skills. Each player's bag holds 5 items in total at the start, and the GM can enlarge it later. Prices are SMT V's where it sells the item.
+**Using items:** for now there are heal, cure, shard, essence, incense and balm items. In a fight, the combatant on the field uses an item from its player's bag, and it costs 1 icon like any other action. Incenses and balms are used outside fights. Heal and cure items always work and reach anyone on the field, like support skills. Each player's bag holds 5 items in total at the start, and the GM can enlarge it later. Prices are SMT V's where it sells the item.
 
 **Heal items**
 
@@ -243,6 +243,23 @@ Mud and Shroud still can't be cured by items.
 | --- | --- |
 | Skill Essence | Gives 1 skill to a player character or a demon, the one named on the essence (Skill Essence: Agi). If the slots are full, it replaces a skill, as with any new skill. Used up when used |
 | Affinity Essence | Player characters only. Named after a demon (Affinity Essence: Jack Frost): the character takes that demon's affinities, ailment affinities included, in place of their own, as in SMT V. Used up when used |
+
+**Incense and balm items**
+
+Each one raises a stat by 1 for good, as SMT V's incenses do. Incenses are for demons and balms for player characters. They're rare: no shop sells them, and the GM hands them out as loot. They're used outside fights only, and each is used up. A higher Vi or Ma also raises max HP or MP, and current HP or MP rises by the same amount.
+
+| Item | Effect | Price |
+| --- | --- | --- |
+| Strength Incense | 1 demon gains +1 St for good | Loot only |
+| Vitality Incense | 1 demon gains +1 Vi for good | Loot only |
+| Magic Incense | 1 demon gains +1 Ma for good | Loot only |
+| Agility Incense | 1 demon gains +1 Ag for good | Loot only |
+| Luck Incense | 1 demon gains +1 Lu for good | Loot only |
+| Strength Balm | 1 player character gains +1 St for good | Loot only |
+| Vitality Balm | 1 player character gains +1 Vi for good | Loot only |
+| Magic Balm | 1 player character gains +1 Ma for good | Loot only |
+| Agility Balm | 1 player character gains +1 Ag for good | Loot only |
+| Luck Balm | 1 player character gains +1 Lu for good | Loot only |
 
 **Revive items** are very rare. No shop sells them, and the GM hands them out as special loot.
 

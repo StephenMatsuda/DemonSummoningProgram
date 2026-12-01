@@ -107,6 +107,8 @@ export function itemEffect(item) {
   if ((m = /Then roll d6: (.+)$/.exec(t))) e.after = m[1];
   if (/Cure every ailment/.test(t)) { e.cure = true; e.allAllies = /every ally on the field/.test(t); }
   if (/^Revive/.test(t)) e.revive = /half/.test(t) ? 'half' : 'full';
+  // Incenses (demons) and balms (player characters): "1 demon gains +1 St for good"
+  if ((m = /^1 (demon|player character) gains \+(\d+) (St|Vi|Ma|Ag|Lu) for good/.exec(t))) e.stat = { who: m[1] === 'demon' ? 'demon' : 'character', stat: m[3], amount: +m[2] };
   if (/^(\d+)d(\d+) (?:\w+ or \w+ )?damage/.test(t)) e.shard = { count: 2, size: 6, element: item.element };
   return e;
 }
@@ -125,6 +127,18 @@ export function useItem(item, target, data) {
     return { lines };
   }
   if (!target) return { lines: ['Pick who gets it.'] };
+  if (e.stat) {
+    if (target.kind !== e.stat.who) return { lines: [`Only ${e.stat.who === 'demon' ? 'a demon' : 'a player character'} can use this.`], blocked: true };
+    const hpBefore = maxHp(target, data), mpBefore = maxMp(target, data);
+    const was = target.stats[e.stat.stat];
+    target.stats[e.stat.stat] = was + e.stat.amount;
+    lines.push(`${target.name}: ${e.stat.stat} ${was} → ${target.stats[e.stat.stat]}`);
+    // A higher Vi or Ma raises max HP or MP, and current HP or MP by the same amount
+    const dHp = maxHp(target, data) - hpBefore, dMp = maxMp(target, data) - mpBefore;
+    if (dHp) { if (!target.down) target.hp += dHp; lines.push(`Max HP ${hpBefore} → ${maxHp(target, data)}`); }
+    if (dMp) { target.mp += dMp; lines.push(`Max MP ${mpBefore} → ${maxMp(target, data)}`); }
+    return { lines };
+  }
   if (e.revive) { lines.push(...applySupport(target, { buffs: {}, ongoing: [], revive: e.revive }, data)); return { lines }; }
   if (target.down) return { lines: [`${target.name} is down: only a revive helps.`], blocked: true };
   if (e.heal) {
