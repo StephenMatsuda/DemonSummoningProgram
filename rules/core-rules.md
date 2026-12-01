@@ -113,7 +113,7 @@ Each template is a ready level-1 build: the stat spread already uses the 8 point
 
 Four players' own characters have ready level-5 builds. The app offers each one only to a player who types that exact name when creating a character, and it creates the character at level 5 as written here, with no further picks. A level-5 build has 21 stat points: the 13 of creation, plus four level-ups that each gave 1 free point and 1 loop point (St, Vi, Ma and Ag), so the next loop point goes to Lu. The skills are the 5 each character has now, filling their 5 slots. HP follows the current formula (10 + Vi × 3 + level × 4).
 
-**Edmund Graves** fills the role the other three leave open: he controls the fight. Tarot Reading shows the party where to hit, for Mina's Raptorstrikes and Mr. Black's implants. Fogna and Tarunda make foes miss and hit softer, which keeps Tony standing while he draws the hits. Agi and Hama are his own damage. Bizarro Eye lets his high Lu carry both his magic attack rolls and his ailment rolls, so one stat runs the whole kit.
+**Edmund Graves** fills the role the other three leave open: he controls the fight. Tarot Reading shows the party where to hit, for Mina's Raptorstrikes and Mr. Black's implants. Fogna and Tarunda make foes miss and hit softer, which keeps Tony standing while he draws the hits. Agi and Hama are his own damage. Bizarro Eye lets his high Lu carry both his magic attack rolls and his ailment rolls, so one stat runs the whole kit. Puck, the trickster of English folklore, is bound to his soul. That's flavor only: Puck isn't a demon he summons and has no card.
 
 | Template | Origin | Level | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Skills | Innate | Plays as |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
