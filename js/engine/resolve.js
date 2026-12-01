@@ -155,6 +155,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   // Martial Lore and Greater Martial Lore don't stack: the stronger one counts
   const lore = active.filter(m => m.martialLore).sort((a, b) => b.extraRolls - a.extraRolls)[0];
   for (const m of active) if (m.extraRolls && (!m.martialLore || m === lore)) extraRollParts.push({ label: m.label || m.source, value: m.extraRolls });
+  // Marked for Ruin: the mark is spent by the attack that uses it
+  if (mode === 'roll' && active.some(m => m.markUse)) out.post.push({ clear: 'marked' });
   for (const [ail, els] of Object.entries(TECHNICAL)) if (target.ailments.includes(ail) && els.includes(element)) extraRollParts.push({ label: `Target is ${ail}`, value: 1 });
   const baseRolls = 1 + (ctx.weak ? 1 : 0) + extraRollParts.reduce((s, p) => s + p.value, 0);
 

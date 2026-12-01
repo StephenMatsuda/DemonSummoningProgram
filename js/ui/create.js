@@ -5,7 +5,7 @@
 
 import { reachOf } from '../engine/reach.js';
 import { mount, html, raw, esc, colorElements, skillName, elIconInline } from './dom.js';
-import { STATS, BAR_ELEMENTS, ORIGINS } from '../rules/constants.js';
+import { STATS, BAR_ELEMENTS } from '../rules/constants.js';
 import { getInnate } from '../rules/parse.js';
 import { summarize, searchText, innateElementWords } from '../summary.js';
 import { NAME_MAX } from './login.js';
@@ -24,7 +24,7 @@ const KINDS = [['physical', 'Physical'], ['magic', 'Magic'], ['ailment', 'Ailmen
 /** Every innate a player may pick: the templates' and every roster demon's (GM-only ones stay out). */
 export function pickableInnates(data) {
   const out = new Map();
-  for (const og of data.origins.values()) out.set(og.innate.toLowerCase(), { name: og.innate, effect: og.innateEffect, from: `${og.name} template` });
+  for (const og of data.origins.values()) if (!og.named) out.set(og.innate.toLowerCase(), { name: og.innate, effect: og.innateEffect, from: `${og.name} template` });
   for (const d of data.demons.values()) {
     if (d.gmOnly || !d.innate) continue;
     const inn = getInnate(data, d.innate);
@@ -44,8 +44,10 @@ export function pickableInnates(data) {
 }
 
 export function showCreate({ name, data, onDone, onBack }) {
-  const origins = ORIGINS.map(o => data.origins.get(o.toLowerCase())).filter(Boolean);
-  const state = { step: 0, name, originIdx: 1, stats: null, weak: null, resists: [], attack: null, innate: null, skills: [], kind: 'physical', search: '', innateSearch: '' };
+  // Level-1 templates in table order (Human has two: Hero and Wizard); named level-5 ones only for their own name
+  const origins = [...data.origins.values()].filter(o => !o.named);
+  const namedFor = n => [...data.origins.values()].find(o => o.named && o.name.toLowerCase() === (n || '').trim().toLowerCase()) || null;
+  const state = { step: 0, name, originIdx: Math.max(0, origins.findIndex(o => o.name === 'Nahobino')), useNamed: false, stats: null, weak: null, resists: [], attack: null, innate: null, skills: [], kind: 'physical', search: '', innateSearch: '' };
   const applyTemplate = () => {
     const og = origins[state.originIdx];
     state.stats = { ...og.stats };
@@ -66,6 +68,7 @@ export function showCreate({ name, data, onDone, onBack }) {
   const steps = ['Name', 'Origin', 'Stats', 'Affinities', 'Basic attack', 'Innate skill', 'Skills'];
   const valid = () => {
     if (state.step === 0) return state.name.trim().length > 0 && state.name.length <= NAME_MAX;
+    if (state.step === 1 && state.useNamed) return !!namedFor(state.name);
     if (state.step === 2) return spent() === POINTS;
     if (state.step === 3) return state.weak && state.resists.length === 2;
     if (state.step === 4) return state.attack != null;
@@ -81,16 +84,31 @@ export function showCreate({ name, data, onDone, onBack }) {
       case 0: return html`
         <label class="label" for="cc-name">Name (up to ${NAME_MAX} letters)</label>
         <input id="cc-name" class="field" maxlength="${NAME_MAX}" value="${state.name}" data-in="name" autocomplete="off">`;
-      case 1: return html`
+      case 1: {
+        const nt = namedFor(state.name);
+        if (!nt) state.useNamed = false;
+        const namedUi = !nt ? '' : `<div class="panel col" style="margin-bottom:12px">
+          <button class="btn ${state.useNamed ? 'on' : ''}" data-act="useNamed">${esc(nt.name)}'s own build · level ${nt.level}</button>
+          ${state.useNamed ? `<div class="note">Starts at level ${nt.level}, ready to play: nothing else to pick.</div>
+          <div><b class="mono">${esc(nt.name)}</b> <span class="dim">· ${esc(nt.origin)} · ${esc(nt.playsAs)}</span></div>
+          <div class="mono" style="font-size:13px">${STATS.map(s => `${STAT_NAMES[s]} ${nt.stats[s]}`).join(' · ')}</div>
+          <div class="small">Basic attack: ${colorElements(nt.attackText)}</div>
+          <div class="small">Weak ${colorElements(nt.weak.join(', ').toUpperCase())} · Resist ${colorElements(nt.resist.join(', ').toUpperCase())}</div>
+          <div class="chips">${(nt.skills || []).map(n => `<span class="chip">${skillName(n, data)}</span>`).join('')}</div>
+          <div><span class="label">Innate skill</span><div><b>${esc(nt.innate)}</b></div></div>`
+          : '<div class="note">Your name has a ready-made build. Tap it to use it, or pick an origin below to build from level 1.</div>'}
+        </div>`;
+        return namedUi + html`
         <div class="label">Origin</div>
         <input type="range" min="0" max="${origins.length - 1}" step="1" value="${state.originIdx}" data-in="origin" aria-label="Origin" style="width:100%;accent-color:var(--accent);height:36px">
         <div class="origin-pick">${raw(origins.map((o, i) => `<button class="btn ${i === state.originIdx ? 'on' : ''}" data-act="originBtn" data-i="${i}">${esc(o.name)}</button>`).join(''))}</div>
         <div class="panel col" style="margin-top:12px">
-          <div><b class="mono">${og.name}</b> <span class="dim">· ${og.playsAs}</span></div>
+          <div><b class="mono">${og.name}</b> <span class="dim">· ${og.origin !== og.name ? `${og.origin} · ` : ''}${og.playsAs}</span></div>
           <div class="note">Origin is flavor only. Picking it fills in its template: stats, affinities, innate skill and starting skills, all of which you can change in the next steps.</div>
           <div class="mono" style="font-size:13px">${STATS.map(s => `${STAT_NAMES[s]} ${og.stats[s]}`).join(' · ')}</div>
           <div><span class="label">Innate skill</span><div><b>${og.innate}:</b> ${og.innateEffect}</div></div>
         </div>`;
+      }
       case 2: return html`
         <div class="row" style="justify-content:space-between"><div class="label">Stats</div><div class="mono"><span id="cc-left">${POINTS - spent()}</span> of ${POINTS} points left</div></div>
         <div class="col" style="margin-top:8px">${raw(STATS.map(s => `
@@ -145,18 +163,25 @@ export function showCreate({ name, data, onDone, onBack }) {
         <div class="steps">${raw(steps.map((_, i) => `<span class="${i <= state.step ? 'on' : ''}"></span>`).join(''))}</div>
         <div class="col">${raw(body())}</div>
         <div class="footer-actions">
-          <button class="btn primary" data-act="next" ${valid() ? '' : 'disabled'}>${state.step === steps.length - 1 ? 'Create' : 'Next'}</button>
+          <button class="btn primary" data-act="next" ${valid() ? '' : 'disabled'}>${state.step === steps.length - 1 || (state.step === 1 && state.useNamed) ? 'Create' : 'Next'}</button>
         </div>
       </div>`, {
       back: () => { if (state.step === 0) onBack(); else { state.step--; render(); } },
       next: () => {
         if (!valid()) return;
+        if (state.step === 1 && state.useNamed) {
+          const nt = namedFor(state.name);
+          // Each level-up put a loop point in St, Vi, Ma, Ag…: the loop index is the number of level-ups
+          onDone({ name: state.name.trim(), origin: nt.name, stats: { ...nt.stats }, weak: nt.weak[0] || null, resists: nt.resist.slice(0, 2), innate: nt.innate, skills: (nt.skills || []).slice(), attackType: nt.attack, gunAttack: nt.gunAttack, level: nt.level, loop: (nt.level - 1) % STATS.length });
+          return;
+        }
         if (state.step < steps.length - 1) { state.step++; render(); return; }
         onDone({ name: state.name.trim(), origin: origins[state.originIdx].name, stats: state.stats, weak: state.weak, resists: state.resists, innate: state.innate, skills: state.skills, attackType: ATTACKS[state.attack].type, gunAttack: ATTACKS[state.attack].gun });
       },
       name: el => { state.name = el.value; refreshNext(); },
-      origin: el => { state.originIdx = +el.value; applyTemplate(); render(); },
-      originBtn: el => { state.originIdx = +el.dataset.i; applyTemplate(); render(); },
+      useNamed: () => { state.useNamed = !state.useNamed; render(); },
+      origin: el => { state.originIdx = +el.value; state.useNamed = false; applyTemplate(); render(); },
+      originBtn: el => { state.originIdx = +el.dataset.i; state.useNamed = false; applyTemplate(); render(); },
       stat: el => {
         const s = el.dataset.stat; const v = +el.value;
         const others = spent() - (state.stats[s] - 1);

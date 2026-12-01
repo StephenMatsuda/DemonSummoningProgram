@@ -599,15 +599,19 @@ function parseItems(blocks, data) {
 // ---------- origins ----------
 
 function parseOrigins(blocks, data) {
-  const tpl = blocks.find(b => b.type === 'table' && b.headers[0] === 'Origin' && b.headers.includes('Innate'));
-  const aff = blocks.find(b => b.type === 'table' && b.headers[0] === 'Origin' && b.headers.includes('Weak'));
-  if (!tpl) return;
-  for (const o of rowsAsObjects(tpl)) {
-    const innate = /^\*?\*?([^:*]+):\*?\*?\s*(.*)$/s.exec(o['Innate']) || [];
-    const start = o['Starting skills'];
+  // Character templates (Core Rules): the level-1 ones (one per origin, two for Human: Hero and Wizard) and the
+  // named level-5 ones ("Level" column), which creation offers only to a player who types that name.
+  const first = b => b.headers[0] === 'Template' || b.headers[0] === 'Origin';
+  const tpls = blocks.filter(b => b.type === 'table' && first(b) && b.headers.includes('Innate'));
+  const affs = blocks.filter(b => b.type === 'table' && first(b) && b.headers.includes('Weak'));
+  for (const tpl of tpls) for (const o of rowsAsObjects(tpl)) {
+    const name = o['Template'] || o['Origin'];
+    const innate = /^\*?\*?([^:*]+):\*?\*?\s*(.*)$/s.exec(o['Innate']) || [null, o['Innate'], ''];
+    const start = o['Starting skills'] || o['Skills'] || '';
     const anyOne = /^any one of (.+?), plus (.+)$/i.exec(start);
-    data.origins.set(o['Origin'].toLowerCase(), {
-      name: o['Origin'], stats: parseStatLine(o['St / Vi / Ma / Ag / Lu']),
+    const level = +(o['Level'] || 1) || 1;
+    data.origins.set(name.toLowerCase(), {
+      name, origin: o['Origin'] || name, level, named: !!o['Level'], stats: parseStatLine(o['St / Vi / Ma / Ag / Lu']),
       attack: canonElement(o['Basic attack'].split(/[\s(]/)[0]), attackText: o['Basic attack'],
       gunAttack: /gun/i.test(o['Basic attack']),
       skills: anyOne ? null : splitList(start), skillChoice: anyOne ? { oneOf: splitList(anyOne[1]), plus: splitList(anyOne[2]) } : null,
@@ -615,11 +619,13 @@ function parseOrigins(blocks, data) {
       weak: [], resist: [],
     });
   }
-  if (aff) for (const o of rowsAsObjects(aff)) {
-    const og = data.origins.get(o['Origin'].toLowerCase());
+  for (const aff of affs) for (const o of rowsAsObjects(aff)) {
+    const og = data.origins.get((o['Template'] || o['Origin']).toLowerCase());
     if (og) { og.weak = splitList(o['Weak']).map(canonElement).filter(Boolean); og.resist = splitList(o['Resist']).map(canonElement).filter(Boolean); }
   }
+  // Named templates use their player's own innate (Demons tab), so only the level-1 templates define one here.
   for (const og of data.origins.values()) {
+    if (og.named || !og.innateEffect) continue;
     data.innates.set(og.innate.toLowerCase(), { name: og.innate, owners: [og.name], effect: og.innateEffect, origin: true });
   }
 }

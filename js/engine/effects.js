@@ -170,6 +170,13 @@ export function innateEffects(innate) {
     out.mods.push({ source: name, kind: 'switch', label: 'Hits allies landed earlier this round (pairs)', count: 2, diceStepsPer: 1, when: ctx => ctx.element === canon(pick) });
     return out;
   }
+  // Marked for Ruin (Wizard template): an implant marks its element; the next attack of it rolls its dice once more.
+  // The skill panel sets attacker.ongoing.marked when an implant lands; the attack that uses it clears it.
+  if (/your next attack of that element rolls its dice one extra time/i.test(effect)) {
+    out.flags.markOnImplant = true;
+    out.mods.push({ source: name, label: `${name}: dice rolled one extra time (marked element)`, extraRolls: 1, markUse: true, when: ctx => !!ctx.attacker.ongoing?.marked && ctx.attacker.ongoing.marked === ctx.element && !ctx.heal });
+    return out;
+  }
   if (/^\+2 to hit and \+1 crit range against the target the previous ally attacked/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Target is the one the previous ally attacked', toHit: 2, critRange: 1 }); return out; }
   if (/^Your dice step up 1 while another Paw-to-Paw (demon|combatant)/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Another Paw-to-Paw combatant on the field', stepLabel: 'Paw-to-Paw', diceSteps: 1 }); return out; }
   // Expert Pizza Carrier: a stage at the end of a turn without damage. The app can't see the turn end,

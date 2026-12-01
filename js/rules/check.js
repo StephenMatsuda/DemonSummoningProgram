@@ -24,6 +24,7 @@ export function effectGaps(data) {
     if (e.reminder) innates.push(e.reminder);
   }
   for (const o of data.origins.values()) {
+    if (o.named) continue; // named templates use their player's own innate, listed with the player characters
     const e = innateEffects({ name: o.innate, effect: o.innateEffect });
     if (e.reminder) innates.push(`${e.reminder} (${o.name} template)`);
   }

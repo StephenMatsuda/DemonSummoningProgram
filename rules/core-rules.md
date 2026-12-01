@@ -87,25 +87,43 @@ Characters and demons share one stat block, so a demon card and a character shee
 
 ### Character templates
 
-Each template is a ready level-1 build: the stat spread already uses the 8 points, and the 2 starting skills are real SMT skills. Origin stays flavor, so any player can take any template and swap pieces. The innates are all homebrewed.
+Each template is a ready level-1 build: the stat spread already uses the 8 points, and the 2 starting skills are real SMT skills. Origin stays flavor, so any player can take any template and swap pieces. Human has two templates, Hero and Wizard. The innates are all homebrewed.
 
-| Origin | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Starting skills | Innate | Plays as |
-| --- | --- | --- | --- | --- | --- | --- |
-| Human | 2 / 3 / 2 / 3 / 3 | 23 / 11 | Thrust (gun) | Needle Shot, Dia | **Indomitable Human Spirit:** once per fight, a hit that would drop you to 0 HP leaves you at 1 HP, and you gain Attack +2 stages | Support gunner and the party's talker |
-| Nahobino | 3 / 3 / 3 / 2 / 2 | 23 / 13 | Slash (blade) | Gram Slice, Agi | **Sacrifice to the New God:** when you switch one of your demons out for your character, the character takes over that demon's buff and debuff stages with their remaining rounds, and the demon loses them | All-rounder that fills gaps |
-| Fiend | 5 / 3 / 1 / 2 / 2 | 23 / 9 | Bludgeon (fists) | Leg Breaker, Rakukaja | **Dealings with the End:** whenever an enemy dies, regain 1d4 HP and 1d4 MP and gain Defense +1 stage | Front-line bruiser |
-| Demon | 1 / 2 / 5 / 2 / 3 | 20 / 17 | Slash (claws) | Any one of Agi, Bufu, Zio, Zan, Hama or Mudo, plus Tarunda | **Bizarro Eye:** your magic attack rolls use d20 + Lu instead of d20 + Ag. The target's Evasion stays 5 + Ag | Caster |
-| Animal | 2 / 2 / 1 / 5 / 3 | 20 / 9 | Thrust (bite) | Bouncing Claw, Sukukaja | **Brutal Mauler:** when your physical attack misses, the target still takes damage equal to your St. It can't crit, and the miss costs only 1 icon instead of 2 | Fast skirmisher that can't negotiate |
+| Template | Origin | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Starting skills | Innate | Plays as |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hero | Human | 2 / 3 / 2 / 3 / 3 | 23 / 11 | Thrust (gun) | Needle Shot, Dia | **Indomitable Human Spirit:** once per fight, a hit that would drop you to 0 HP leaves you at 1 HP, and you gain Attack +2 stages | Support gunner and the party's talker |
+| Wizard | Human | 1 / 4 / 4 / 2 / 2 | 26 / 15 | Bludgeon (staff) | Any one of Agi, Bufu, Zio or Zan, plus Makinesis | **Marked for Ruin:** when you make a foe Weak with an implant or Lost Wall, your next attack of that element rolls its dice one extra time, stacking with weakness and crits. You hold one mark at a time: a new one replaces it, and it ends with the fight | Caster who opens weaknesses and strikes them |
+| Nahobino | Nahobino | 3 / 3 / 3 / 2 / 2 | 23 / 13 | Slash (blade) | Gram Slice, Agi | **Sacrifice to the New God:** when you switch one of your demons out for your character, the character takes over that demon's buff and debuff stages with their remaining rounds, and the demon loses them | All-rounder that fills gaps |
+| Fiend | Fiend | 5 / 3 / 1 / 2 / 2 | 23 / 9 | Bludgeon (fists) | Leg Breaker, Rakukaja | **Dealings with the End:** whenever an enemy dies, regain 1d4 HP and 1d4 MP and gain Defense +1 stage | Front-line bruiser |
+| Demon | Demon | 1 / 2 / 5 / 2 / 3 | 20 / 17 | Slash (claws) | Any one of Agi, Bufu, Zio, Zan, Hama or Mudo, plus Tarunda | **Bizarro Eye:** your magic attack rolls use d20 + Lu instead of d20 + Ag. The target's Evasion stays 5 + Ag | Caster |
+| Animal | Animal | 2 / 2 / 1 / 5 / 3 | 20 / 9 | Thrust (bite) | Bouncing Claw, Sukukaja | **Brutal Mauler:** when your physical attack misses, the target still takes damage equal to your St. It can't crit, and the miss costs only 1 icon instead of 2 | Fast skirmisher that can't negotiate |
 
 **Starting affinities of the templates.** Players may swap these like any other template piece.
 
-| Origin | Weak | Resist |
+| Template | Weak | Resist |
 | --- | --- | --- |
-| Human | Dark | Thrust, Light |
+| Hero | Dark | Thrust, Light |
+| Wizard | Slash | Fire, Elec |
 | Nahobino | Elec | Slash, Fire |
 | Fiend | Light | Bludgeon, Dark |
 | Demon | Thrust | Dark, Ice |
 | Animal | Fire | Ice, Force |
+
+### Named templates (level 5)
+
+Three players' own characters have ready level-5 builds. The app offers each one only to a player who types that exact name when creating a character, and it creates the character at level 5 as written here, with no further picks. A level-5 build has 21 stat points: the 13 of creation, plus four level-ups that each gave 1 free point and 1 loop point (St, Vi, Ma and Ag), so the next loop point goes to Lu. It has 5 skills of tier 1 or 2, the 2 starting skills and 4 level-up picks with one replaced, since 5 slots are the limit until level 8.
+
+| Template | Origin | Level | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Skills | Innate | Plays as |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Mr. Black | Animal | 5 | 4 / 8 / 2 / 5 / 2 | 59 / 19 (Life Bonus included) | Slash (claws) | Tetrakinesis, Bouncing Claw, Critical Slash, Sukukaja, Life Bonus | Paw-to-Paw Combat | Tough cat that implants a weakness and claws it open |
+| Tony | Human | 5 | 3 / 4 / 4 / 6 / 4 | 42 / 23 | Thrust (gun) | Needle Shot, Dia, Tarot Reading, Sukunda, Tarukaja | Expert Pizza Carrier | Evasive support gunner who reads the foe before the party strikes |
+| Mina | Nahobino | 5 | 4 / 4 / 7 / 3 / 3 | 42 / 29 | Slash (blade) | Astral Reading, Agi, Bufu, Zio, Zan | Rainbow Feathers | Weakness hunter who refuels on every weakness she strikes |
+
+| Template | Weak | Resist |
+| --- | --- | --- |
+| Mr. Black | Fire | Ice, Force |
+| Tony | Dark | Thrust, Light |
+| Mina | Elec | Slash, Fire |
 
 **Levelling:** the GM awards levels at milestones. Each level a character gets 2 stat points: +1 to a stat of their choice, and +1 that goes round a fixed loop: St, then Vi, Ma, Ag, Lu, then St again. So the first level-up's loop point goes to St, the next to Vi, and so on. There is no stat cap.
 

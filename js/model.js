@@ -94,15 +94,15 @@ function freshState() {
 }
 
 /** A new player character from character creation. */
-export function createCharacter({ name, origin, stats, weak, resists, skills, innate, attackType, gunAttack }, data) {
+export function createCharacter({ name, origin, stats, weak, resists, skills, innate, attackType, gunAttack, level = 1, loop = 0 }, data) {
   const og = data.origins.get(origin.toLowerCase());
   const baseAffinities = {};
   if (weak) baseAffinities[weak] = 'Weak';
   for (const r of resists || []) baseAffinities[r] = 'Resist';
   const c = {
-    id: newId(), kind: 'character', name, origin: og.name, level: 1, stats: { ...stats },
-    skills: skills.slice(0, slotsFor(1)), innate: innate || og.innate, attackType: attackType || og.attack, gunAttack: attackType ? !!gunAttack : og.gunAttack,
-    baseAffinities, baseAilments: {}, loop: 0, ...freshState(),
+    id: newId(), kind: 'character', name, origin: og.origin || og.name, level, stats: { ...stats },
+    skills: skills.slice(0, slotsFor(level)), innate: innate || og.innate, attackType: attackType || og.attack, gunAttack: attackType ? !!gunAttack : og.gunAttack,
+    baseAffinities, baseAilments: {}, loop, ...freshState(),
   };
   c.hp = maxHp(c, data); c.mp = maxMp(c, data);
   return c;

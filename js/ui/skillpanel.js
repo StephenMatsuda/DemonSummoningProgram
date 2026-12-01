@@ -182,6 +182,9 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
       if (p.healHp) { changeHp(c, p.healHp, data); applied.push(`${c.name} heals ${p.healHp} HP`); }
       if (p.loseHp) { const before = c.hp; c.hp = Math.max(1, c.hp - p.loseHp); applied.push(`${c.name}: HP ${before} → ${c.hp} (sacrificed)`); delete state.switches.implantHp; }
     }
+    // Marked for Ruin: a landed implant marks its element for the user's next attack of it
+    const implanted = res.implant?.element || (imp && !imp.random && !imp.pick ? imp.elements[0] : null);
+    if (implanted && own.flags.markOnImplant) { c.ongoing.marked = implanted; applied.push(`${c.name}: next ${implanted} attack rolls its dice one extra time (${innateOf(c, data).name})`); }
     // Healing and support land on the chosen ally (or on everyone of ours, for all-allies skills)
     const targets = effect?.allAllies ? [c] : state.ally === 'other' ? [] : [party.find(p => p.id === state.ally) || c];
     if (res.heal) {

@@ -104,7 +104,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     const ongoing = ONGOING_KEYS.map(k => `<button class="cond ${c.ongoing[k] ? 'on' : ''}" data-act="ongo" data-k="${k}">${ONGOING_LABEL[k]}</button>`).join('');
     const wall = `<button class="cond ${c.ongoing.wall ? 'on' : ''}" data-act="wall" data-k="wall">${c.ongoing.wall ? `${c.ongoing.wall} Wall` : 'Wall'}</button>`;
     const brk = `<button class="cond ${c.ongoing.broken ? 'on ail' : ''}" data-act="wall" data-k="broken">${c.ongoing.broken ? `${c.ongoing.broken} Break` : 'Break'}</button>`;
-    return `<div class="label" style="margin:14px 0 6px">Conditions</div><div class="cond-grid">${buffs}${ails}${ongoing}${wall}${brk}</div>`;
+    // Marked for Ruin (Wizard): the element an implant marked, set by the skill panel; tap to change or clear it
+    const mark = innateEffects(innateOf(c, data)).flags.markOnImplant ? `<button class="cond ${c.ongoing.marked ? 'on' : ''}" data-act="mark">${c.ongoing.marked ? `Marked: ${c.ongoing.marked}` : 'Mark'}</button>` : '';
+    return `<div class="label" style="margin:14px 0 6px">Conditions</div><div class="cond-grid">${buffs}${ails}${ongoing}${wall}${brk}${mark}</div>`;
   };
 
   const statPanel = () => {
@@ -181,6 +183,12 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     },
     ail: el => { const a = el.dataset.a; c.ailments = c.ailments.includes(a) ? c.ailments.filter(x => x !== a) : [...c.ailments, a]; save(); render(); },
     ongo: el => { const k = el.dataset.k; if (c.ongoing[k]) delete c.ongoing[k]; else c.ongoing[k] = true; save(); render(); },
+    mark: () => {
+      const cycle = [null, ...BAR_ELEMENTS]; const i = cycle.indexOf(c.ongoing.marked || null);
+      const next = cycle[(i + 1) % cycle.length];
+      if (next) c.ongoing.marked = next; else delete c.ongoing.marked;
+      save(); render();
+    },
     wall: el => {
       const k = el.dataset.k; const i = WALL_CYCLE.indexOf(c.ongoing[k] || null);
       const next = WALL_CYCLE[(i + 1) % WALL_CYCLE.length];
