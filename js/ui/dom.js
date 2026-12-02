@@ -108,11 +108,19 @@ export function skillElement(skill) {
   return m ? EL_ALIASES[m[1].toLowerCase()] : null;
 }
 
-/** A skill's name with its element's icon in front (passives get none, Pleromas too). `s` is a skill object, or a name looked up in data. Returns HTML. */
+// Skills that don't deal damage show their type's icon instead of an element's (Fire Block counts as support).
+const TYPE_ICONS = { recovery: 'heal', support: 'support', ailment: 'ailment' };
+
+/**
+ * A skill's name with its icon in front: the element for damage skills, the type for healing, support and
+ * ailment skills, none for passives (Pleromas too). `s` is a skill object, or a name looked up in data. Returns HTML.
+ */
 export function skillName(s, data = null) {
   const skill = typeof s === 'string' ? (data?.skills.get(s.toLowerCase()) || { name: s }) : s;
   const name = typeof s === 'string' ? s : skill.name;
   if (skill.kind === 'passive') return esc(name);
+  const type = TYPE_ICONS[skill.kind];
+  if (type) return `<img class="el-inline" src="images/skill-types/${type}.png" alt="" onerror="this.remove()">${esc(name)}`;
   return `${elIconInline(skillElement(skill))}${esc(name)}`;
 }
 
