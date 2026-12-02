@@ -52,6 +52,7 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
     const known = accounts.find(n => n.toLowerCase() === name.toLowerCase());
     if (known) onOpen(known); else onNew(name);
   };
+  document.body.classList.remove('sheet-open'); // a sheet left open elsewhere would block scrolling here
   render();
 }
 
