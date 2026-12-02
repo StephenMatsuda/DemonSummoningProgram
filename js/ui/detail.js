@@ -8,6 +8,7 @@ import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects,
 import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
 import { renderSkillPanel } from './skillpanel.js';
+import { bar, emptyBar, watchBars } from './bars.js';
 import { checkBonuses, rollCheck, CHECK_TARGETS } from '../engine/oocheck.js';
 import { innateEffects } from '../engine/effects.js';
 
@@ -66,12 +67,12 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         </div>
 
         <div class="label" style="margin:14px 0 6px">Skills ${skills.length}/${slots}</div>
-        <div class="skill-list">
-          <button class="skill-row ${view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''}" data-act="skill" data-n="Attack">
-            <span>${raw(elIconInline(c.attackType))}Attack</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · ${c.gunAttack ? '1d4' : '1d6'} + St`))}</small></button>
-          ${raw(skills.map(s => `<button class="skill-row ${view.mode === 'skill' && view.skill === s.name ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
-            <span>${skillName(s)}</span><small>${colorElements(tag(s, data, c))}</small></button>`).join(''))}
-          ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}
+        <div class="skill-list bar-list">
+          ${raw(bar(0, `<span class="bar-name">${elIconInline(c.attackType)}Attack</span><small class="bar-tag">${colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · ${c.gunAttack ? '1d4' : '1d6'} + St`)}</small>`,
+            'data-act="skill" data-n="Attack"', view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''))}
+          ${raw(skills.map((s, i) => bar(i + 1, `<span class="bar-name">${skillName(s)}</span><small class="bar-tag">${colorElements(tag(s, data, c))}</small>`,
+            `data-act="skill" data-n="${esc(s.name)}"`, view.mode === 'skill' && view.skill === s.name ? 'on' : '')).join(''))}
+          ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, (_, i) => emptyBar(skills.length + 1 + i, '<span class="bar-name">Empty slot</span>')).join(''))}
         </div>
 
         ${raw(grid())}
@@ -83,6 +84,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       </div>`, actions, { keepScroll });
     // The skill or check panel is a layer over the screen: the page behind keeps its place and doesn't scroll
     document.body.classList.toggle('sheet-open', view.mode !== 'grid');
+    watchBars();
     if (view.mode === 'skill') {
       renderSkillPanel(document.getElementById('lower'), {
         c, account, data, skillName: view.skill, state: view.panel, rulesText,

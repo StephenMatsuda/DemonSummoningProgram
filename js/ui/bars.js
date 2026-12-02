@@ -1,0 +1,57 @@
+// Bars from the user's art: 4 slanted green bars with cream arrows, used in turn (the 5th looks like the
+// 1st). A bar's green part is a window to the sigil background: it shows that picture as if it lay
+// behind the page and moved at half the scroll speed. On the home screen that picture really is there
+// (.home-bg); elsewhere only the windows show it. Used for one-line lists: characters, skills, bag items.
+
+const STYLES = 4;
+const PARALLAX = 0.5; // the background moves at this part of the page's speed
+
+/** A tappable bar. `body` is the HTML inside it; `attrs` are extra attributes (data-act etc.). */
+export function bar(i, body, attrs = '', cls = '') {
+  const s = (i % STYLES) + 1;
+  return `<button class="dsp-bar s${s} ${cls}" ${attrs}>${parts(s)}<span class="bar-body">${body}</span></button>`;
+}
+
+/** A bar that does nothing when tapped, drawn faint (an empty skill slot). */
+export function emptyBar(i, body) {
+  const s = (i % STYLES) + 1;
+  return `<div class="dsp-bar s${s} empty">${parts(s)}<span class="bar-body">${body}</span></div>`;
+}
+
+const parts = s => `<span class="bar-win" aria-hidden="true"></span><img class="bar-art" src="images/home/bar-${s}.webp" alt="">`;
+
+/**
+ * Lines every bar window on the page up with the background, now and as the page scrolls, and moves the
+ * home screen's real background (.home-bg) along. Call after each render; stops once no bars are left.
+ */
+let stop = null;
+export function watchBars() {
+  if (stop) stop();
+  const bg = document.querySelector('.home-bg');
+  const wins = [...document.querySelectorAll('.bar-win')];
+  if (!wins.length && !bg) return;
+  let queued = false;
+  const scrolled = () => window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+  const update = () => {
+    queued = false;
+    if (!(bg || wins[0]).isConnected) return stop?.();
+    const y = scrolled();
+    // The home background scrolls with the page; pushing it back down by half the scroll makes it move at half speed.
+    if (bg) bg.style.transform = `translate(-50%, ${y * (1 - PARALLAX)}px)`;
+    const app = document.getElementById('app').getBoundingClientRect();
+    const top = -y * PARALLAX; // where the background's top is on screen
+    const pos = wins.map(w => { const r = w.getBoundingClientRect(); return `0 0, ${app.left - r.left}px ${top - r.top}px`; });
+    wins.forEach((w, i) => { w.style.backgroundSize = `100% 100%, ${app.width}px auto`; w.style.backgroundPosition = pos[i]; });
+  };
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('resize', onScroll);
+  stop = () => {
+    document.removeEventListener('scroll', onScroll, { capture: true });
+    window.removeEventListener('resize', onScroll);
+    stop = null;
+  };
+  update();
+  // Pictures change the layout as they load.
+  document.querySelectorAll('#app img').forEach(img => { if (!img.complete) img.addEventListener('load', onScroll, { once: true }); });
+}

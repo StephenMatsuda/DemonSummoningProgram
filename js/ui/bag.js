@@ -7,6 +7,7 @@ import { itemEffect, useItem } from '../apply.js';
 import { findItem, useEssence } from '../essences.js';
 import { unlockFor } from '../commands.js';
 import { reachOf } from '../engine/reach.js';
+import { bar, watchBars } from './bars.js';
 
 // A shard row covers several elements ("2d6 damage of that element to everyone inside that element's tier 1 shape"):
 // this names the one shard's own element and shape.
@@ -49,7 +50,7 @@ export function showBag({ account, data, save, onBack }) {
       <div class="screen">
         <div class="topbar"><button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button><h1>Bag</h1><span class="mono">${bagCount(account)}/${account.bag.capacity}</span></div>
         <div class="panel row" style="justify-content:space-between;margin-bottom:12px"><span class="label">Macca</span><b class="mono" style="color:var(--gold)">${account.macca.toLocaleString()}</b></div>
-        <div class="list">${raw(entries.map(([name, n]) => `<button class="skill-row ${view.open === name ? 'on' : ''}" data-act="open" data-n="${esc(name)}"><span>${esc(name)}</span><small>×${n}</small></button>`).join('') || '<div class="note">The bag is empty. Items come from the GM.</div>')}</div>
+        ${entries.length ? raw(`<div class="bag-list bar-list">${entries.map(([name, n], i) => bar(i, `<span class="bar-name">${esc(name)}</span><small class="bar-tag">×${n}</small>`, `data-act="open" data-n="${esc(name)}"`, view.open === name ? 'on' : '')).join('')}</div>`) : raw('<div class="note">The bag is empty. Items come from the GM.</div>')}
         ${openItem ? raw(html`<div class="panel col skill-panel">
           <div class="row" style="justify-content:space-between"><b class="mono">${openItem.name}</b><span class="note">${openItem.lootOnly ? 'Loot only' : `${openItem.price?.toLocaleString()} Macca`}</span></div>
           <div>${raw(colorElements(itemText(openItem, data)))}</div>
@@ -84,6 +85,7 @@ export function showBag({ account, data, save, onBack }) {
       },
       cancelReplace: () => { view.replacing = false; render(); },
     }, { keepScroll });
+    watchBars();
   };
   render();
 }
