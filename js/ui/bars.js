@@ -21,6 +21,25 @@ export function emptyBar(i, body) {
 
 const parts = s => `<span class="bar-win" aria-hidden="true"></span><img class="bar-art" src="images/home/bar-${s}.webp" alt="">`;
 
+/** The see-through inside of a panel from the user's art (.art-panel p1–p3 in app.css). */
+export const PANEL_WIN = '<span class="bar-win panel-win" aria-hidden="true"></span>';
+
+// Skill choices (creation, fusion, offers, the bag's replace list, level-up cards) are drawn on the user's three
+// panels, looping 1 > 2 > 3 > 1 down each list. An item wrapped in .offer-wrap counts by its wrapper's place.
+const PANEL_ITEMS = '.skill-option, .offer-card';
+/** Puts the looping panel art on every skill choice in `root` (called after each screen is drawn). */
+export function loopPanels(root) {
+  const seen = new Map(); // list -> how many choices so far
+  for (const el of root.querySelectorAll(PANEL_ITEMS)) {
+    if (el.classList.contains('art-panel')) continue;
+    const item = el.parentElement?.classList.contains('offer-wrap') ? el.parentElement : el;
+    const list = item.parentElement;
+    const i = seen.get(list) || 0; seen.set(list, i + 1);
+    el.classList.add('art-panel', `p${(i % 3) + 1}`);
+    el.insertAdjacentHTML('afterbegin', PANEL_WIN);
+  }
+}
+
 /**
  * Lines every bar window on the page up with the background, now and as the page scrolls, and moves the
  * home screen's real background (.home-bg) along. Call after each render; stops once no bars are left.

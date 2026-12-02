@@ -105,6 +105,9 @@ input, select { font: inherit; }
 .art-panel.p3 { padding: 4% 5% 3% 5%; }
 .art-panel.p3::after { background-image: url(../images/ui/panel-3.webp); }
 .art-panel.p3 > .panel-win { -webkit-mask-image: url(../images/ui/panel-3-mask.webp); mask-image: url(../images/ui/panel-3-mask.webp); }
+.art-panel.skill-option, .art-panel.skill-option.on { background: none; border: 0; } /* skill choices (bars.js: loopPanels) */
+.art-panel.on > .panel-win, button.art-panel:active > .panel-win { filter: brightness(1.5); }
+.art-panel.on::after { filter: drop-shadow(0 0 3px #00B2B2) drop-shadow(0 0 6px rgba(0, 178, 178, .7)); }
 .row { display: flex; gap: var(--gap); align-items: center; }
 .col { display: flex; flex-direction: column; gap: var(--gap); }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }

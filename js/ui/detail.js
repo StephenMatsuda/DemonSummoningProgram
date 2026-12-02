@@ -8,7 +8,7 @@ import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects,
 import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
 import { renderSkillPanel } from './skillpanel.js';
-import { bar, emptyBar, watchBars } from './bars.js';
+import { bar, emptyBar, watchBars, PANEL_WIN } from './bars.js';
 import { checkBonuses, rollCheck, CHECK_TARGETS } from '../engine/oocheck.js';
 import { innateEffects } from '../engine/effects.js';
 
@@ -292,9 +292,6 @@ const ART = {
 };
 const EL_BOXES = { all: ART.elBoxes, psy: ART.elBoxes.slice(0, 10), nuclear: [...ART.elBoxes.slice(0, 9), ART.elBoxes[10]], none: ART.elBoxes.slice(0, 9) };
 const DETAIL_ART = Object.fromEntries(Object.entries(EL_BOXES).map(([k, elBoxes]) => [k, { ...ART, elBoxes }]));
-
-// A panel drawn on the user's art (.art-panel p1–p3 in app.css): its inside is a window to the background, like the bars
-const PANEL_WIN = '<span class="bar-win panel-win" aria-hidden="true"></span>';
 
 const pct = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
 const maskStyle = url => `-webkit-mask-image:url(${url});mask-image:url(${url})`;

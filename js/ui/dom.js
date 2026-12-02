@@ -1,5 +1,7 @@
 // Small helpers for building screens without a framework.
 
+import { loopPanels, watchBars } from './bars.js';
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -30,7 +32,9 @@ export function mount(markup, actions = {}, { keepScroll = false } = {}) {
     if (fn) { e.preventDefault(); fn(el, e); }
   };
   app.oninput = e => { const el = e.target.closest('[data-in]'); if (el && actions[el.dataset.in]) actions[el.dataset.in](el, e); };
+  loopPanels(app); // skill choices get the user's panel art
   window.scrollTo(0, keepScroll ? y : 0);
+  watchBars(); // every see-through window on the screen lines up with the background
   return app;
 }
 
