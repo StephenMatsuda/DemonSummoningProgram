@@ -52,13 +52,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           ${raw(meter('MP', c.mp, mpMax, 'mp'))}
         </div>
 
-        <div class="pic-stats">
-          <div class="big-pic" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
-          <div class="stats">${raw(STATS.map(s => `<button class="stat ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}"><span class="label">${s}</span><b>${c.stats[s]}</b></button>`).join(''))}</div>
-        </div>
-
-        <div class="el-bar">${raw([...barEls, ...hiddenSlots].map(e => e ? `<button class="el-box ${aff[e].toLowerCase()} ${view.mode === 'el' && view.el === e ? 'on' : ''}" data-act="el" data-e="${e}" aria-label="${e}: ${aff[e]}. Tap for what it means">
-          <span class="el-name">${elIcon(e)}</span><span class="el-aff">${AFF_SHORT[aff[e]]}</span></button>` : '<div class="el-box reserve" aria-hidden="true"></div>').join(''))}</div>
+        ${raw(artBlock(c, isChar, aff, [...barEls, ...hiddenSlots].filter(Boolean), hiddenSlots, view))}
 
         <div class="panel innate">
           <div class="label">Innate skill</div>
@@ -282,6 +276,51 @@ function tag(s, data, c = null) {
   return bits.join(' · ');
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// The picture frame, the five stat shapes and the element boxes from the user's design sheets: one sheet for each
+// mix of unlocked hidden elements (the beige end covers the locked ones). Each sheet comes as its art, the mask of
+// all its see-through insides (a window to the background, like the bars: bars.js), and masks for the frame and for
+// the triangle under it. Boxes are [left, top, width, height] in % of the sheet, measured from the sheet's own shapes.
+// stats: where each stat's name and number sit (the lower plain part); statsTap: the whole shape, for tapping.
+const DETAIL_ART = {
+  all: { ratio: '2000 / 1280', frame: [0.8, 5.63, 39.6, 64.14], tri: [27.4, 64.6, 13.4, 5.3], els: ['Psy', 'Nuclear'],
+    stats: [[42.15, 47.26, 12.65, 20.38], [55.85, 49.49, 12.75, 18.41], [70.35, 47.65, 9.35, 20.03], [82.6, 46.88, 6.55, 19.54], [92.2, 47.65, 6.4, 20.03]],
+    statsTap: [[39.7, 15.31, 15.1, 55.08], [54.8, 20.63, 16.05, 49.77], [70.85, 16.25, 10.2, 54.14], [81.05, 16.25, 10.25, 52.81], [91.3, 16.25, 8.55, 54.14]],
+    elBoxes: [[0.55, 75.79, 8.85, 19.44], [11.95, 75.85, 9.75, 19.94], [23.4, 75.85, 8.2, 19.94], [32.8, 75.98, 8.4, 21], [42.95, 75.99, 8, 21.06], [52.9, 75.99, 7.55, 21.06], [62.8, 75.99, 6.8, 21.06], [71, 75.99, 6.95, 21.06], [79.35, 75.72, 7, 18.87], [87.8, 75.72, 4.75, 18.87], [93.55, 75.72, 6.3, 18.87]] },
+  psy: { ratio: '2000 / 1318', frame: [0.85, 5.69, 39.55, 63.73], tri: [27.4, 64.4, 13.4, 5.2], els: ['Psy'],
+    stats: [[42.15, 47.13, 12.65, 20.24], [55.9, 49.36, 12.75, 18.28], [70.35, 47.51, 9.4, 19.9], [82.6, 46.72, 6.55, 19.4], [92.25, 47.48, 6.35, 19.93]],
+    statsTap: [[39.7, 15.4, 15.1, 54.7], [54.8, 20.71, 16, 49.39], [70.8, 16.31, 10.25, 53.79], [81.05, 16.31, 10.2, 52.43], [91.25, 16.24, 8.6, 53.87]],
+    elBoxes: [[0.55, 75.48, 8.85, 19.3], [12, 75.55, 9.7, 19.85], [23.4, 75.54, 8.25, 19.79], [32.8, 75.66, 8.4, 20.76], [42.95, 75.68, 7.95, 20.94], [52.9, 75.68, 7.5, 20.94], [62.8, 75.68, 6.8, 20.94], [71, 75.68, 6.95, 20.94], [79.35, 75.41, 7, 18.76], [87.8, 75.4, 4.75, 18.69]] },
+};
+DETAIL_ART.nuclear = { ...DETAIL_ART.psy, els: ['Nuclear'], elBoxes: [...DETAIL_ART.psy.elBoxes.slice(0, 9), [93.55, 75.48, 6.3, 18.69]] };
+DETAIL_ART.none = { ...DETAIL_ART.all, els: [], elBoxes: DETAIL_ART.all.elBoxes.slice(0, 9) };
+
+const pct = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
+const maskStyle = url => `-webkit-mask-image:url(${url});mask-image:url(${url})`;
+
+/** The picture, stats and element boxes drawn on the user's art (DETAIL_ART). */
+function artBlock(c, isChar, aff, elements, hiddenSlots, view) {
+  const key = hiddenSlots[0] && hiddenSlots[1] ? 'all' : hiddenSlots[0] ? 'psy' : hiddenSlots[1] ? 'nuclear' : 'none';
+  const A = DETAIL_ART[key];
+  const img = n => `images/detail/${n}-${key}.webp`;
+  const stats = STATS.map((s, i) => {
+    const tap = A.statsTap[i], at = A.stats[i];
+    // The name and number sit in the shape's lower part: placed inside the tap area, in % of it
+    const inner = [(at[0] - tap[0]) / tap[2] * 100, (at[1] - tap[1]) / tap[3] * 100, at[2] / tap[2] * 100, at[3] / tap[3] * 100].map(v => +v.toFixed(2));
+    return `<button class="art-stat ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}" style="${pct(tap)}" aria-label="${s} ${c.stats[s]}">
+      <span class="art-stat-text" style="${pct(inner)}"><span class="glow-text s-label">${s.toUpperCase()}</span><b class="glow-text s-value">${c.stats[s]}</b></span></button>`;
+  }).join('');
+  const els = elements.map((e, i) => `<button class="art-el aff-${aff[e].toLowerCase()} ${view.mode === 'el' && view.el === e ? 'on' : ''}" data-act="el" data-e="${e}" style="${pct(A.elBoxes[i])}" aria-label="${e}: ${aff[e]}. Tap for what it means">
+      ${elIcon(e)}<span class="glow-text el-aff">${AFF_SHORT[aff[e]]}</span></button>`).join('');
+  return `<div class="art-block" style="aspect-ratio:${A.ratio}">
+    <span class="bar-win art-win" aria-hidden="true" style="${maskStyle(img('win'))}"></span>
+    <div class="art-layer art-pic" style="${maskStyle(img('frame'))}"><div class="art-pic-box" style="${pct(A.frame)}">${isChar ? characterPic(c, 'pic art') : demonPic(c.demon, 'pic art')}</div></div>
+    ${isChar ? `<span class="art-layer art-tri" aria-hidden="true" style="${maskStyle(img('tri'))}"></span>` : ''}
+    <img class="art-layer art-sheet" src="${img('sheet')}" alt="">
+    ${isChar ? `<button class="art-tri-btn glow-text" data-act="pic" style="${pct(A.tri)}">Change pic</button>` : ''}
+    ${stats}${els}
+  </div>`;
+}
 
 /** Element icon: the image file if present, else a short label. */
 function elIcon(e) {
