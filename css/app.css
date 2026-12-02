@@ -354,17 +354,19 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .aff-row { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 8px; align-items: baseline; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .aff-row.on { border-color: var(--accent); background: var(--accent-soft); }
 
-/* Home / login screen, built from the user's art. Layers, back to front: the sigil background (fixed,
-   moved at half the scroll speed by login.js), the dark middle panel (scrolls with the page), then the
-   title, the name bar and the character bars. Each bar's green part is a window cut through the panel:
-   .home-win shows the background image, lined up with the background layer, under a green tint. */
-.screen.home { --w: min(100vw, 480px); padding: 0 0 40px; display: flex; flex-direction: column; position: relative; overflow-x: hidden; }
-.home-bg { position: fixed; top: 0; left: 50%; width: var(--w); height: 400vh; transform: translate(-50%, 0); background: url(../images/home/bg.webp) center top / 100% auto no-repeat #091F17; z-index: 0; will-change: transform; pointer-events: none; }
+/* Home / login screen, built from the user's art. Layers, back to front: the sigil background (moves with
+   the page, and login.js pushes it back down by half the scroll, so it moves at half speed), the dark
+   middle panel, then the title, the name bar and the character bars. Each bar's green part is a window
+   cut through the panel: .home-win shows the background image, lined up with the background layer.
+   z-index 0 keeps all of this in its own layer, so the boot sequence and toasts still cover it. */
+.screen.home { --w: min(100vw, 480px); padding: 0 0 40px; display: flex; flex-direction: column; position: relative; z-index: 0; overflow: hidden; }
+.home-bg { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); transform: translate(-50%, 0); background: url(../images/home/bg.webp) center top / 100% auto no-repeat #091F17; z-index: 0; will-change: transform; pointer-events: none; }
 .home > :not(.home-bg) { position: relative; z-index: 1; }
-.home-title { display: block; width: 88%; margin: calc(var(--w) * .9) auto 0; }
-.home-lower { flex: 1; display: flex; flex-direction: column; padding-top: calc(var(--w) * .16); }
+/* The panel's slanted top crosses the title, so most of "DEMON SUMMONING" sits on the gray. */
+.home-lower { flex: 1; display: flex; flex-direction: column; margin-top: calc(var(--w) * .84); }
 .home-lower::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 785 / 2000; background: url(../images/home/mid.webp) center top / 100% auto no-repeat; z-index: -1; pointer-events: none; }
 .home-lower::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--w) * 2.5); background: #0E211B; z-index: -1; pointer-events: none; }
+.home-title { display: block; width: 88%; margin: calc(var(--w) * .05) auto calc(var(--w) * .07); }
 .home-input { position: relative; }
 .home-input-art { display: block; width: 100%; pointer-events: none; }
 .home-input input { position: absolute; left: 13%; right: 26%; top: 21%; bottom: 10%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #0A1F18; letter-spacing: .03em; }
@@ -373,19 +375,21 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .home-enter { position: absolute; right: 0; top: 0; bottom: 0; width: 25%; background: transparent; border: none; padding: 0; cursor: pointer; }
 .home-enter:active, .home-enter:focus-visible { background: radial-gradient(closest-side, rgba(216, 200, 165, .25), transparent); outline: none; }
 .home-error { padding: 8px 16px 0; }
-.home-bars { display: flex; flex-direction: column; margin-top: 14px; }
-.home-bar { position: relative; display: block; padding: 0; border: none; background: none; cursor: pointer; aspect-ratio: var(--ar); width: var(--bw); margin: -1.1% 0 0 var(--bx); color: var(--text); --a: .5; }
+/* Bars keep clear of the screen edges. --a is how strong the green tint over the window is. */
+.home-bars { display: flex; flex-direction: column; align-items: center; margin-top: 16px; }
+.home-bar { position: relative; display: block; padding: 0; border: none; background: none; cursor: pointer; aspect-ratio: var(--ar); width: calc(var(--bw) * .88); margin-top: -1%; color: var(--text); --a: .12; }
 .home-bar:first-child { margin-top: 0; }
-.home-bar.s1 { --ar: 1992 / 292; --bw: 99.6%; --bx: 0%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(16, 43, 36, var(--a))); }
-.home-bar.s2 { --ar: 1960 / 252; --bw: 98%; --bx: .8%; --tint: linear-gradient(90deg, rgba(15, 43, 36, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(18, 52, 43, var(--a))); }
-.home-bar.s3 { --ar: 1970 / 312; --bw: 98.5%; --bx: .3%; --tint: linear-gradient(90deg, rgba(17, 57, 45, var(--a)), rgba(18, 51, 42, var(--a)) 50%, rgba(16, 44, 36, var(--a))); }
-.home-bar.s4 { --ar: 1986 / 252; --bw: 99.3%; --bx: .3%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 51, 42, var(--a)) 50%, rgba(15, 46, 37, var(--a))); }
+.home-bar.s1 { --ar: 1992 / 292; --bw: 99.6%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(16, 43, 36, var(--a))); }
+.home-bar.s2 { --ar: 1960 / 252; --bw: 98%; --tint: linear-gradient(90deg, rgba(15, 43, 36, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(18, 52, 43, var(--a))); }
+.home-bar.s3 { --ar: 1970 / 312; --bw: 98.5%; --tint: linear-gradient(90deg, rgba(17, 57, 45, var(--a)), rgba(18, 51, 42, var(--a)) 50%, rgba(16, 44, 36, var(--a))); }
+.home-bar.s4 { --ar: 1986 / 252; --bw: 99.3%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 51, 42, var(--a)) 50%, rgba(15, 46, 37, var(--a))); }
 .home-win { position: absolute; inset: 0; background-color: #091F17; background-image: var(--tint), url(../images/home/bg.webp); background-repeat: no-repeat; -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat; mask: var(--mask) 0 0 / 100% 100% no-repeat; }
 .home-bar.s1 .home-win { --mask: url(../images/home/bar-1-mask.webp); }
 .home-bar.s2 .home-win { --mask: url(../images/home/bar-2-mask.webp); }
 .home-bar.s3 .home-win { --mask: url(../images/home/bar-3-mask.webp); }
 .home-bar.s4 .home-win { --mask: url(../images/home/bar-4-mask.webp); }
-.home-bar:active, .home-bar:focus-visible { --a: .2; outline: none; }
+.home-bar:active, .home-bar:focus-visible { --a: 0; outline: none; }
+.home-bar:active .home-win, .home-bar:focus-visible .home-win { filter: brightness(1.4); }
 .home-bar-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.home-bar-name { position: absolute; left: 15%; right: 6%; top: 50%; transform: translateY(-50%); text-align: left; font: 600 19px var(--sans); letter-spacing: .04em; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-bar-name { position: absolute; left: 18%; right: 6%; top: 50%; transform: translateY(-50%); text-align: left; font: 600 18px var(--sans); letter-spacing: .04em; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home .gm-link { margin-top: 24px; }

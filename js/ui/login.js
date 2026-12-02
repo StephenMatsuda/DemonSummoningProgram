@@ -25,8 +25,8 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
       <div class="screen home">
         <div class="home-bg" aria-hidden="true"></div>
         <div class="home-mid" aria-hidden="true"></div>
-        <img class="home-title" src="images/boot/title.png" alt="Demon Summoning Program">
         <div class="home-lower">
+          <img class="home-title" src="images/boot/title.png" alt="Demon Summoning Program">
           <div class="home-input">
             <img class="home-input-art" src="images/home/input.webp" alt="">
             <input id="login-name" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New name" aria-label="Your name">
@@ -55,9 +55,11 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
   render();
 }
 
-// Moves the background layer with the scroll and lines every bar's window up with it.
+// The background scrolls with the page; this pushes it back down by part of the scroll so it moves
+// slower, and lines every bar's window up with it. If this never runs, the background still moves.
 // Stops itself once the screen is gone.
 let stopParallax = null;
+const scrolled = () => window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
 function parallax() {
   if (stopParallax) stopParallax();
   const bg = document.querySelector('.home-bg');
@@ -67,16 +69,16 @@ function parallax() {
   const update = () => {
     queued = false;
     if (!bg.isConnected) return stopParallax();
-    bg.style.transform = `translate(-50%, ${-window.scrollY * PARALLAX}px)`;
+    bg.style.transform = `translate(-50%, ${scrolled() * (1 - PARALLAX)}px)`;
     const b = bg.getBoundingClientRect();
     const pos = wins.map(w => { const r = w.getBoundingClientRect(); return `0 0, ${b.left - r.left}px ${b.top - r.top}px`; });
     wins.forEach((w, i) => { w.style.backgroundSize = `100% 100%, ${b.width}px auto`; w.style.backgroundPosition = pos[i]; });
   };
   const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
   window.addEventListener('resize', onScroll);
   stopParallax = () => {
-    window.removeEventListener('scroll', onScroll);
+    document.removeEventListener('scroll', onScroll, { capture: true });
     window.removeEventListener('resize', onScroll);
     stopParallax = null;
   };
