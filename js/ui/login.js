@@ -30,7 +30,7 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
           <div class="home-input">
             <img class="home-input-art" src="images/home/name.webp" alt="">
             <img class="home-cursor" src="images/home/name-cursor.webp" alt="">
-            <input id="login-name" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New name" aria-label="Your name">
+            <input id="login-name" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New summoner" aria-label="Your name">
             <button class="home-enter" data-act="go" aria-label="Enter"></button>
           </div>
           ${error ? raw(`<div class="error home-error">${esc(error)}</div>`) : ''}

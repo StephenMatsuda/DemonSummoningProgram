@@ -374,7 +374,7 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 /* The glowing arrow blinks like an old terminal cursor (same 1.06 s blink as the boot screen's cursor). */
 .home-cursor { position: absolute; z-index: 1; left: 3.08%; top: 34.17%; width: 11.32%; pointer-events: none; animation: blink 1.06s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { .home-cursor { animation: none; } }
-.home-input input { position: absolute; z-index: 1; left: 14.2%; right: 24.6%; top: 28%; bottom: 10.8%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #E8FFFF; letter-spacing: .03em; text-shadow: 0 0 6px rgba(0, 178, 178, .9); caret-color: #00B2B2; }
+.home-input input { position: absolute; z-index: 1; left: 14.2%; right: 24.6%; top: 31%; bottom: 7.8%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #E8FFFF; letter-spacing: .03em; text-shadow: 0 0 6px rgba(0, 178, 178, .9); caret-color: #00B2B2; }
 .home-input input::placeholder { color: rgba(216, 240, 240, .4); text-shadow: none; }
 .home-input:focus-within .home-input-art { filter: brightness(1.12); }
 .home-enter { position: absolute; z-index: 1; right: 2%; top: 8%; bottom: 8%; width: 21.3%; background: transparent; border: none; padding: 0; cursor: pointer; }
