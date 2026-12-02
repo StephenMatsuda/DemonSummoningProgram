@@ -63,7 +63,7 @@ input, select { font: inherit; }
 /* ---------- generic screen ---------- */
 .screen { padding: 16px; padding-bottom: 40px; min-height: 100vh; }
 .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; min-height: 40px; }
-.topbar h1 { flex: 1; margin: 0; font: 600 18px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.topbar h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; font: 600 18px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
 .btn {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 10px 14px; min-height: 44px; cursor: pointer; font-family: var(--mono); letter-spacing: .03em;
@@ -139,8 +139,8 @@ input, select { font: inherit; }
 .footer-actions .btn { flex: 1; }
 
 /* ---------- party ---------- */
-.player-name { font: 700 20px/1.2 var(--mono); letter-spacing: .06em; text-align: center; color: var(--accent); margin: 4px 0 14px; text-transform: uppercase; }
-.party-top { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-bottom: 14px; }
+.player-name { font: 700 20px/1.2 var(--mono); letter-spacing: .06em; text-align: center; color: var(--accent); margin: 4px 0 14px; text-transform: uppercase; overflow-wrap: anywhere; }
+.party-top { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; margin-bottom: 14px; }
 .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; cursor: pointer; display: flex; gap: 10px; align-items: center; min-height: 84px; }
 .card:active { background: var(--panel-2); }
 .card .pic { width: 56px; height: 56px; border-radius: 8px; flex: none; object-fit: cover; background: var(--bg-deep); }
