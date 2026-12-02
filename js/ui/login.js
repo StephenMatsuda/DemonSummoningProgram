@@ -1,31 +1,50 @@
-// Login: just a name. A known name on this phone opens its save, a new name starts character creation.
+// Login / home screen (from the user's art): the sigil background scrolls slower than the page, a dark
+// panel sits in the middle layer, and on top are the title, the name bar (its icon is Enter) and one
+// green bar per character on this phone. The bar styles loop after 4. A bar's green part is a window:
+// it shows the background straight through the panel, lined up with the background layer as it moves.
 
 import { mount, html, raw, esc } from './dom.js';
 import { listAccounts } from '../store.js';
 
 export const NAME_MAX = 32;
+const BAR_STYLES = 4;
+const PARALLAX = 0.5; // the background moves at half the page's speed
 
 export function showLogin({ onOpen, onNew, onAdmin }) {
   const accounts = listAccounts();
-  const render = (error = '') => mount(html`
-    <div class="screen login">
-      <img class="brand" src="images/boot/title.png" alt="Demon Summoning Program">
-      <div class="col">
-        <label class="label" for="login-name">Your name</label>
-        <input id="login-name" class="field" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="Name">
-        ${error ? raw(`<div class="error">${esc(error)}</div>`) : ''}
-        <button class="btn primary" data-act="go">Enter</button>
-      </div>
-      ${accounts.length ? raw(html`<div class="col">
-        <div class="label">On this phone</div>
-        <div class="account-list">${raw(accounts.map(n => `<button class="btn" data-act="pick" data-name="${esc(n)}"><span>${esc(n)}</span><span class="dim">›</span></button>`).join(''))}</div>
-      </div>`) : ''}
-      <button class="gm-link" data-act="admin">GM</button>
-    </div>`, {
-    go: () => submit(document.getElementById('login-name').value),
-    pick: el => onOpen(el.dataset.name),
-    admin: () => onAdmin(),
-  });
+  const bar = (n, i) => {
+    const s = (i % BAR_STYLES) + 1;
+    return `<button class="home-bar s${s}" data-act="pick" data-name="${esc(n)}">
+      <span class="home-win" aria-hidden="true"></span>
+      <img class="home-bar-art" src="images/home/bar-${s}.webp" alt="">
+      <span class="home-bar-name">${esc(n)}</span>
+    </button>`;
+  };
+  const render = (error = '') => {
+    mount(html`
+      <div class="screen home">
+        <div class="home-bg" aria-hidden="true"></div>
+        <div class="home-mid" aria-hidden="true"></div>
+        <img class="home-title" src="images/boot/title.png" alt="Demon Summoning Program">
+        <div class="home-lower">
+          <div class="home-input">
+            <img class="home-input-art" src="images/home/input.webp" alt="">
+            <input id="login-name" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New name" aria-label="Your name">
+            <button class="home-enter" data-act="go" aria-label="Enter"></button>
+          </div>
+          ${error ? raw(`<div class="error home-error">${esc(error)}</div>`) : ''}
+          ${accounts.length ? raw(`<div class="home-bars" aria-label="On this phone">${accounts.map(bar).join('')}</div>`) : ''}
+          <button class="gm-link" data-act="admin">GM</button>
+        </div>
+      </div>`, {
+      go: () => submit(document.getElementById('login-name').value),
+      pick: el => onOpen(el.dataset.name),
+      admin: () => onAdmin(),
+    });
+    const input = document.getElementById('login-name');
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(input.value); });
+    parallax();
+  };
   const submit = value => {
     const name = value.trim().replace(/\s+/g, ' ');
     if (!name) return render('Type a name first.');
@@ -34,6 +53,34 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
     if (known) onOpen(known); else onNew(name);
   };
   render();
-  const input = document.getElementById('login-name');
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(input.value); });
+}
+
+// Moves the background layer with the scroll and lines every bar's window up with it.
+// Stops itself once the screen is gone.
+let stopParallax = null;
+function parallax() {
+  if (stopParallax) stopParallax();
+  const bg = document.querySelector('.home-bg');
+  if (!bg) return;
+  const wins = [...document.querySelectorAll('.home-win')];
+  let queued = false;
+  const update = () => {
+    queued = false;
+    if (!bg.isConnected) return stopParallax();
+    bg.style.transform = `translate(-50%, ${-window.scrollY * PARALLAX}px)`;
+    const b = bg.getBoundingClientRect();
+    const pos = wins.map(w => { const r = w.getBoundingClientRect(); return `0 0, ${b.left - r.left}px ${b.top - r.top}px`; });
+    wins.forEach((w, i) => { w.style.backgroundSize = `100% 100%, ${b.width}px auto`; w.style.backgroundPosition = pos[i]; });
+  };
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  stopParallax = () => {
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    stopParallax = null;
+  };
+  update();
+  // Pictures change the layout as they load.
+  document.querySelectorAll('.home img').forEach(img => { if (!img.complete) img.addEventListener('load', onScroll, { once: true }); });
 }
