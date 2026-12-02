@@ -1,7 +1,8 @@
 // Bars from the user's art: 4 slanted green bars with cream arrows, used in turn (the 5th looks like the
 // 1st). A bar's green part is a window to the sigil background: it shows that picture as if it lay
 // behind the page and moved at half the scroll speed. On the home screen that picture really is there
-// (.home-bg); elsewhere only the windows show it. Used for one-line lists: characters, skills, bag items.
+// (.home-bg); elsewhere only the windows show it, and only its binary part (bg-plain.webp, which repeats),
+// so the sigil stays on the home screen. Used for one-line lists: characters, skills, bag items.
 
 const STYLES = 4;
 const PARALLAX = 0.5; // the background moves at this part of the page's speed
@@ -30,6 +31,8 @@ export function watchBars() {
   const bg = document.querySelector('.home-bg');
   const wins = [...document.querySelectorAll('.bar-win')];
   if (!wins.length && !bg) return;
+  // Away from the home screen the windows show only the binary part, repeated (no sigil).
+  wins.forEach(w => w.classList.toggle('plain', !bg));
   let queued = false;
   const scrolled = () => window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
   const update = () => {

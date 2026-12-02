@@ -55,7 +55,7 @@ function login() {
       enter();
     },
     onNew: name => create(name),
-    onAdmin: () => admin(),
+    onAdmin: code => admin(code),
   });
 }
 
@@ -108,14 +108,13 @@ function party() {
   });
 }
 
-async function admin() {
-  if (!mailboxReady()) { toast('The mailbox isn\'t set up yet (see SETUP-MAILBOX.md).'); return; }
-  const ok = await dialog({ title: 'GM access', body: '<input id="gm-code" class="field" type="password" autocomplete="off" placeholder="Admin code">', buttons: [{ label: 'Cancel', value: false }, { label: 'Open', value: true, primary: true }] });
-  if (!ok) return;
-  const code = (dialog.values['gm-code'] || '').trim();
-  try { await checkAdmin(code); } catch (e) { toast(/code/i.test(e.message) ? 'Wrong admin code.' : `Mailbox: ${e.message}`); return; }
+// The GM code is typed in the home screen's black field (GM button). Returns why it didn't open, if it didn't.
+async function admin(code) {
+  if (!mailboxReady()) return 'The mailbox isn\'t set up yet (see SETUP-MAILBOX.md).';
+  try { await checkAdmin(code); } catch (e) { return /code/i.test(e.message) ? 'Wrong GM code.' : `Mailbox: ${e.message}`; }
   app.screen = 'admin';
   showAdmin({ data: app.data, adminCode: code, onExit: login });
+  return '';
 }
 
 export function save() { if (app.account) saveAccount(app.account); }

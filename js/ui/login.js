@@ -1,7 +1,8 @@
 // Login / home screen (from the user's art): the sigil background scrolls slower than the page, a dark
-// panel sits in the middle layer, and on top are the title, the name bar (its icon is Enter) and one
-// green bar per character on this phone (bars.js: the styles loop after 4, and the green part is a
-// window that shows the background straight through the panel).
+// panel sits in the middle layer, and on top are the title, the black name field (its box is Enter),
+// one green bar per character on this phone (bars.js: the styles loop after 4, and the green part is a
+// window that shows the background straight through the panel), and the GM button.
+// The GM button switches the black field to the GM code and back.
 
 import { mount, html, raw, esc } from './dom.js';
 import { listAccounts } from '../store.js';
@@ -9,8 +10,10 @@ import { bar, watchBars } from './bars.js';
 
 export const NAME_MAX = 32;
 
+/** onAdmin(code) opens the GM screen, or returns a message saying why it couldn't. */
 export function showLogin({ onOpen, onNew, onAdmin }) {
   const accounts = listAccounts();
+  let gm = false;
   const render = (error = '') => {
     mount(html`
       <div class="screen home">
@@ -20,23 +23,32 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
           <div class="home-input">
             <img class="home-input-art" src="images/home/name.webp" alt="">
             <img class="home-cursor" src="images/home/name-cursor.webp" alt="">
-            <input id="login-name" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New summoner" aria-label="Your name">
-            <button class="home-enter" data-act="go" aria-label="Enter"></button>
+            ${raw(gm
+              ? '<input id="login-name" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GM code" aria-label="GM code">'
+              : `<input id="login-name" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New summoner" aria-label="Your name">`)}
+            <button class="home-enter" data-act="go" aria-label="${gm ? 'Open the GM screen' : 'Enter'}"></button>
           </div>
           ${error ? raw(`<div class="error home-error">${esc(error)}</div>`) : ''}
           ${accounts.length ? raw(`<div class="bar-list home-bars" aria-label="On this phone">${accounts.map((n, i) => bar(i, `<span class="bar-name">${esc(n)}</span>`, `data-act="pick" data-name="${esc(n)}"`)).join('')}</div>`) : ''}
-          <button class="gm-link" data-act="admin">GM</button>
+          <button class="home-gm ${gm ? 'on' : ''}" data-act="admin" aria-label="${gm ? 'Back to names' : 'GM'}" aria-pressed="${gm}"><img src="images/home/gm.webp" alt=""></button>
         </div>
       </div>`, {
       go: () => submit(document.getElementById('login-name').value),
       pick: el => onOpen(el.dataset.name),
-      admin: () => onAdmin(),
+      admin: () => { gm = !gm; render(); document.getElementById('login-name').focus(); },
     });
     const input = document.getElementById('login-name');
     input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(input.value); });
     watchBars();
   };
-  const submit = value => {
+  const submit = async value => {
+    if (gm) {
+      const code = value.trim();
+      if (!code) return render('Type the GM code first.');
+      const problem = await onAdmin(code);
+      if (problem) render(problem);
+      return;
+    }
     const name = value.trim().replace(/\s+/g, ' ');
     if (!name) return render('Type a name first.');
     if (name.length > NAME_MAX) return render(`Names can be up to ${NAME_MAX} letters.`);
