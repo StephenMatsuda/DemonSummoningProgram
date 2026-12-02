@@ -84,7 +84,13 @@ export function improvesDefense(c, skill, data) {
 
 export function innateOf(c, data) {
   if (!c.innate) return null;
-  return getInnate(data, c.innate) || { name: c.innate, effect: '' };
+  const found = getInnate(data, c.innate);
+  if (found) return found;
+  // A demon saved before its card's innate was renamed: it takes the card's innate (saved with the next change)
+  const card = c.kind === 'demon' ? data.demons.get((c.demon || c.name).toLowerCase()) : null;
+  const now = card?.innate ? getInnate(data, card.innate) : null;
+  if (now) { c.innate = card.innate; return now; }
+  return { name: c.innate, effect: '' };
 }
 
 export function newId() { return Math.random().toString(36).slice(2, 10); }
