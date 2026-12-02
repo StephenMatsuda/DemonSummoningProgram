@@ -282,9 +282,8 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 // all its see-through insides (a window to the background, like the bars: bars.js), and masks for the frame and for
 // the triangle under it. Boxes are [left, top, width, height] in % of the sheet, measured from the sheet's own shapes.
 // stats: where each stat's name and number sit (STAT_TEXT); statsTap: the whole shape, for tapping.
-// Where each stat's name and number sit: centred on the widest stretch of its shape that is clear of beige (measured
-// on the sheets; both sheet sizes give the same spots).
-const STAT_TEXT = [[41.5, 36, 11, 17], [56.7, 42, 11, 17], [71.2, 36, 8, 17], [81, 38, 8, 17], [92.45, 37, 6, 17]];
+// Where each stat's name and number sit: all at one height (Lu's), each centred on the part of its shape that is clear of beige.
+const STAT_TEXT = [[41.5, 37, 11, 17], [56.7, 37, 11, 17], [71.2, 37, 8, 17], [81, 37, 8, 17], [92.45, 37, 6, 17]];
 const DETAIL_ART = {
   all: { ratio: '2000 / 1280', frame: [0.8, 5.63, 39.6, 64.14], tri: [27.4, 64.6, 13.4, 5.3], els: ['Psy', 'Nuclear'],
     stats: STAT_TEXT,
