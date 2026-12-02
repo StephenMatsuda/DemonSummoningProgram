@@ -198,6 +198,7 @@ input, select { font: inherit; }
 .art-stat-text { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8cqw; pointer-events: none; }
 .s-label { font-size: 3.6cqw; }
 .s-value { font-size: 6.2cqw; }
+.s-value.two { font-size: 4.6cqw; letter-spacing: 0; }
 .art-el { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw; }
 .art-el .el-ph { min-width: 0; width: 5.6cqw; height: 5.6cqw; line-height: 5.6cqw; font: 600 2.4cqw var(--mono); }
 .art-el .el-aff { font-size: 3cqw; }

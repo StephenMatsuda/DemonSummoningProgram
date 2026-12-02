@@ -281,14 +281,17 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 // mix of unlocked hidden elements (the beige end covers the locked ones). Each sheet comes as its art, the mask of
 // all its see-through insides (a window to the background, like the bars: bars.js), and masks for the frame and for
 // the triangle under it. Boxes are [left, top, width, height] in % of the sheet, measured from the sheet's own shapes.
-// stats: where each stat's name and number sit (the lower plain part); statsTap: the whole shape, for tapping.
+// stats: where each stat's name and number sit (STAT_TEXT); statsTap: the whole shape, for tapping.
+// Where each stat's name and number sit: centred on the widest stretch of its shape that is clear of beige (measured
+// on the sheets; both sheet sizes give the same spots).
+const STAT_TEXT = [[41.5, 36, 11, 17], [56.7, 42, 11, 17], [71.2, 36, 8, 17], [81, 38, 8, 17], [92.45, 37, 6, 17]];
 const DETAIL_ART = {
   all: { ratio: '2000 / 1280', frame: [0.8, 5.63, 39.6, 64.14], tri: [27.4, 64.6, 13.4, 5.3], els: ['Psy', 'Nuclear'],
-    stats: [[42.15, 47.26, 12.65, 20.38], [55.85, 49.49, 12.75, 18.41], [70.35, 47.65, 9.35, 20.03], [82.6, 46.88, 6.55, 19.54], [92.2, 47.65, 6.4, 20.03]],
+    stats: STAT_TEXT,
     statsTap: [[39.7, 15.31, 15.1, 55.08], [54.8, 20.63, 16.05, 49.77], [70.85, 16.25, 10.2, 54.14], [81.05, 16.25, 10.25, 52.81], [91.3, 16.25, 8.55, 54.14]],
     elBoxes: [[0.55, 75.79, 8.85, 19.44], [11.95, 75.85, 9.75, 19.94], [23.4, 75.85, 8.2, 19.94], [32.8, 75.98, 8.4, 21], [42.95, 75.99, 8, 21.06], [52.9, 75.99, 7.55, 21.06], [62.8, 75.99, 6.8, 21.06], [71, 75.99, 6.95, 21.06], [79.35, 75.72, 7, 18.87], [87.8, 75.72, 4.75, 18.87], [93.55, 75.72, 6.3, 18.87]] },
   psy: { ratio: '2000 / 1318', frame: [0.85, 5.69, 39.55, 63.73], tri: [27.4, 64.4, 13.4, 5.2], els: ['Psy'],
-    stats: [[42.15, 47.13, 12.65, 20.24], [55.9, 49.36, 12.75, 18.28], [70.35, 47.51, 9.4, 19.9], [82.6, 46.72, 6.55, 19.4], [92.25, 47.48, 6.35, 19.93]],
+    stats: STAT_TEXT,
     statsTap: [[39.7, 15.4, 15.1, 54.7], [54.8, 20.71, 16, 49.39], [70.8, 16.31, 10.25, 53.79], [81.05, 16.31, 10.2, 52.43], [91.25, 16.24, 8.6, 53.87]],
     elBoxes: [[0.55, 75.48, 8.85, 19.3], [12, 75.55, 9.7, 19.85], [23.4, 75.54, 8.25, 19.79], [32.8, 75.66, 8.4, 20.76], [42.95, 75.68, 7.95, 20.94], [52.9, 75.68, 7.5, 20.94], [62.8, 75.68, 6.8, 20.94], [71, 75.68, 6.95, 20.94], [79.35, 75.41, 7, 18.76], [87.8, 75.4, 4.75, 18.69]] },
 };
@@ -308,7 +311,7 @@ function artBlock(c, isChar, aff, elements, hiddenSlots, view) {
     // The name and number sit in the shape's lower part: placed inside the tap area, in % of it
     const inner = [(at[0] - tap[0]) / tap[2] * 100, (at[1] - tap[1]) / tap[3] * 100, at[2] / tap[2] * 100, at[3] / tap[3] * 100].map(v => +v.toFixed(2));
     return `<button class="art-stat ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}" style="${pct(tap)}" aria-label="${s} ${c.stats[s]}">
-      <span class="art-stat-text" style="${pct(inner)}"><span class="glow-text s-label">${s.toUpperCase()}</span><b class="glow-text s-value">${c.stats[s]}</b></span></button>`;
+      <span class="art-stat-text" style="${pct(inner)}"><span class="glow-text s-label">${s.toUpperCase()}</span><b class="glow-text s-value ${c.stats[s] > 9 ? 'two' : ''}">${c.stats[s]}</b></span></button>`;
   }).join('');
   const els = elements.map((e, i) => `<button class="art-el aff-${aff[e].toLowerCase()} ${view.mode === 'el' && view.el === e ? 'on' : ''}" data-act="el" data-e="${e}" style="${pct(A.elBoxes[i])}" aria-label="${e}: ${aff[e]}. Tap for what it means">
       ${elIcon(e)}<span class="glow-text el-aff">${AFF_SHORT[aff[e]]}</span></button>`).join('');
