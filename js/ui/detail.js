@@ -52,12 +52,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           ${raw(meter('MP', c.mp, mpMax, 'mp'))}
         </div>
 
-        <div class="pic-stats-art">
-          <span class="piece" style="${at(PIECES.frame)}"><span class="bar-win" aria-hidden="true" style="-webkit-mask-image:url(images/detail/frame-mask.webp);mask-image:url(images/detail/frame-mask.webp)"></span></span>
-          <div class="piece frame-pic" style="${at(PIECES.frame)}" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
-          <img class="piece" src="images/detail/frame.webp" alt="" style="${at(PIECES.frame)}">
-          ${raw(STATS.map(s => `<span class="piece stat-piece ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" style="${at(PIECES[s])}"><span class="bar-win" aria-hidden="true" style="-webkit-mask-image:url(images/detail/stat-${s.toLowerCase()}-mask.webp);mask-image:url(images/detail/stat-${s.toLowerCase()}-mask.webp)"></span><img src="images/detail/stat-${s.toLowerCase()}.webp" alt=""></span>`).join(''))}
-          ${raw(STATS.map(s => `<button class="stat-art ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}" style="left:${STAT_TEXT[s][0]}%" aria-label="${s} ${c.stats[s]}"><span class="glow-text s-label">${s.toUpperCase()}</span><b class="glow-text s-value" style="left:${STAT_TEXT[s][1]}%">${c.stats[s]}</b></button>`).join(''))}
+        <div class="pic-stats">
+          <div class="big-pic" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
+          <div class="stats">${raw(STATS.map(s => `<button class="stat ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}"><span class="label">${s}</span><b>${c.stats[s]}</b></button>`).join(''))}</div>
         </div>
 
         <div class="el-bar">${raw([...barEls, ...hiddenSlots].map(e => e ? `<button class="el-box ${aff[e].toLowerCase()} ${view.mode === 'el' && view.el === e ? 'on' : ''}" data-act="el" data-e="${e}" aria-label="${e}: ${aff[e]}. Tap for what it means">
@@ -285,18 +282,6 @@ function tag(s, data, c = null) {
   return bits.join(' · ');
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-
-// The picture frame and the five stat boxes, placed as on the user's design sheet (sheet pixels, the block is
-// 1675 × 662): [left, top, right, bottom] of each piece. Each piece is a beige rim picture over a window
-// (bars.js) that shows the background through its green inside.
-const PIECES = {
-  w: 1675, h: 662,
-  frame: [0, 0, 673, 657],
-  St: [665, 157, 903, 661], Vi: [865, 145, 1099, 661], Ma: [1042, 137, 1304, 639], Ag: [1097, 139, 1496, 645], Lu: [1381, 145, 1674, 645],
-};
-const at = ([x0, y0, x1, y1]) => `left:${(x0 / PIECES.w * 100).toFixed(2)}%;top:${(y0 / PIECES.h * 100).toFixed(2)}%;width:${((x1 - x0 + 1) / PIECES.w * 100).toFixed(2)}%;height:${((y1 - y0 + 1) / PIECES.h * 100).toFixed(2)}%`;
-// Where each stat's letters sit (middle, % of the block) and how far its number is nudged (% of the tap area), as tuned before
-const STAT_TEXT = { St: [46.3, 0], Vi: [58.7, 0], Ma: [71.1, 0], Ag: [83.2, -4.4], Lu: [93.9, -7.8] };
 
 /** Element icon: the image file if present, else a short label. */
 function elIcon(e) {
