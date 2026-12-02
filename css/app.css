@@ -381,10 +381,10 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .home-bars { display: flex; flex-direction: column; align-items: center; margin-top: calc(var(--w) * .03); }
 .home-bar { position: relative; display: block; padding: 0; border: none; background: none; cursor: pointer; aspect-ratio: var(--ar); width: calc(var(--bw) * .955); margin-top: -1%; color: var(--text); --a: .12; }
 .home-bar:first-child { margin-top: 0; }
-.home-bar.s1 { --ar: 1992 / 292; --bw: 99.6%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(16, 43, 36, var(--a))); }
-.home-bar.s2 { --ar: 1960 / 252; --bw: 98%; --tint: linear-gradient(90deg, rgba(15, 43, 36, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(18, 52, 43, var(--a))); }
-.home-bar.s3 { --ar: 1970 / 312; --bw: 98.5%; --tint: linear-gradient(90deg, rgba(17, 57, 45, var(--a)), rgba(18, 51, 42, var(--a)) 50%, rgba(16, 44, 36, var(--a))); }
-.home-bar.s4 { --ar: 1986 / 252; --bw: 99.3%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 51, 42, var(--a)) 50%, rgba(15, 46, 37, var(--a))); }
+.home-bar.s1 { --ar: 1992 / 292; --nx: 14.9%; --ny: 51%; --nr: -1.6deg; --bw: 99.6%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(16, 43, 36, var(--a))); }
+.home-bar.s2 { --ar: 1960 / 252; --nx: 11.3%; --ny: 52.5%; --nr: -.4deg; --bw: 98%; --tint: linear-gradient(90deg, rgba(15, 43, 36, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(18, 52, 43, var(--a))); }
+.home-bar.s3 { --ar: 1970 / 312; --nx: 16.1%; --ny: 47.5%; --nr: 1.95deg; --bw: 98.5%; --tint: linear-gradient(90deg, rgba(17, 57, 45, var(--a)), rgba(18, 51, 42, var(--a)) 50%, rgba(16, 44, 36, var(--a))); }
+.home-bar.s4 { --ar: 1986 / 252; --nx: 13.1%; --ny: 52.5%; --nr: .45deg; --bw: 99.3%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 51, 42, var(--a)) 50%, rgba(15, 46, 37, var(--a))); }
 .home-win { position: absolute; inset: 0; background-color: #091F17; background-image: var(--tint), url(../images/home/bg.webp); background-repeat: no-repeat; -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat; mask: var(--mask) 0 0 / 100% 100% no-repeat; }
 .home-bar.s1 .home-win { --mask: url(../images/home/bar-1-mask.webp); }
 .home-bar.s2 .home-win { --mask: url(../images/home/bar-2-mask.webp); }
@@ -393,5 +393,6 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .home-bar:active, .home-bar:focus-visible { --a: 0; outline: none; }
 .home-bar:active .home-win, .home-bar:focus-visible .home-win { filter: brightness(1.4); }
 .home-bar-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.home-bar-name { position: absolute; left: 18%; right: 6%; top: 50%; transform: translateY(-50%); text-align: left; font: 600 18px var(--sans); letter-spacing: .04em; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Each bar style puts its name just past its arrow (--nx) and tilts it along the bar (--nr). */
+.home-bar-name { position: absolute; left: var(--nx); right: 6%; top: var(--ny); transform: translateY(-50%) rotate(var(--nr)); transform-origin: 0 50%; text-align: left; font: 600 18px var(--sans); letter-spacing: .04em; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home .gm-link { margin-top: 24px; }
