@@ -367,15 +367,18 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .home-lower::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 785 / 2000; background: url(../images/home/mid.webp) center top / 100% auto no-repeat; z-index: -1; pointer-events: none; }
 .home-lower::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--w) * 2.5); background: #0E211B; z-index: -1; pointer-events: none; }
 .home-title { display: block; width: 88%; margin: calc(var(--w) * .06) auto calc(var(--w) * .03); }
-.home-input { position: relative; width: 95.5%; align-self: center; }
+/* Name area from the user's art: black field with a cyan glow, a glowing arrow, and the Enter box.
+   The picture includes its glow, so negative margins put the field itself where the mockup has it. */
+.home-input { position: relative; width: 98.13%; align-self: flex-start; margin: calc(var(--w) * -.017) 0 calc(var(--w) * -.014) 1.6%; }
 .home-input-art { position: relative; display: block; width: 100%; pointer-events: none; }
-/* The name bar's green arrow is a window too. */
-.home-input .home-win { --a: .12; --mask: url(../images/home/input-mask.webp); --tint: linear-gradient(rgba(17, 58, 46, var(--a)), rgba(17, 58, 46, var(--a))); }
-.home-input input { position: absolute; z-index: 1; left: 13%; right: 26%; top: 21%; bottom: 10%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #0A1F18; letter-spacing: .03em; }
-.home-input input::placeholder { color: rgba(10, 31, 24, .5); }
-.home-input:focus-within .home-input-art { filter: brightness(1.06); }
-.home-enter { position: absolute; z-index: 1; right: 0; top: 0; bottom: 0; width: 25%; background: transparent; border: none; padding: 0; cursor: pointer; }
-.home-enter:active, .home-enter:focus-visible { background: radial-gradient(closest-side, rgba(216, 200, 165, .25), transparent); outline: none; }
+/* The glowing arrow blinks like an old terminal cursor (same 1.06 s blink as the boot screen's cursor). */
+.home-cursor { position: absolute; z-index: 1; left: 3.08%; top: 34.17%; width: 11.32%; pointer-events: none; animation: blink 1.06s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .home-cursor { animation: none; } }
+.home-input input { position: absolute; z-index: 1; left: 14.2%; right: 24.6%; top: 28%; bottom: 10.8%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #E8FFFF; letter-spacing: .03em; text-shadow: 0 0 6px rgba(0, 178, 178, .9); caret-color: #00B2B2; }
+.home-input input::placeholder { color: rgba(216, 240, 240, .4); text-shadow: none; }
+.home-input:focus-within .home-input-art { filter: brightness(1.12); }
+.home-enter { position: absolute; z-index: 1; right: 2%; top: 8%; bottom: 8%; width: 21.3%; background: transparent; border: none; padding: 0; cursor: pointer; }
+.home-enter:active, .home-enter:focus-visible { background: radial-gradient(closest-side, rgba(0, 178, 178, .3), transparent); outline: none; }
 .home-error { padding: 8px 16px 0; }
 /* Bars keep clear of the screen edges. --a is how strong the green tint over the window is. */
 .home-bars { display: flex; flex-direction: column; align-items: center; margin-top: calc(var(--w) * .03); }

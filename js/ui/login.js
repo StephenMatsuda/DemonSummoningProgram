@@ -28,8 +28,8 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
         <div class="home-lower">
           <img class="home-title" src="images/boot/title.png" alt="Demon Summoning Program">
           <div class="home-input">
-            <span class="home-win" aria-hidden="true"></span>
-            <img class="home-input-art" src="images/home/input.webp" alt="">
+            <img class="home-input-art" src="images/home/name.webp" alt="">
+            <img class="home-cursor" src="images/home/name-cursor.webp" alt="">
             <input id="login-name" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New name" aria-label="Your name">
             <button class="home-enter" data-act="go" aria-label="Enter"></button>
           </div>
