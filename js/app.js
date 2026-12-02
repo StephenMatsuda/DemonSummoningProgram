@@ -108,7 +108,7 @@ function party() {
   });
 }
 
-// The GM code is typed in the home screen's black field (GM button). Returns why it didn't open, if it didn't.
+// The GM code is typed in the home screen's black field (GM button, top right). Returns why it didn't open, if it didn't.
 async function admin(code) {
   if (!mailboxReady()) return 'The mailbox isn\'t set up yet (see SETUP-MAILBOX.md).';
   try { await checkAdmin(code); } catch (e) { return /code/i.test(e.message) ? 'Wrong GM code.' : `Mailbox: ${e.message}`; }

@@ -18,6 +18,7 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
     mount(html`
       <div class="screen home">
         <div class="home-bg" aria-hidden="true"></div>
+        <button class="home-gm ${gm ? 'on' : ''}" data-act="admin" aria-label="${gm ? 'Back to names' : 'GM'}" aria-pressed="${gm}"><img src="images/home/gm.webp" alt=""></button>
         <div class="home-lower">
           <img class="home-title" src="images/boot/title.png" alt="Demon Summoning Program">
           <div class="home-input">
@@ -30,7 +31,6 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
           </div>
           ${error ? raw(`<div class="error home-error">${esc(error)}</div>`) : ''}
           ${accounts.length ? raw(`<div class="bar-list home-bars" aria-label="On this phone">${accounts.map((n, i) => bar(i, `<span class="bar-name">${esc(n)}</span>`, `data-act="pick" data-name="${esc(n)}"`)).join('')}</div>`) : ''}
-          <button class="home-gm ${gm ? 'on' : ''}" data-act="admin" aria-label="${gm ? 'Back to names' : 'GM'}" aria-pressed="${gm}"><img src="images/home/gm.webp" alt=""></button>
         </div>
       </div>`, {
       go: () => submit(document.getElementById('login-name').value),

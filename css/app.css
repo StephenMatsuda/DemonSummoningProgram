@@ -375,8 +375,8 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .home-enter { position: absolute; z-index: 1; right: 2%; top: 8%; bottom: 8%; width: 21.3%; background: transparent; border: none; padding: 0; cursor: pointer; }
 .home-enter:active, .home-enter:focus-visible { background: radial-gradient(closest-side, rgba(0, 178, 178, .3), transparent); outline: none; }
 .home-error { padding: 8px 16px 0; }
-/* GM button from the user's art, right under the Enter box's right edge. It stays lit while the black field takes the GM code. */
-.home-gm { align-self: flex-start; width: 26%; margin: calc(var(--w) * .005) 0 0 73.5%; padding: 0; border: none; background: none; cursor: pointer; }
+/* GM button from the user's art, small in the top-right corner. It stays lit while the black field takes the GM code. */
+.home > .home-gm { position: absolute; z-index: 2; top: 10px; right: 8px; width: 17%; margin: 0; padding: 0; border: none; background: none; cursor: pointer; }
 .home-gm img { display: block; width: 100%; pointer-events: none; }
 .home-gm:active img, .home-gm:focus-visible img, .home-gm.on img { filter: brightness(1.25) drop-shadow(0 0 6px rgba(0, 178, 178, .8)); }
 .home-gm:focus-visible { outline: none; }
