@@ -45,16 +45,16 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           <h1>${c.name} <span class="dim">Lv ${c.level}</span></h1>
           <button class="btn" data-act="rest">Rest</button>
         </div>
-        ${c.down ? raw(`<div class="down-banner">${isChar ? 'DYING: an ally must revive you before the end of the next enemy round.' : 'KNOCKED OUT: switch in someone else. A rest or a revive brings it back.'}</div>`) : ''}
+        ${c.down ? raw(`<div class="down-banner art-panel p3">${PANEL_WIN}${isChar ? 'DYING: an ally must revive you before the end of the next enemy round.' : 'KNOCKED OUT: switch in someone else. A rest or a revive brings it back.'}</div>`) : ''}
 
-        <div class="panel hpmp">
+        <div class="panel hpmp art-panel p1">${raw(PANEL_WIN)}
           ${raw(meter('HP', c.hp, hpMax, 'hp'))}
           ${raw(meter('MP', c.mp, mpMax, 'mp'))}
         </div>
 
         ${raw(artBlock(c, isChar, aff, [...barEls, ...hiddenSlots].filter(Boolean), hiddenSlots, view))}
 
-        <div class="panel innate">
+        <div class="panel innate art-panel p2">${raw(PANEL_WIN)}
           <div class="label">Innate skill</div>
           <div><b>${innate ? innate.name : '–'}</b>${innate?.effect ? raw(`: ${colorElements(innate.effect)}`) : ''}</div>
           ${endTurn ? raw(`<button class="btn" data-act="endTurn" style="margin-top:8px">End of turn, no damage: +${endTurn.stages} ${endTurn.kind === 'Accuracy' ? 'Acc/Eva' : endTurn.kind} stage</button>`) : ''}
@@ -98,9 +98,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     <div class="meter ${cls}">
       <span class="label">${label}</span>
       <div class="bar ${cls === 'mp' ? 'mp' : ''}"><i style="width:${Math.round(100 * Math.max(0, v) / Math.max(1, max))}%"></i></div>
-      <button class="btn mini" data-act="dec" data-k="${cls}" aria-label="${label} −1">−</button>
+      <button class="art-btn b2" data-act="dec" data-k="${cls}" aria-label="${label} −1"><span>−</span></button>
       <button class="num" data-act="set" data-k="${cls}">${v}/${max}</button>
-      <button class="btn mini" data-act="inc" data-k="${cls}" aria-label="${label} +1">+</button>
+      <button class="art-btn b3" data-act="inc" data-k="${cls}" aria-label="${label} +1"><span>+</span></button>
     </div>`;
 
   const grid = () => {
@@ -292,6 +292,9 @@ const ART = {
 };
 const EL_BOXES = { all: ART.elBoxes, psy: ART.elBoxes.slice(0, 10), nuclear: [...ART.elBoxes.slice(0, 9), ART.elBoxes[10]], none: ART.elBoxes.slice(0, 9) };
 const DETAIL_ART = Object.fromEntries(Object.entries(EL_BOXES).map(([k, elBoxes]) => [k, { ...ART, elBoxes }]));
+
+// A panel drawn on the user's art (.art-panel p1–p3 in app.css): its inside is a window to the background, like the bars
+const PANEL_WIN = '<span class="bar-win panel-win" aria-hidden="true"></span>';
 
 const pct = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
 const maskStyle = url => `-webkit-mask-image:url(${url});mask-image:url(${url})`;

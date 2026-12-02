@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-12-02-2128';
+const VERSION = 'comp-2026-12-02-2149';
 // @version-end
 
 // @files-start
@@ -60,6 +60,15 @@ const FILES = [
   'images/skill-types/ailment.png',
   'images/skill-types/heal.png',
   'images/skill-types/support.png',
+  'images/ui/btn-1.webp',
+  'images/ui/btn-2.webp',
+  'images/ui/btn-3.webp',
+  'images/ui/panel-1.webp',
+  'images/ui/panel-1-mask.webp',
+  'images/ui/panel-2.webp',
+  'images/ui/panel-2-mask.webp',
+  'images/ui/panel-3.webp',
+  'images/ui/panel-3-mask.webp',
   'index.html',
   'js/app.js',
   'js/apply.js',
