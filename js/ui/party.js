@@ -2,7 +2,7 @@
 // to its right, then 6 demon slots (2 open at the start). A circle on each card marks who is on the field.
 
 import { mount, html, raw, esc, demonPic, characterPic } from './dom.js';
-import { maxHp, maxMp, bagCount } from '../model.js';
+import { maxHp, maxMp, bagLabel } from '../model.js';
 
 export function showParty({ account, data, onOpen, onBag, onField, onLogout, onLevelUp, onOffer, onFusion }) {
   const c = account.character;
@@ -25,7 +25,8 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
     </div>`;
   };
 
-  const slots = account.demons.map((d, i) => {
+  // GM mode: every demon, no empty or locked slots
+  const slots = account.gm ? account.demons.filter(Boolean).map(d => card(d, false)).join('') : account.demons.map((d, i) => {
     if (i >= account.slotsOpen) return `<div class="slot-locked" aria-label="Locked slot">✕</div>`;
     if (!d) return `<div class="slot-empty">Empty slot</div>`;
     return card(d, false);
@@ -42,7 +43,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
         ${raw(card(c, true))}
         <div class="card bag-card" data-act="bag" role="button" tabindex="0" aria-label="Bag">
           <div class="label">Bag</div>
-          <div class="bag-count">${bagCount(account)}/${account.bag.capacity}</div>
+          <div class="bag-count">${bagLabel(account)}</div>
           <div class="macca">${account.macca.toLocaleString()} Macca</div>
         </div>
       </div>

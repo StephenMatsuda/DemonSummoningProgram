@@ -159,7 +159,7 @@ input, select { font: inherit; }
 .bag-card { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 4px; }
 .bag-card .bag-count { font: 700 20px var(--mono); }
 .bag-card .macca { font: 12px var(--mono); color: var(--gold); }
-.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .slot-locked { background: var(--bg-deep); border: 1px dashed var(--line); border-radius: var(--radius); min-height: 84px; display: grid; place-items: center; color: var(--line); font: 700 28px var(--mono); }
 .slot-empty { background: transparent; border: 1px dashed var(--line); border-radius: var(--radius); min-height: 84px; display: grid; place-items: center; color: var(--dim); font: 12px var(--mono); }
 

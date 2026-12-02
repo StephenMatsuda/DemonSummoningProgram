@@ -2,7 +2,7 @@
 // Tapping an item shows its details; using it rolls it and removes it from the bag.
 
 import { mount, html, raw, esc, dialog, toast, colorElements, skillName } from './dom.js';
-import { bagCount, cleanBag, allCombatants, maxHp, maxMp } from '../model.js';
+import { bagLabel, itemCount, cleanBag, allCombatants, maxHp, maxMp } from '../model.js';
 import { itemEffect, useItem } from '../apply.js';
 import { findItem, useEssence } from '../essences.js';
 import { unlockFor } from '../commands.js';
@@ -40,17 +40,17 @@ export function showBag({ account, data, save, onBack }) {
     const target = party.find(p => p.id === view.target);
     // How many of the open item are still in the bag: the panel stays open after the last one is used, to show what it did
     const left = () => (account.bag.items[view.open] > 0 ? account.bag.items[view.open] : 0);
-    // Takes the used item out of the bag
+    // Takes the used item out of the bag (GM mode: items never run out)
     const usedUp = () => {
-      account.bag.items[view.open] = left() - 1; if (account.bag.items[view.open] <= 0) delete account.bag.items[view.open];
+      if (!account.gm) { account.bag.items[view.open] = left() - 1; if (account.bag.items[view.open] <= 0) delete account.bag.items[view.open]; }
       // A Psy or Nuclear skill learned from an essence unlocks that element for this account
       if (essence?.kind === 'skill') unlockFor(account, { skills: [essence.target] }, data);
     };
     mount(html`
       <div class="screen">
-        <div class="topbar"><button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button><h1>Bag</h1><span class="mono">${bagCount(account)}/${account.bag.capacity}</span></div>
+        <div class="topbar"><button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button><h1>Bag</h1><span class="mono">${bagLabel(account)}</span></div>
         <div class="panel row" style="justify-content:space-between;margin-bottom:12px"><span class="label">Macca</span><b class="mono" style="color:var(--gold)">${account.macca.toLocaleString()}</b></div>
-        ${entries.length ? raw(`<div class="bag-list bar-list">${entries.map(([name, n], i) => bar(i, `<span class="bar-name">${esc(name)}</span><small class="bar-tag">×${n}</small>`, `data-act="open" data-n="${esc(name)}"`, view.open === name ? 'on' : '')).join('')}</div>`) : raw('<div class="note">The bag is empty. Items come from the GM.</div>')}
+        ${entries.length ? raw(`<div class="bag-list bar-list">${entries.map(([name, n], i) => bar(i, `<span class="bar-name">${esc(name)}</span><small class="bar-tag">×${itemCount(account, n)}</small>`, `data-act="open" data-n="${esc(name)}"`, view.open === name ? 'on' : '')).join('')}</div>`) : raw('<div class="note">The bag is empty. Items come from the GM.</div>')}
         ${openItem ? raw(html`<div class="panel col skill-panel">
           <div class="row" style="justify-content:space-between"><b class="mono">${openItem.name}</b><span class="note">${openItem.lootOnly ? 'Loot only' : `${openItem.price?.toLocaleString()} Macca`}</span></div>
           <div>${raw(colorElements(itemText(openItem, data)))}</div>
@@ -64,7 +64,7 @@ export function showBag({ account, data, save, onBack }) {
       target: el => { view.target = el.dataset.id; view.replacing = false; render(); },
       use: async () => {
         const warn = essence?.kind === 'affinity' ? ' Your current affinities are replaced.' : '';
-        const ok = await dialog({ title: `Use ${openItem.name}?`, body: `<p>${needsTarget ? `On ${esc(target.name)}. ` : ''}It's removed from the bag.${warn}</p>`, buttons: [{ label: 'Cancel', value: false }, { label: 'Use', value: true, primary: true }] });
+        const ok = await dialog({ title: `Use ${openItem.name}?`, body: `<p>${needsTarget ? `On ${esc(target.name)}. ` : ''}${account.gm ? '' : "It's removed from the bag."}${warn}</p>`, buttons: [{ label: 'Cancel', value: false }, { label: 'Use', value: true, primary: true }] });
         if (!ok) return;
         if (!left()) { render(); return; } // used up meanwhile (a second tap)
         const res = essence ? useEssence(openItem, target, data) : useItem(openItem, needsTarget ? target : null, data);

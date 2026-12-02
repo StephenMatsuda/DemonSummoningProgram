@@ -153,6 +153,21 @@ export function bagCount(account) {
   return Object.values(account.bag.items).reduce((s, n) => s + (n > 0 ? n : 0), 0);
 }
 
+// GM mode (/gm): unlimited demons, and every item in the bag is endless (stored as 1, never used up).
+/** "3/5", or "∞" for a GM-mode bag. */
+export const bagLabel = account => (account.gm ? '∞' : `${bagCount(account)}/${account.bag.capacity}`);
+/** How many of an item to show: the count, or ∞ in GM mode. */
+export const itemCount = (account, n) => (account.gm ? '∞' : String(n));
+
+/** Puts a new demon into the first open empty slot (GM mode: at the end, no limit). Returns false when every open slot is full. */
+export function addDemon(account, demon) {
+  if (account.gm) { account.demons.push(demon); account.slotsOpen = account.demons.length; return true; }
+  const slot = account.demons.findIndex((d, i) => !d && i < account.slotsOpen);
+  if (slot < 0) return false;
+  account.demons[slot] = demon;
+  return true;
+}
+
 /** Drops bag entries that aren't a positive count (NaN or 0). Returns whether anything changed. */
 export function cleanBag(account) {
   let changed = false;

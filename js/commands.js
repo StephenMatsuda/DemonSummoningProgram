@@ -9,7 +9,7 @@
 //   /msg "player" text                      /players                     /help
 //   /deleteaccount "player"   (admin screen asks first, then the mailbox moves the account to its Deleted tab)
 
-import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount, cleanBag } from './model.js';
+import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount, cleanBag, addDemon } from './model.js';
 import { rest, changeHp, changeMp } from './apply.js';
 import { levelUpDemon } from './levelup.js';
 import { parseEssence } from './essences.js';
@@ -29,6 +29,7 @@ export const HELP = [
   ['/slot "player"', 'Opens the next demon slot'],
   ['/bag "player" n', 'Sets how many items the bag holds'],
   ['/rest "player" [who]', 'Rests a character (everyone if nobody is named)'],
+  ['/gm "player"', 'GM mode: no limit on demons, every item in the bag without end (never used up), and every demon (GM-only ones too) at its card level'],
   ['/get "player"', "Shows the player's whole set from their latest upload, in an editor"],
   ['/set "player"', 'Sends the edited set back (from the /get editor)'],
   ['/msg "player" text', "Pops up a message on the player's phone"],
@@ -38,7 +39,7 @@ export const HELP = [
   ['/help', 'Lists all commands'],
 ];
 
-const NEEDS_PLAYER = ['level', 'demon', 'demonlevel', 'fusion', 'fusiondemon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'get', 'set', 'msg', 'deleteaccount'];
+const NEEDS_PLAYER = ['level', 'demon', 'demonlevel', 'fusion', 'fusiondemon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'gm', 'get', 'set', 'msg', 'deleteaccount'];
 
 /** Splits '/cmd "player" rest' into parts. */
 export function splitCommand(text) {
@@ -213,7 +214,7 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
       if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` };
       break;
     }
-    case 'slot': break;
+    case 'slot': case 'gm': break;
     case 'bag': {
       const n = int(r);
       if (!n || n < 1) return { ok: false, error: 'Give the bag size, like /bag "Name" 8.' };
@@ -275,10 +276,8 @@ export function applyCommand(account, text, data) {
   switch (name) {
     case 'level': account.pendingLevels = (account.pendingLevels || 0) + args.n; out.popups.push(args.n > 1 ? `${args.n} level-ups are waiting.` : 'A level-up is waiting.'); break;
     case 'demon': {
-      const slot = account.demons.findIndex((d, i) => !d && i < account.slotsOpen);
-      if (slot < 0) { out.popups.push(`${args.demon} wants to join, but every open demon slot is full. Tell the GM.`); break; }
       const { demon } = createDemon(data, args.demon, args.level, args.skills || null);
-      account.demons[slot] = demon;
+      if (!addDemon(account, demon)) { out.popups.push(`${args.demon} wants to join, but every open demon slot is full. Tell the GM.`); break; }
       const unlocked = unlockFor(account, { demon }, data);
       out.popups.push(`${demon.name} has been befriended and can now be summoned.`);
       if (unlocked.length) out.log.push(`Unlocked: ${unlocked.join(', ')}`);
@@ -286,14 +285,16 @@ export function applyCommand(account, text, data) {
     }
     case 'remove': {
       const i = account.demons.findIndex(d => d && (d.name.toLowerCase() === args.demon.toLowerCase() || (d.demon || '').toLowerCase() === args.demon.toLowerCase()));
-      if (i >= 0) { const d = account.demons[i]; if (account.field === d.id) account.field = 'character'; account.demons[i] = null; out.popups.push(`${d.name} has left your stock.`); }
+      if (i >= 0) {
+        const d = account.demons[i]; if (account.field === d.id) account.field = 'character';
+        if (account.gm) { account.demons.splice(i, 1); account.slotsOpen = account.demons.length; } else account.demons[i] = null;
+        out.popups.push(`${d.name} has left your stock.`);
+      }
       break;
     }
     case 'fusiondemon': {
-      const slot = account.demons.findIndex((d, i) => !d && i < account.slotsOpen);
-      if (slot < 0) { out.popups.push(`${args.demon} was fused for you, but every open demon slot is full. Tell the GM.`); break; }
       const { demon } = createDemon(data, args.demon, args.level);
-      account.demons[slot] = demon;
+      if (!addDemon(account, demon)) { out.popups.push(`${args.demon} was fused for you, but every open demon slot is full. Tell the GM.`); break; }
       unlockFor(account, { demon }, data);
       // The player picks which of the fused demons' skills it takes on (fusion screen)
       const inherit = args.inherit.filter(n => !demon.skills.includes(n));
@@ -316,6 +317,8 @@ export function applyCommand(account, text, data) {
     }
     case 'item': {
       cleanBag(account);
+      // GM mode: the item is endless from now on
+      if (account.gm) { account.bag.items[args.item] = 1; out.popups.push(`Received ∞ ${args.item}.`); break; }
       const room = account.bag.capacity - bagCount(account);
       const n = Math.min(room, args.n);
       if (n > 0) account.bag.items[args.item] = (account.bag.items[args.item] || 0) + n;
@@ -324,6 +327,8 @@ export function applyCommand(account, text, data) {
     }
     case 'take': {
       cleanBag(account);
+      // GM mode: an endless item goes away whole
+      if (account.gm) { delete account.bag.items[args.item]; out.log.push(`${args.item} taken from the bag.`); break; }
       const have = account.bag.items[args.item] || 0;
       const n = Math.min(have, args.n);
       if (n) { account.bag.items[args.item] = have - n; if (!account.bag.items[args.item]) delete account.bag.items[args.item]; }
@@ -346,7 +351,24 @@ export function applyCommand(account, text, data) {
       out.popups.push(`A new skill is on offer for ${c.name}: ${args.skill}.`);
       break;
     }
-    case 'slot': account.slotsOpen = Math.min(6, account.slotsOpen + 1); out.popups.push('A new demon slot has opened.'); break;
+    case 'slot': if (!account.gm) { account.slotsOpen = Math.min(6, account.slotsOpen + 1); out.popups.push('A new demon slot has opened.'); } break;
+    case 'gm': {
+      // Every demon the account doesn't have yet, at its card level; demon slots and the bag have no limit from now on.
+      account.gm = true;
+      account.demons = account.demons.filter(Boolean);
+      const have = new Set(account.demons.map(d => (d.demon || d.name).toLowerCase()));
+      let added = 0;
+      for (const card of data.demons.values()) {
+        if (have.has(card.name.toLowerCase())) continue;
+        const { demon } = createDemon(data, card.name, card.level);
+        addDemon(account, demon); unlockFor(account, { demon }, data); added++;
+      }
+      account.slotsOpen = account.demons.length;
+      for (const item of data.items.values()) account.bag.items[item.name] = 1;
+      for (const k of Object.keys(account.bag.items)) account.bag.items[k] = 1;
+      out.popups.push(`GM mode: ${added} demons joined, every item is in your bag without end, and there's no limit on demons.`);
+      break;
+    }
     case 'bag': account.bag.capacity = args.n; out.log.push(`Bag size: ${args.n}`); break;
     case 'rest': {
       const who = args.who ? [findWho(account, args.who)].filter(Boolean) : allCombatants(account);

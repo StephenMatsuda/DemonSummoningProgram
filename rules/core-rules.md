@@ -518,6 +518,7 @@ The player's own skills take and give back MP automatically.
 | /slot "player" | Opens the next demon slot |
 | /bag "player" n | Sets how many items the bag holds |
 | /rest "player" \[who\] | Rests a character from the admin side |
+| /gm "player" | GM mode: the account can hold any number of demons and has every item without end (using one never takes it from the bag). It also gets every demon it doesn't have yet, GM-only ones included, at its card level |
 | /get "player" | Asks for the player's whole character set |
 | /set "player" | Replaces it with the edited set, with a warning if that copy is out of date |
 | /msg "player" text | Sends a message that pops up on the player's phone |

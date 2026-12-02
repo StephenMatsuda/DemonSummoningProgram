@@ -4,7 +4,7 @@
 import { mount, html, raw, esc, dialog, toast } from './dom.js';
 import { listPlayers, postCommand, deleteAccount } from '../mailbox.js';
 import { parseCommand, HELP } from '../commands.js';
-import { maxHp, maxMp, bagCount } from '../model.js';
+import { maxHp, maxMp, bagLabel, itemCount } from '../model.js';
 
 export function showAdmin({ data, adminCode, onExit }) {
   const view = { players: [], saves: {}, open: null, log: [], loading: true, editor: null, history: [], hIdx: -1 };
@@ -37,8 +37,8 @@ export function showAdmin({ data, adminCode, onExit }) {
         <div class="small"><b>Skills:</b> ${esc(c.skills.join(', '))}</div>
         ${c.ailments.length ? `<div class="small"><b>Ailments:</b> ${esc(c.ailments.join(', '))}</div>` : ''}
         ${demons.map(d => `<div class="small"><b>${esc(d.name)}</b> Lv ${d.level} · HP ${d.hp}/${maxHp(d, data)} · MP ${d.mp}/${maxMp(d, data)}${d.down ? ' · DOWN' : ''}<br><span class="dim">${esc(d.skills.join(', '))}</span></div>`).join('')}
-        <div class="small"><b>Bag</b> ${bagCount(s)}/${s.bag.capacity}: ${esc(Object.entries(s.bag.items).map(([k, v]) => `${k} ×${v}`).join(', ') || 'empty')}</div>
-        <div class="small"><b>Demon slots open:</b> ${s.slotsOpen}/6${Object.keys(s.unlocked || {}).length ? ` · <b>Unlocked:</b> ${esc(Object.keys(s.unlocked).join(', '))}` : ''}</div>
+        <div class="small"><b>Bag</b> ${bagLabel(s)}: ${esc(Object.entries(s.bag.items).map(([k, v]) => `${k} ×${itemCount(s, v)}`).join(', ') || 'empty')}</div>
+        <div class="small"><b>Demon slots open:</b> ${s.gm ? '∞ (GM mode)' : `${s.slotsOpen}/6`}${Object.keys(s.unlocked || {}).length ? ` · <b>Unlocked:</b> ${esc(Object.keys(s.unlocked).join(', '))}` : ''}</div>
       </div>` : ''}
     </div>`;
   };
