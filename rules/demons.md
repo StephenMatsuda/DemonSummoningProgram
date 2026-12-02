@@ -83,7 +83,7 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Critical Melody | Bicorn | While on the field, allies' physical crits roll the dice one extra time |
 | Restorative Melody | Kelpie | While on the field, allies' healing skills cost half MP, rounded up |
 | Divine Benevolence | Kikuri-Hime | While on the field, allies' support skills cost half MP, rounded up |
-| \[Element\] Enhancer | Erthys, Aeros, Aquans, Flaemis | While on the field, all allies get that element's Pleroma. This stands in for skill potential |
+| \[Element\] Enhancer | Erthys, Aeros, Aquans, Flaemis | While on the field, all allies get that element's Pleroma |
 | \[Element\] Gestalt | Fortuna, Apsaras, King Frost, Eligor | Your dice of that element step up 1 per other ally on the field with a skill of that element, max +2 |
 | Catastrophic Gales, Carpet Bolting, Lighted Wheel | Andras, Naga, Throne | Your Force, Elec or Light dice step up 1 for every 2 hits allies landed earlier this round, max +2 |
 | Focused Assault | Preta, Archangel | +2 to hit and +1 crit range against the target the previous ally attacked |

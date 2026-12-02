@@ -322,7 +322,7 @@ Pleroma adds a share of the dice rolled instead of changing die size. That way i
 | Curse Siphon | Regain 1d4 MP when an ailment lands on you | 1 |
 | Great Curse Siphon | Regain 1d4 MP when you land an ailment | 2 |
 | Safeguard | Your misses, Nulls, Repels and Drains cost only 1 icon, like a normal action | 3 |
-| Critical Aura | +1 crit range on physical attacks (a real V passive, back after being cut by mistake) | 2 |
+| Critical Aura | +1 crit range on physical attacks | 2 |
 | Martial Lore | Your basic attack rolls its dice one extra time, stacking with weakness and crits | 2 |
 | Greater Martial Lore | Your basic attack rolls its dice two extra times, stacking with weakness and crits. Replaces Martial Lore | 3 |
 

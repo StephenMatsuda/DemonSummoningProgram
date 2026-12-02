@@ -117,7 +117,7 @@ Shiki-Ouji is a level 10 Psy caster that seals and debuffs. It's built from its 
 | Basic attack | Bludgeon, 1d6 + St, Melee |
 | Personality | Wise (placeholder) |
 
-**Innate – Ward Off Evil:** while on the field, allies get +5 on shake-off rolls. This is its real SMT V: Vengeance innate.
+**Innate – Ward Off Evil:** while on the field, allies get +5 on shake-off rolls.
 
 **Skills by level:** **10** Psi\*, Mudo, Makajama, Mapsi\* · **11** Psio\* · **12** Mamudo\* · **13** Psy Pleroma\* · **14** Mapsio\* · **15** Mudoon\* · **16** Pulinpa\* · **17** Concentrate\* · **18** Resist Psy\* · **19** Psiodyne\* · **20** Makajamaon\* · **21** Mamudoon\* · **22** Tentarafoo\* · **23** Mapsiodyne\* · **24** High Psy Pleroma\* · **25** Mind Stremma\* · **26** Null Psy\* · **27** Psycho Force\* · **28** Mudobarion\*
 
@@ -137,7 +137,7 @@ Krishna is a level 10 Elec, Force and Nuclear caster whose Nuclear technicals sp
 | Basic attack | Bludgeon, 1d6 + St, Melee |
 | Personality | Proud (placeholder) |
 
-**Innate – Salvation's Flute (homebrew):** your Nuclear hits that deal the extra damage on a Burning, Shocked or Frozen target also inflict Cancer, medium chance. Your other technicals don't.
+**Innate – Salvation's Flute:** your Nuclear hits that deal the extra damage on a Burning, Shocked or Frozen target also inflict Cancer, medium chance.
 
 **Skills by level:** **10** Ziodyne, Zandyne, Frei\*, Mafrei\* · **11** Freila\* · **12** Nuclear Pleroma\* · **13** Mafreila\* · **14** Nuclear Wall\* · **15** Resist Nuclear\* · **16** Nuclear Break\* · **17** Concentrate\* · **18** Freidyne\* · **19** Null Nuclear\* · **20** Mafreidyne\* · **21** High Nuclear Pleroma\* · **22** Atomic Flare\* · **23** Drain Nuclear\* · **24** Cosmic Flare\*
 
