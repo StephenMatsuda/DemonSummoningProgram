@@ -363,11 +363,11 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .home-bg { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); transform: translate(-50%, 0); background: url(../images/home/bg.webp) center top / 100% auto no-repeat #091F17; z-index: 0; will-change: transform; pointer-events: none; }
 .home > :not(.home-bg) { position: relative; z-index: 1; }
 /* The panel's slanted top crosses the title, so most of "DEMON SUMMONING" sits on the gray. */
-.home-lower { flex: 1; display: flex; flex-direction: column; margin-top: calc(var(--w) * .84); }
+.home-lower { flex: 1; display: flex; flex-direction: column; margin-top: calc(var(--w) * .62); }
 .home-lower::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 785 / 2000; background: url(../images/home/mid.webp) center top / 100% auto no-repeat; z-index: -1; pointer-events: none; }
 .home-lower::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--w) * 2.5); background: #0E211B; z-index: -1; pointer-events: none; }
-.home-title { display: block; width: 88%; margin: calc(var(--w) * .05) auto calc(var(--w) * .07); }
-.home-input { position: relative; width: 88%; align-self: center; }
+.home-title { display: block; width: 88%; margin: calc(var(--w) * .06) auto calc(var(--w) * .03); }
+.home-input { position: relative; width: 95.5%; align-self: center; }
 .home-input-art { display: block; width: 100%; pointer-events: none; }
 .home-input input { position: absolute; left: 13%; right: 26%; top: 21%; bottom: 10%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #0A1F18; letter-spacing: .03em; }
 .home-input input::placeholder { color: rgba(10, 31, 24, .5); }
@@ -376,8 +376,8 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .home-enter:active, .home-enter:focus-visible { background: radial-gradient(closest-side, rgba(216, 200, 165, .25), transparent); outline: none; }
 .home-error { padding: 8px 16px 0; }
 /* Bars keep clear of the screen edges. --a is how strong the green tint over the window is. */
-.home-bars { display: flex; flex-direction: column; align-items: center; margin-top: 16px; }
-.home-bar { position: relative; display: block; padding: 0; border: none; background: none; cursor: pointer; aspect-ratio: var(--ar); width: calc(var(--bw) * .88); margin-top: -1%; color: var(--text); --a: .12; }
+.home-bars { display: flex; flex-direction: column; align-items: center; margin-top: calc(var(--w) * .03); }
+.home-bar { position: relative; display: block; padding: 0; border: none; background: none; cursor: pointer; aspect-ratio: var(--ar); width: calc(var(--bw) * .955); margin-top: -1%; color: var(--text); --a: .12; }
 .home-bar:first-child { margin-top: 0; }
 .home-bar.s1 { --ar: 1992 / 292; --bw: 99.6%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(16, 43, 36, var(--a))); }
 .home-bar.s2 { --ar: 1960 / 252; --bw: 98%; --tint: linear-gradient(90deg, rgba(15, 43, 36, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(18, 52, 43, var(--a))); }
