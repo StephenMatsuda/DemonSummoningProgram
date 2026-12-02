@@ -278,24 +278,20 @@ function tag(s, data, c = null) {
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 // The picture frame, the five stat shapes and the element boxes from the user's design sheets: one sheet for each
-// mix of unlocked hidden elements (the beige end covers the locked ones). Each sheet comes as its art, the mask of
-// all its see-through insides (a window to the background, like the bars: bars.js), and masks for the frame and for
-// the triangle under it. Boxes are [left, top, width, height] in % of the sheet, measured from the sheet's own shapes.
-// stats: where each stat's name and number sit (STAT_TEXT); statsTap: the whole shape, for tapping.
-// Where each stat's name and number sit: all at one height (Lu's), each centred on the part of its shape that is clear of beige.
-const STAT_TEXT = [[41.5, 37, 11, 17], [56.7, 37, 11, 17], [71.2, 37, 8, 17], [81, 37, 8, 17], [92.45, 37, 6, 17]];
-const DETAIL_ART = {
-  all: { ratio: '2000 / 1280', frame: [0.8, 5.63, 39.6, 64.14], tri: [27.4, 64.6, 13.4, 5.3], els: ['Psy', 'Nuclear'],
-    stats: STAT_TEXT,
-    statsTap: [[39.7, 15.31, 15.1, 55.08], [54.8, 20.63, 16.05, 49.77], [70.85, 16.25, 10.2, 54.14], [81.05, 16.25, 10.25, 52.81], [91.3, 16.25, 8.55, 54.14]],
-    elBoxes: [[0.55, 75.79, 8.85, 19.44], [11.95, 75.85, 9.75, 19.94], [23.4, 75.85, 8.2, 19.94], [32.8, 75.98, 8.4, 21], [42.95, 75.99, 8, 21.06], [52.9, 75.99, 7.55, 21.06], [62.8, 75.99, 6.8, 21.06], [71, 75.99, 6.95, 21.06], [79.35, 75.72, 7, 18.87], [87.8, 75.72, 4.75, 18.87], [93.55, 75.72, 6.3, 18.87]] },
-  psy: { ratio: '2000 / 1318', frame: [0.85, 5.69, 39.55, 63.73], tri: [27.4, 64.4, 13.4, 5.2], els: ['Psy'],
-    stats: STAT_TEXT,
-    statsTap: [[39.7, 15.4, 15.1, 54.7], [54.8, 20.71, 16, 49.39], [70.8, 16.31, 10.25, 53.79], [81.05, 16.31, 10.2, 52.43], [91.25, 16.24, 8.6, 53.87]],
-    elBoxes: [[0.55, 75.48, 8.85, 19.3], [12, 75.55, 9.7, 19.85], [23.4, 75.54, 8.25, 19.79], [32.8, 75.66, 8.4, 20.76], [42.95, 75.68, 7.95, 20.94], [52.9, 75.68, 7.5, 20.94], [62.8, 75.68, 6.8, 20.94], [71, 75.68, 6.95, 20.94], [79.35, 75.41, 7, 18.76], [87.8, 75.4, 4.75, 18.69]] },
+// mix of unlocked hidden elements (the beige end covers the locked ones), all the same size and layout. Each sheet
+// comes as its art, the mask of all its see-through insides (a window to the background, like the bars: bars.js),
+// and masks for the frame and for the triangle under it. Boxes are [left, top, width, height] in % of the sheet,
+// measured from the sheet's own shapes.
+// stats: where each stat's name and number sit, all at one height, each on the part of its shape that is clear of beige;
+// statsTap: the whole shape, for tapping.
+const ART = {
+  ratio: '2000 / 1280', frame: [0.8, 5.63, 39.6, 64.14], tri: [27.4, 64.6, 13.4, 5.3],
+  stats: [[41.5, 38, 9.1, 17], [56.7, 38, 6.9, 17], [70, 38, 6.3, 17], [80.2, 38, 6.7, 17], [91.3, 38, 7.2, 17]],
+  statsTap: [[39.55, 15.31, 12.93, 55.08], [52.48, 20.63, 15, 49.77], [67.48, 16.25, 11.4, 54.14], [78.88, 16.25, 11.2, 52.89], [90.08, 16.25, 9.77, 54.14]],
+  elBoxes: [[0.55, 75.79, 8.85, 19.44], [11.95, 75.85, 9.75, 19.94], [23.4, 75.85, 8.2, 19.94], [32.8, 75.98, 8.4, 21], [42.95, 75.99, 8, 21.06], [52.9, 75.99, 7.55, 21.06], [62.8, 75.99, 6.8, 21.06], [71, 75.99, 6.95, 21.06], [79.35, 75.72, 7, 18.87], [87.8, 75.72, 4.75, 18.87], [93.55, 75.72, 6.3, 18.87]],
 };
-DETAIL_ART.nuclear = { ...DETAIL_ART.psy, els: ['Nuclear'], elBoxes: [...DETAIL_ART.psy.elBoxes.slice(0, 9), [93.55, 75.48, 6.3, 18.69]] };
-DETAIL_ART.none = { ...DETAIL_ART.all, els: [], elBoxes: DETAIL_ART.all.elBoxes.slice(0, 9) };
+const EL_BOXES = { all: ART.elBoxes, psy: ART.elBoxes.slice(0, 10), nuclear: [...ART.elBoxes.slice(0, 9), ART.elBoxes[10]], none: ART.elBoxes.slice(0, 9) };
+const DETAIL_ART = Object.fromEntries(Object.entries(EL_BOXES).map(([k, elBoxes]) => [k, { ...ART, elBoxes }]));
 
 const pct = ([l, t, w, h]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
 const maskStyle = url => `-webkit-mask-image:url(${url});mask-image:url(${url})`;
