@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-12-02-2122';
+const VERSION = 'comp-2026-12-02-2128';
 // @version-end
 
 // @files-start
@@ -23,6 +23,36 @@ const FILES = [
   'images/affinities/weak.png',
   'images/boot/emblem.png',
   'images/boot/title.png',
+  'images/detail/frame-all.webp',
+  'images/detail/frame-none.webp',
+  'images/detail/frame-nuclear.webp',
+  'images/detail/frame-psy.webp',
+  'images/detail/sheet-all.webp',
+  'images/detail/sheet-none.webp',
+  'images/detail/sheet-nuclear.webp',
+  'images/detail/sheet-psy.webp',
+  'images/detail/tri-all.webp',
+  'images/detail/tri-none.webp',
+  'images/detail/tri-nuclear.webp',
+  'images/detail/tri-psy.webp',
+  'images/detail/win-all.webp',
+  'images/detail/win-none.webp',
+  'images/detail/win-nuclear.webp',
+  'images/detail/win-psy.webp',
+  'images/home/bar-1.webp',
+  'images/home/bar-1-mask.webp',
+  'images/home/bar-2.webp',
+  'images/home/bar-2-mask.webp',
+  'images/home/bar-3.webp',
+  'images/home/bar-3-mask.webp',
+  'images/home/bar-4.webp',
+  'images/home/bar-4-mask.webp',
+  'images/home/bg.webp',
+  'images/home/bg-plain.webp',
+  'images/home/gm.webp',
+  'images/home/mid.webp',
+  'images/home/name.webp',
+  'images/home/name-cursor.webp',
   'images/icons/apple-touch-icon.png',
   'images/icons/icon-192.png',
   'images/icons/icon-512.png',
@@ -116,7 +146,8 @@ async function cacheFirst(req) {
   const hit = await cache.match(req, { ignoreSearch: true });
   if (hit) return hit;
   try {
-    const res = await fetch(req);
+    // no-cache: ask the server whether the file changed, never take the browser's short-term copy (it can be an old version)
+    const res = await fetch(req, { cache: 'no-cache' });
     if (res.ok) cache.put(req, res.clone());
     return res;
   } catch {
