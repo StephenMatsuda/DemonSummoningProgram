@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-12-02-1326';
+const VERSION = 'comp-2026-12-02-1614';
 // @version-end
 
 // @files-start
@@ -15,12 +15,20 @@ const FILES = [
   'css/app.css',
   'fonts/GildaDisplay-Regular.ttf',
   'fonts/Oranienbaum-Regular.ttf',
+  'images/affinities/drain.png',
+  'images/affinities/null.png',
+  'images/affinities/repel.png',
+  'images/affinities/resist.png',
+  'images/affinities/weak.png',
   'images/boot/emblem.png',
   'images/boot/title.png',
   'images/icons/apple-touch-icon.png',
   'images/icons/icon-192.png',
   'images/icons/icon-512.png',
   'images/icons/maskable-512.png',
+  'images/skill-types/ailment.png',
+  'images/skill-types/heal.png',
+  'images/skill-types/support.png',
   'index.html',
   'js/app.js',
   'js/apply.js',

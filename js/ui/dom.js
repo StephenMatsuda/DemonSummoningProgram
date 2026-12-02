@@ -108,10 +108,11 @@ export function skillElement(skill) {
   return m ? EL_ALIASES[m[1].toLowerCase()] : null;
 }
 
-/** A skill's name with its element's icon in front. `s` is a skill object, or a name looked up in data. Returns HTML. */
+/** A skill's name with its element's icon in front (passives get none, Pleromas too). `s` is a skill object, or a name looked up in data. Returns HTML. */
 export function skillName(s, data = null) {
   const skill = typeof s === 'string' ? (data?.skills.get(s.toLowerCase()) || { name: s }) : s;
   const name = typeof s === 'string' ? s : skill.name;
+  if (skill.kind === 'passive') return esc(name);
   return `${elIconInline(skillElement(skill))}${esc(name)}`;
 }
 
