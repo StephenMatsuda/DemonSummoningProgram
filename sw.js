@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-12-02-1832';
+const VERSION = 'comp-2026-12-02-1859';
 // @version-end
 
 // @files-start
@@ -15,6 +15,7 @@ const FILES = [
   'css/app.css',
   'fonts/GildaDisplay-Regular.ttf',
   'fonts/Oranienbaum-Regular.ttf',
+  'fonts/SourceSans3-BoldIt.ttf',
   'images/affinities/drain.png',
   'images/affinities/null.png',
   'images/affinities/repel.png',

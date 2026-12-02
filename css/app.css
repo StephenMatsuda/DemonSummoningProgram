@@ -17,6 +17,14 @@
   font-display: swap;
   unicode-range: U+0030-0039;
 }
+/* The glowing stat letters and numbers on the detail screen (Source Sans 3 Bold Italic, SIL Open Font License) */
+@font-face {
+  font-family: "DSP Title";
+  src: url("../fonts/SourceSans3-BoldIt.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
 :root {
   --bg: #0A1F18;
   --bg-deep: #061410;
@@ -173,9 +181,24 @@ input, select { font: inherit; }
 .btn.mini { min-height: 36px; padding: 0 10px; font-size: 16px; }
 .meter .btn.mini { padding: 0; }
 .num { background: none; border: none; font: 700 15px var(--mono); padding: 6px 2px; min-width: 62px; text-align: center; cursor: pointer; text-decoration: underline dotted var(--dim); text-underline-offset: 4px; }
-.pic-stats { display: grid; grid-template-columns: 110px 1fr; gap: 10px; margin-bottom: 12px; }
-.big-pic { position: relative; cursor: default; }
-.big-pic[role=button] { cursor: pointer; }
+/* Detail screen: the picture frame and the five stat boxes from the user's design (detail.js: PIECES). Each piece is
+   its beige rim over a window (.bar-win, bars.js) that shows the background through the green inside. */
+.pic-stats-art { position: relative; aspect-ratio: 1675 / 662; margin: 4px 0 14px; }
+.pic-stats-art .piece { position: absolute; display: block; }
+.pic-stats-art img.piece, .stat-piece img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pic-stats-art .bar-win { --a: .12; --tint: linear-gradient(rgba(17, 47, 39, var(--a)), rgba(17, 47, 39, var(--a))); }
+.frame-pic { -webkit-mask: url("../images/detail/frame-mask.webp") 0 0 / 100% 100% no-repeat; mask: url("../images/detail/frame-mask.webp") 0 0 / 100% 100% no-repeat; }
+.frame-pic[role=button] { cursor: pointer; }
+.frame-pic .pic.big { width: 100%; height: 100%; border-radius: 0; background: transparent; font-size: 30px; }
+.frame-pic .pic-hint { left: 14%; right: 8%; bottom: 13%; border-radius: 4px; }
+.stat-piece.on .bar-win { filter: brightness(1.5); }
+.stat-piece.on img { filter: drop-shadow(0 0 4px #00B1B1); }
+.stat-art { position: absolute; top: 34.7%; height: 52.9%; width: 10.9%; transform: translateX(-50%); padding: 0; border: 0; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: inherit; }
+.stat-art .s-label { font-size: 12px; }
+.stat-art .s-value { font-size: 20px; position: relative; }
+.stat-art.on .glow-text { text-shadow: 0 0 3px #00B1B1, 0 0 9px #00B1B1, 0 0 14px #00B1B1; }
+.glow-text { font-family: "DSP Title", sans-serif; font-weight: 700; font-style: italic; color: #fff; text-shadow: 0 0 2px #00B1B1, 0 0 6px #00B1B1; letter-spacing: .03em; line-height: 1; }
 .pic.big { width: 110px; height: 110px; border-radius: var(--radius); font-size: 30px; object-fit: cover; display: grid; }
 .pic-hint { position: absolute; left: 0; right: 0; bottom: 0; font: 10px var(--mono); text-align: center; background: rgba(0, 0, 0, .55); border-radius: 0 0 var(--radius) var(--radius); padding: 2px; }
 .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
