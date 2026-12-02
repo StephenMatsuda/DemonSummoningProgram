@@ -368,11 +368,13 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .home-lower::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--w) * 2.5); background: #0E211B; z-index: -1; pointer-events: none; }
 .home-title { display: block; width: 88%; margin: calc(var(--w) * .06) auto calc(var(--w) * .03); }
 .home-input { position: relative; width: 95.5%; align-self: center; }
-.home-input-art { display: block; width: 100%; pointer-events: none; }
-.home-input input { position: absolute; left: 13%; right: 26%; top: 21%; bottom: 10%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #0A1F18; letter-spacing: .03em; }
+.home-input-art { position: relative; display: block; width: 100%; pointer-events: none; }
+/* The name bar's green arrow is a window too. */
+.home-input .home-win { --a: .12; --mask: url(../images/home/input-mask.webp); --tint: linear-gradient(rgba(17, 58, 46, var(--a)), rgba(17, 58, 46, var(--a))); }
+.home-input input { position: absolute; z-index: 1; left: 13%; right: 26%; top: 21%; bottom: 10%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #0A1F18; letter-spacing: .03em; }
 .home-input input::placeholder { color: rgba(10, 31, 24, .5); }
 .home-input:focus-within .home-input-art { filter: brightness(1.06); }
-.home-enter { position: absolute; right: 0; top: 0; bottom: 0; width: 25%; background: transparent; border: none; padding: 0; cursor: pointer; }
+.home-enter { position: absolute; z-index: 1; right: 0; top: 0; bottom: 0; width: 25%; background: transparent; border: none; padding: 0; cursor: pointer; }
 .home-enter:active, .home-enter:focus-visible { background: radial-gradient(closest-side, rgba(216, 200, 165, .25), transparent); outline: none; }
 .home-error { padding: 8px 16px 0; }
 /* Bars keep clear of the screen edges. --a is how strong the green tint over the window is. */
