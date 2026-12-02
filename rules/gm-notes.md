@@ -2,7 +2,7 @@
 
 Nov 25, 2026 · @Hen Man
 
-GM only. Keep this doc away from players: it holds the hidden Psychic and Nuclear elements, the Madness and Cancer ailments, the campaign version of Hastur, the Psy version of Shiki-Ouji and Marie's level 25 template.
+GM only. Keep this doc away from players: it holds the hidden Psychic and Nuclear elements, the Madness and Cancer ailments, the campaign version of Hastur, the Psy version of Shiki-Ouji, the Nuclear version of Krishna and Marie's level 25 template.
 
 ## Psychic
 
@@ -64,7 +64,7 @@ Madness is a hidden ailment that only Psy sources inflict. It hurts every turn a
 
 ## Cancer
 
-Cancer is a hidden ailment that only Nuclear sources inflict, so far only Marie's Fat Man. It wears down every buff and burns a little each turn, and nothing cures it.
+Cancer is a hidden ailment that only Nuclear sources inflict, so far Marie's Fat Man and Krishna's Nuclear technicals. It wears down every buff and burns a little each turn, and nothing cures it.
 
 | Part | Effect |
 | --- | --- |
@@ -122,6 +122,26 @@ Shiki-Ouji is a level 10 Psy caster that seals and debuffs. It's built from its 
 **Skills by level:** **10** Psi\*, Mudo, Makajama, Mapsi\* · **11** Psio\* · **12** Mamudo\* · **13** Psy Pleroma\* · **14** Mapsio\* · **15** Mudoon\* · **16** Pulinpa\* · **17** Concentrate\* · **18** Resist Psy\* · **19** Psiodyne\* · **20** Makajamaon\* · **21** Mamudoon\* · **22** Tentarafoo\* · **23** Mapsiodyne\* · **24** High Psy Pleroma\* · **25** Mind Stremma\* · **26** Null Psy\* · **27** Psycho Force\* · **28** Mudobarion\*
 
 Mudo and Makajama come from its SMT V list. Psi and Mapsi take the place of its Hama and Mahama. Skills marked \* are extras, as on the Demons tab. It has no Madness skill, so Madness still comes only from Hastur.
+
+## Krishna, Nuclear version
+
+Krishna is a level 10 Elec, Force and Nuclear caster whose Nuclear technicals spread Cancer. He isn't in SMT V, so his card comes from SMT IV Apocalypse (race, affinities, Ziodyne and Zandyne) with stats split like his SMT if... card. Players only meet him as an enemy until the GM lets them recruit him. Having him unlocks Nuclear for the account.
+
+| Field | Value |
+| --- | --- |
+| Race / level | Deity / 10 |
+| Stats | St 9 · Vi 5 · Ma 7 · Ag 4 · Lu 7, total 32, split like his SMT if... stats |
+| HP / MP / Evasion | 65 / 39 / 9 |
+| Growth (d20) | St 1–6 · Vi 7–9 · Ma 10–14 · Ag 15–16 · Lu 17–20 |
+| Affinities | Resist Light · Weak Dark |
+| Basic attack | Bludgeon, 1d6 + St, Melee |
+| Personality | Proud (placeholder) |
+
+**Innate – Salvation's Flute (homebrew):** your Nuclear hits that deal the extra damage on a Burning, Shocked or Frozen target also inflict Cancer, medium chance. Your other technicals don't.
+
+**Skills by level:** **10** Ziodyne, Zandyne, Frei\*, Mafrei\* · **11** Freila\* · **12** Nuclear Pleroma\* · **13** Mafreila\* · **14** Nuclear Wall\* · **15** Resist Nuclear\* · **16** Nuclear Break\* · **17** Concentrate\* · **18** Freidyne\* · **19** Null Nuclear\* · **20** Mafreidyne\* · **21** High Nuclear Pleroma\* · **22** Atomic Flare\* · **23** Drain Nuclear\* · **24** Cosmic Flare\*
+
+Ziodyne and Zandyne come from his SMT IV Apocalypse list. The rest of that list (Venomous Raga, Dream Raga, Moxagita, Combat Tara) has no version here yet. Skills marked \* are extras, as on the Demons tab.
 
 ## Marie, named template (level 25)
 

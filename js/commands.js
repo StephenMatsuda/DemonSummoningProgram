@@ -249,7 +249,12 @@ export function unlockFor(account, { demon = null, skills = [] }, data) {
   if (demon) {
     for (const e of HIDDEN_ELEMENTS) if ((demon.baseAffinities || {})[e]) mention.add(e);
     const card = data.demons.get((demon.demon || demon.name).toLowerCase());
-    if (card?.gmOnly) mention.add('Psy');
+    // A GM-only demon unlocks the hidden elements of its whole card, even before it learns them
+    // (Hastur and Shiki-Ouji: Psy; Krishna: Nuclear).
+    if (card?.gmOnly) {
+      for (const e of HIDDEN_ELEMENTS) if ((card.affinities || {})[e]) mention.add(e);
+      skills = [...skills, ...card.skillsByLevel.map(x => x.skill)];
+    }
     skills = [...skills, ...demon.skills];
   }
   for (const n of skills) { const s = data.skills.get(n.toLowerCase()); if (s && HIDDEN_ELEMENTS.includes(s.element)) mention.add(s.element); }

@@ -149,6 +149,8 @@ export function parseAffinities(text, kind = 'element') {
     const m = /^(Weak|Resist|Null|Repel|Drain)\b(?:\s+to)?\s*(.*)$/i.exec(words);
     let list;
     if (m) { current = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(); list = m[2]; } else list = words;
+    // "Psy neutral" on its own names no affinity (it used to inherit the Weak before it)
+    if (!m && /\bneutral\b/i.test(words)) continue;
     if (!current) continue;
     for (let item of splitList(list.replace(/,?\s*which.*$/i, '').replace(/\bonly\b.*$/i, ''))) {
       item = item.replace(/\bneutral\b/i, '').trim();
