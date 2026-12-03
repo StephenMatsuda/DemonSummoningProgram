@@ -112,7 +112,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       const v = c.buffs[k] || 0;
       items.push({ key: `buff:${k}`, active: v !== 0, name: k === 'Accuracy' ? 'Accuracy and Evasion' : k, info: cond(k), html: `<div class="cond buff ${v > 0 ? 'up lit' : v < 0 ? 'down lit' : ''}">
         <span class="cname">${k === 'Accuracy' ? 'Acc/Eva' : k}</span><b>${v > 0 ? '+' : ''}${v}</b>
-        <span class="steppers"><button data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>` });
+        <span class="steppers"><button class="art-btn b2" data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button class="art-btn b3" data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>` });
     }
     const ailmentList = [...AILMENTS, ...Object.keys(HIDDEN_AILMENT_ELEMENT).filter(a => hidden.includes(HIDDEN_AILMENT_ELEMENT[a]))];
     for (const a of ailmentList) { const on = c.ailments.includes(a); items.push({ key: `ail:${a}`, active: on, name: a, info: cond(a), ailment: true, html: `<button class="cond ${on ? 'on ail lit' : ''}" data-act="ail" data-a="${a}">${a}</button>` }); }

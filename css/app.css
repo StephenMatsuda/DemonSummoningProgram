@@ -277,7 +277,7 @@ input, select { font: inherit; }
 .cond.buff.down { border-color: var(--warn); }
 .cname { font-size: 11px; color: var(--dim); }
 .steppers { display: flex; gap: 4px; }
-.steppers button { width: 34px; height: 28px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; }
+.steppers .art-btn { width: 38px; } /* the stone − and + (images/ui/minus, plus) */
 
 /* ---------- skill panel ---------- */
 .skill-panel { margin-top: 14px; border-color: var(--accent); }
