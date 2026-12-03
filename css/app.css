@@ -476,7 +476,7 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 .note-item b { font: 600 15px var(--sans); }
 .notes .note-title { font: 600 17px var(--sans); margin-bottom: 10px; }
 .notes .note-text { display: block; min-height: calc(100vh - 190px); resize: vertical; font: 16px/1.5 var(--sans); white-space: pre-wrap; }
-.notes-fab .fab-icon { font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-variant-emoji: text; color: #D8C9A5; }
+.notes-fab .fab-icon { transform: translate(2px, -3px); font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-variant-emoji: text; color: #D8C9A5; }
 /* Bag screen: the Macca bar (images/ui/macca.webp, 1059×214). The label's inside is a window to the background;
    the player types their Macca into the black field, right of the Macca sign (field: 367–1022 × 34–184). */
 .macca-bar { position: relative; display: block; width: 100%; aspect-ratio: 1059 / 214; margin: 0 0 12px; --a: .12; --tint: linear-gradient(rgba(17, 47, 39, var(--a)), rgba(17, 47, 39, var(--a))); }
