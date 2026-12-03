@@ -43,7 +43,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         <div class="topbar">
           <button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button>
           <h1>${c.name} <span class="dim">Lv ${c.level}</span></h1>
-          <button class="art-btn rest" data-act="rest" aria-label="Rest"></button>
+          <button class="btn" data-act="rest">Rest</button>
         </div>
         ${c.down ? raw(`<div class="down-banner art-panel p3">${PANEL_WIN}${isChar ? 'DYING: an ally must revive you before the end of the next enemy round.' : 'KNOCKED OUT: switch in someone else. A rest or a revive brings it back.'}</div>`) : ''}
 

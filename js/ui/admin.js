@@ -46,7 +46,7 @@ export function showAdmin({ data, adminCode, onExit }) {
   const render = () => {
     mount(html`
       <div class="screen admin">
-        <div class="topbar"><button class="btn icon-btn ghost" data-act="exit" aria-label="Exit">‹</button><h1>GM</h1><button class="btn" data-act="refresh">Refresh</button></div>
+        <div class="topbar"><h1>GM</h1><button class="btn" data-act="refresh">Refresh</button><button class="btn ghost" data-act="exit">Exit</button></div>
         ${view.loading ? raw('<div class="note">Loading the mailbox…</div>') : ''}
         <div class="col">${raw(view.players.map(file).join('') || (view.loading ? '' : '<div class="note">No players have synced yet.</div>'))}</div>
         ${view.editor ? raw(editorHtml()) : ''}
