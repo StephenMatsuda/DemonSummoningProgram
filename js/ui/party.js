@@ -4,7 +4,7 @@
 import { mount, html, raw, esc, demonPic, characterPic } from './dom.js';
 import { maxHp, maxMp, bagLabel } from '../model.js';
 
-export function showParty({ account, data, onOpen, onBag, onField, onLogout, onLevelUp, onOffer, onFusion }) {
+export function showParty({ account, data, onOpen, onBag, onField, onLogout, onLevelUp, onOffer, onFusion, onNotes }) {
   const c = account.character;
   const card = (x, isChar) => {
     const hpMax = maxHp(x, data), mpMax = maxMp(x, data);
@@ -49,6 +49,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
       </div>
       <div class="label" style="margin-bottom:8px">Demons</div>
       <div class="slots">${raw(slots)}</div>
+      <button class="art-btn b3 notes-fab" data-act="notes" aria-label="Notes"><span class="fab-icon">✎&#xFE0E;</span></button>
     </div>`, {
     open: el => onOpen(el.dataset.id),
     field: (el, e) => { e.stopPropagation(); onField(el.dataset.id); },
@@ -57,6 +58,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
     levelup: () => onLevelUp(),
     offer: () => onOffer(),
     fusion: () => onFusion(),
+    notes: () => onNotes(),
   });
 }
 

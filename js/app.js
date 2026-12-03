@@ -14,6 +14,7 @@ import { showBag } from './ui/bag.js';
 import { showLevelUp } from './ui/levelup.js';
 import { showOffer } from './ui/offers.js';
 import { showFusion } from './ui/fusion.js';
+import { showNotes } from './ui/notes.js';
 import { showAdmin } from './ui/admin.js';
 import { startSync, stopSync } from './sync.js';
 import { checkAdmin, mailboxReady } from './mailbox.js';
@@ -105,6 +106,7 @@ function party() {
     onLevelUp: () => { app.screen = 'levelup'; showLevelUp({ account: app.account, data: app.data, save, onDone: party }); },
     onOffer: () => { app.screen = 'offer'; showOffer({ account: app.account, data: app.data, save, onDone: party }); },
     onFusion: () => { app.screen = 'fusion'; showFusion({ account: app.account, data: app.data, save, onDone: party }); },
+    onNotes: () => { app.screen = 'notes'; showNotes({ name: app.account.name, onBack: party }); },
   });
 }
 

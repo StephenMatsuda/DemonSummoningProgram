@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-12-03-0813';
+const VERSION = 'comp-2026-12-03-0826';
 // @version-end
 
 // @files-start
@@ -83,6 +83,7 @@ const FILES = [
   'js/levelup.js',
   'js/mailbox.js',
   'js/model.js',
+  'js/notes.js',
   'js/rules/check.js',
   'js/rules/constants.js',
   'js/rules/markdown.js',
@@ -100,6 +101,7 @@ const FILES = [
   'js/ui/fusion.js',
   'js/ui/levelup.js',
   'js/ui/login.js',
+  'js/ui/notes.js',
   'js/ui/offers.js',
   'js/ui/party.js',
   'js/ui/skillpanel.js',
