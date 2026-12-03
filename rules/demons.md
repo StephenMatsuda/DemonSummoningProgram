@@ -111,8 +111,8 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Pandemonic Feast (homebrew) | Mermaid, Yakshini, Cherub | While on the field, every multi-hit skill on your side steps its dice up 1 |
 | Virus Carrier (homebrew) | Halphas | When one of your ailment rolls lands, you get back the MP that skill cost |
 | Forgotten Snake (homebrew) | Zhu Tun She | Your attacks always crit against a target that is Asleep or has Mirage, magic included |
-| Absolute Wicker (homebrew) | Daemon | Each time you use a physical skill, you may make it a Dark skill instead. It then counts as Dark in every way: Dark affinity, Dark Block and Makarakarn, Dark Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
-| Absolute Purity (homebrew) | Unicorn | Each time you use a physical skill, you may make it a Light skill instead. It then counts as Light in every way: Light affinity, Light Block and Makarakarn, Light Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
+| Absolute Wicker (homebrew) | Daemon | Each time you use a physical skill, you may make it a Dark skill instead. It then counts as Dark in every way: Dark affinity, Dark Block and Tetrakarn, Dark Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
+| Absolute Purity (homebrew) | Unicorn | Each time you use a physical skill, you may make it a Light skill instead. It then counts as Light in every way: Light affinity, Light Block and Tetrakarn, Light Pleroma, Concentrate instead of Charge, and the instakill rule. It keeps the skill's dice + St, reach and hits, so it can still crit |
 | Helmsman | Turdak | When the next player in seat order attacks while they have Mirage, roll a d20: on 16+ Mirage's −5 doesn't apply to that attack |
 | Lightning Speed | Hayataro | While your Accuracy and Evasion are raised (+1 stage or more), your attacks get +1 crit range |
 

@@ -314,7 +314,7 @@ function resultHtml(r) {
   if (r.damage) parts.push(`<div class="big">${r.damage.total}<small> ${colorElements(r.damage.element || '')} damage${r.damage.affinity && r.damage.affinity !== 'Neutral' ? ` (${esc(r.damage.affinity)})` : ''}</small></div>`);
   else if (r.hits.length && r.hits.every(h => h.hit === false)) parts.push('<div class="big">Miss</div>');
   if (r.heal) parts.push(`<div class="big">${r.heal.full ? 'Full' : r.heal.total}<small> HP healed</small></div>`);
-  if (r.lines.length) parts.push(`<div class="breakdown">${r.lines.map(l => `<div><span>${colorElements(l.label)}</span><b>${colorElements(String(l.value))}</b></div>`).join('')}</div>`);
+  if (r.lines.length) parts.push(`<div class="breakdown">${r.lines.map(l => `<div><span>${colorElements(l.label, { keepNames: true })}</span><b>${colorElements(String(l.value))}</b></div>`).join('')}</div>`);
   for (const a of r.ailments) {
     const verdict = a.landed === true ? 'lands' : a.landed === false ? "doesn't land" : 'compare';
     parts.push(`<div class="ailment-line"><b>${esc(a.ailment)}</b>${a.picked ? ` (d6 ${a.picked})` : ''}: ${a.natural != null ? `d20 ${a.natural} → ${a.total}${a.vs != null ? ` vs ${a.vs}` : ' vs 10 + target Lu'}` : ''} <b>${verdict}</b>${a.why ? ` <span class="dim">${esc(a.why)}</span>` : ''}${a.dot && a.landed !== false ? `<div class="dim small">${esc(a.dot)}</div>` : ''}</div>`);

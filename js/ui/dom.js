@@ -85,14 +85,17 @@ export function elIconInline(element) {
   return `<img class="el-inline" src="images/elements/${element.toLowerCase()}.png" alt="" onerror="this.remove()">`;
 }
 
-/** Escapes the text and colours every element word in it, in that element's colour. Returns HTML. */
-export function colorElements(text) {
+/**
+ * Escapes the text and colours every element word in it, in that element's colour. Returns HTML.
+ * Damage types are written in capitals, also where a description mentions a skill ("DARK Pleroma"). With
+ * keepNames (a line that is itself a skill's name, like the roll breakdown's "Fire Pleroma"), the name stays as written.
+ */
+export function colorElements(text, { keepNames = false } = {}) {
   return esc(text).replace(EL_RE, (w, _g, at, all) => {
     const after = all.slice(at + w.length), before = all.slice(Math.max(0, at - 9), at);
     // Not a damage type: "friendly fire", "Light Life Aid", "Light Mana Aid"
     if (/friendly\s$/i.test(before) || (/^light$/i.test(w) && /^\s+(Life|Mana)\s+Aid/i.test(after))) return w;
-    // Damage types are written in capitals, except inside a skill name ("Fire Breath", "Dark Pleroma")
-    const inName = /^\s+(Breath|Pleroma|Block|Break|Wall|Boost|Dracostrike|Raptorstrike|Shard|Gale|Age|Reign)\b/.test(after) || /\b(Resist|Null|Repel|Drain|High)\s$/.test(before);
+    const inName = keepNames && (/^\s+(Breath|Pleroma|Block|Break|Wall|Boost|Dracostrike|Raptorstrike|Shard|Gale|Age|Reign)\b/.test(after) || /\b(Resist|Null|Repel|Drain|High)\s$/.test(before));
     const shown = inName ? w : (EL_ALIASES[w.toLowerCase()] === 'Elec' && /^electric$/i.test(w) ? 'ELECTRIC' : w.toUpperCase());
     return `<span class="el-word el-${EL_ALIASES[w.toLowerCase()].toLowerCase()}">${shown}</span>`;
   });
