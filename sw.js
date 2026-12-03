@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-12-03-0801';
+const VERSION = 'comp-2026-12-03-0808';
 // @version-end
 
 // @files-start
@@ -170,7 +170,7 @@ async function pictures(req) {
   const hit = await cache.match(req);
   if (hit) return hit;
   try {
-    const res = await fetch(req);
+    const res = await fetch(req, { cache: 'no-cache' }); // never the browser's short-term copy (a replaced icon would stay old)
     if (res.ok) cache.put(req, res.clone()); // missing pictures (404) aren't stored, so added ones show up later
     return res;
   } catch {
