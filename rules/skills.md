@@ -301,15 +301,15 @@ Passives use a skill slot and are always on, and a higher tier replaces a lower 
 
 ### Boosts
 
-Pleroma adds a share of the dice rolled instead of changing die size. That way it stacks cleanly with buffs and treats multi-hits the same as single hits.
+Pleroma adds a share of the damage dice's highest possible roll instead of changing die size, worked out after any change to die size: 2d8 can roll 16, so Pleroma adds +4 and High Pleroma +8. Every hit adds it, and a crit or weakness that rolls the dice again adds it again. That way it stacks cleanly with buffs and treats multi-hits the same as single hits.
 
 | Skill | Effect | Tier |
 | --- | --- | --- |
-| \[Element\] Pleroma | Adds ¼ of all the damage dice the skill rolled, all hits together, rounded down. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty | 2 |
-| High \[Element\] Pleroma | Adds ½ of all the damage dice the skill rolled, all hits together, rounded down. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty | 3 |
-| Phys Pleroma | Adds ¼ of all the damage dice a Slash, Thrust or Bludgeon skill rolled, all hits together, rounded down. Replaces Slash, Thrust and Bludgeon Pleroma | 3 |
-| High Phys Pleroma | Adds ½ of all the damage dice a Slash, Thrust or Bludgeon skill rolled, all hits together, rounded down. Replaces High Slash, Thrust and Bludgeon Pleroma | 4 |
-| Heal Pleroma / High Heal Pleroma | Adds ¼ or ½ of the healing dice, rounded down | 2 / 3 |
+| \[Element\] Pleroma | Each hit adds ¼ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty | 2 |
+| High \[Element\] Pleroma | Each hit adds ½ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty | 3 |
+| Phys Pleroma | Each hit of a Slash, Thrust or Bludgeon skill adds ¼ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Replaces Slash, Thrust and Bludgeon Pleroma | 3 |
+| High Phys Pleroma | Each hit of a Slash, Thrust or Bludgeon skill adds ½ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Replaces High Slash, Thrust and Bludgeon Pleroma | 4 |
+| Heal Pleroma / High Heal Pleroma | Adds ¼ or ½ of the healing dice's highest possible roll, rounded down, once for every time the dice are rolled | 2 / 3 |
 | Bloody Glee | +1 crit range | 2 |
 | Murderous Glee | +2 crit range | 3 |
 | Critical Zealot | Crits roll the dice three times (four on a weakness), but hits that don't crit use dice one size smaller | 3 |

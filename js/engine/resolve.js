@@ -70,16 +70,15 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (h.full) { out.heal = { full: true }; line('Heal', 'Heals to full HP', 'full'); return finish(out, mode); }
     const rolls = attacker.ongoing?.hygeianCup ? 2 : 1;
     const dice = ladderDice(h.count, h.size, 0);
-    out.reference.push(`Heal: ${diceText(dice)}${rolls > 1 ? ', rolled twice (Hygeian Cup),' : ''} + ${attacker.stats.Ma} (Ma). Healing never misses and never crits.`);
-    { const pl = bestPleroma(active); if (pl) out.reference.push(`Then: ${pl.label} adds ${pl.pleroma === 0.5 ? 'half' : 'a quarter'} of the dice rolled, rounded down.`); }
+    const hpl = bestPleroma(active);
+    out.reference.push(`Heal: ${diceText(dice)}${rolls > 1 ? ', rolled twice (Hygeian Cup),' : ''} + ${attacker.stats.Ma} (Ma)${hpl ? ` + ${pleromaAdd(hpl, dice, rolls)} (${hpl.source})` : ''}. Healing never misses and never crits.`);
     if (mode === 'plan') return finish(out, mode);
     let diceTotal = 0; const rolled = [];
     for (let r = 0; r < rolls; r++) { const x = rollList(dice); diceTotal += x.total; rolled.push(...x.rolls); }
     line('Heal', `${diceText(dice)}${rolls > 1 ? ' ×2 (Hygeian Cup)' : ''}`, diceTotal);
     line('Heal', 'Ma', attacker.stats.Ma);
     let total = diceTotal + attacker.stats.Ma;
-    const pl = bestPleroma(active);
-    if (pl) { const add = Math.floor(diceTotal * pl.pleroma); total += add; line('Heal', pl.label, add); }
+    if (hpl) { const add = pleromaAdd(hpl, dice, rolls); total += add; line('Heal', hpl.label, add); }
     out.heal = { total, dice: rolled };
     if (rolls > 1) out.post.push({ clear: 'hygeianCup' });
     return finish(out, mode);
@@ -196,6 +195,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     // 2. To hit
     const hitWhy = hitParts.map((p, i) => (i === 0 ? `${p.label} ${p.value}` : `${p.label} ${sign(p.value)}`)).join(', ');
     ref.push(`To hit${multi ? ', for each hit' : ''}: d20 + ${hitBonus} (${hitWhy}) against ${evasion != null ? `Evasion ${evasion}` : `${foe}'s Evasion (5 + its Ag)`}.${evasion != null ? odds(evasion - hitBonus, canCrit || instakill ? critFrom : null) : ''}`);
+    // Pleroma: a share of the dice's highest possible roll, once per roll of the dice, on every hit (3 Dec)
+    const pl = bestPleroma(active);
     // 3. Crit range
     const range = critFrom === 20 ? 'a 20' : `${critFrom}–20`;
     const critWhy = critParts.length ? ` (${critParts.map(p => `${p.label} +${p.value}`).join(', ')})` : '';
@@ -203,7 +204,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const n = critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active);
       const nWeak = ctx.weak ? null : critRollCount(baseRolls + 1, true, critRollsMod, zealot, active);
       const zealotDice = diceText(diceCrit) !== diceText(diceNormal) ? ` ${diceText(diceCrit)}` : '';
-      ref.push(`Crit on ${range}${critWhy}: ${critAlways ? 'this skill always crits. A crit' : 'the hit always lands and'} rolls its damage dice${zealotDice} ${times(n)}${nWeak ? ` (${times(nWeak)} on a weakness)` : ''}.${instakill ? ' On a weakness it also kills outright.' : ''}`);
+      const critPl = pl ? ` ${pl.source} then adds +${pleromaAdd(pl, diceCrit, n)}${nWeak ? ` (+${pleromaAdd(pl, diceCrit, nWeak)} on a weakness)` : ''}.` : '';
+      ref.push(`Crit on ${range}${critWhy}: ${critAlways ? 'this skill always crits. A crit' : 'the hit always lands and'} rolls its damage dice${zealotDice} ${times(n)}${nWeak ? ` (${times(nWeak)} on a weakness)` : ''}.${critPl}${instakill ? ' On a weakness it also kills outright.' : ''}`);
     } else if (instakill) {
       ref.push(`On ${range}${critWhy}: the hit always lands, and on a weakness it kills outright. This skill can't crit.`);
     } else ref.push("This skill can't crit.");
@@ -213,10 +215,10 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     const ladder = steps ? ` ${stepWhy} turns the base ${count}d${size} into ${now}.` : '';
     const rollWhy = [ctx.weak ? 'weakness' : '', ...extraRollParts.map(p => p.label)].filter(Boolean).join(', ');
     const rolled = baseRolls > 1 ? ` (roll the ${now} ${times(baseRolls)}: ${rollWhy})` : '';
-    ref.push(`Damage${multi ? ', for each hit that lands' : ''}: ${now}${rolled} + ${statValue} (${statName}).${ladder}`);
-    const pl = bestPleroma(active);
+    const plWhy = pl ? ` + ${pleromaAdd(pl, diceNormal, baseRolls)} (${pl.source}: ${pl.pleroma === 0.5 ? 'half' : 'a quarter'} of the ${now}'s highest roll${baseRolls > 1 ? `, ${times(baseRolls)}` : ''})` : '';
+    ref.push(`Damage${multi ? ', for each hit that lands' : ''}: ${now}${rolled} + ${statValue} (${statName})${plWhy}.${ladder}`);
     const charge = (stStrike && attacker.ongoing?.charge) ? 'Charge' : !stStrike && attacker.ongoing?.concentrate ? 'Concentrate' : null;
-    const extrasLine = [pl ? `${pl.label} adds ${pl.pleroma === 0.5 ? 'half' : 'a quarter'} of the dice rolled, rounded down` : '', charge ? `${charge} doubles the total` : '', ...active.filter(m => m.double).map(m => `${m.source} doubles the total`)].filter(Boolean);
+    const extrasLine = [charge ? `${charge} doubles the total` : '', ...active.filter(m => m.double).map(m => `${m.source} doubles the total`)].filter(Boolean);
     if (extrasLine.length) ref.push(`Then: ${extrasLine.join('; ')}.`);
     // 5. Ailments and kill rolls
     const secs = [...extras.secondary];
@@ -241,7 +243,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   // ---------- roll ----------
   const hitsRoll = rollHits(hitsInfo);
   if (hitsRoll.roll != null) line('Hits', `${hitsInfo.text} (rolled ${hitsRoll.roll})`, hitsRoll.count);
-  let diceSum = 0, anyHit = false, anyCrit = false, killed = false;
+  let diceSum = 0, anyHit = false, anyCrit = false, killed = false, pleromaSum = 0;
+  const plHit = bestPleroma(active);
   const sleeping = target.ailments.includes('Sleep');
   for (let i = 0; i < hitsRoll.count; i++) {
     const nat = d20();
@@ -259,6 +262,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const rolls = crit ? critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active) : baseRolls;
       const dice = crit ? diceCrit : diceNormal;
       for (let r = 0; r < rolls; r++) { const x = rollList(dice); h.dice.push(...x.rolls); diceSum += x.total; }
+      if (plHit) { h.pleroma = pleromaAdd(plHit, dice, rolls); pleromaSum += h.pleroma; }
       h.diceText = `${diceText(dice)}${rolls > 1 ? ` ×${rolls}` : ''}`;
       h.diceTotal = h.dice.reduce((s, r) => s + r.value, 0);
     }
@@ -278,8 +282,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     line('Damage', landed > 1 ? `${statName} ×${landed} hits` : statName, statTotal);
     if (qi) line('Damage', `${qi.source}: at range, hits ${hitAs} affinity`, '');
     let total = diceSum + statTotal;
-    const pl = bestPleroma(active);
-    if (pl) { const add = Math.floor(diceSum * pl.pleroma); total += add; line('Damage', pl.label, add); }
+    if (plHit) { total += pleromaSum; line('Damage', landed > 1 ? `${plHit.label}, all hits` : plHit.label, pleromaSum); }
     const charge = (stStrike && attacker.ongoing?.charge) ? 'Charge' : !stStrike && attacker.ongoing?.concentrate ? 'Concentrate' : null;
     // Every doubler doubles again: Charge plus Fickle Personality is ×4.
     const doublers = [...(charge ? [charge] : []), ...active.filter(m => m.double).map(m => m.source)];
@@ -360,6 +363,15 @@ function critRollCount(base, weak, critRollsMod, zealot, active) {
   if (zealot || critRollsMod) n += base - 1 - (weak ? 1 : 0); // keep extra rolls from the target's ailments
   for (const m of active) if (m.extraRollsOnCrit) n += m.extraRollsOnCrit;
   return n;
+}
+
+/**
+ * What a Pleroma adds to one hit (or one heal): its share (¼, High ½) of the dice's highest possible roll, after any
+ * change to die size, once for every time the dice are rolled (a crit or weakness rolling them again counts again),
+ * rounded down. 2d8 → highest 16 → Pleroma +4. `dice` is a list of die sizes (ladderDice).
+ */
+function pleromaAdd(pl, dice, rolls = 1) {
+  return Math.floor(pl.pleroma * dice.reduce((s, d) => s + d, 0) * rolls);
 }
 
 function bestPleroma(active) {

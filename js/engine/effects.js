@@ -99,7 +99,7 @@ export function passiveEffects(skill) {
   let m;
   if ((m = /^(High )?(\w+) Pleroma$/.exec(name))) {
     const frac = m[1] ? 0.5 : 0.25;
-    const label = `${name} (+${m[1] ? '½' : '¼'} of the dice)`;
+    const label = `${name} (+${m[1] ? '½' : '¼'} of the dice's highest roll)`;
     if (/^heal$/i.test(m[2])) out.mods.push({ source: name, label, pleroma: frac, when: ctx => ctx.heal });
     else {
       const els = coveredElements(m[2]);

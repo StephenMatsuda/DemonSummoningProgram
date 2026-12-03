@@ -129,7 +129,7 @@ function passiveSummary(s) {
   const p = passiveEffects(s);
   const name = s.name;
   let m;
-  if ((m = /^(High )?(\w+) Pleroma$/.exec(name))) return `Adds ${m[1] ? 'half' : 'a quarter'} of the dice to ${m[2] === 'Heal' ? 'healing' : m[2] === 'Phys' ? 'physical damage (slash, thrust and bludgeon)' : `${m[2].toLowerCase()} damage`}.`;
+  if ((m = /^(High )?(\w+) Pleroma$/.exec(name))) return `Adds ${m[1] ? 'half' : 'a quarter'} of the dice's highest roll to ${m[2] === 'Heal' ? 'healing' : m[2] === 'Phys' ? 'physical damage (slash, thrust and bludgeon)' : `${m[2].toLowerCase()} damage`}.`;
   if (p.stats.hpPerLevel) return `Max HP + ${p.stats.hpPerLevel === 1 ? '' : `${p.stats.hpPerLevel} × `}your level.`;
   if (p.stats.mpPerLevel) return `Max MP + ${p.stats.mpPerLevel === 1 ? '' : `${p.stats.mpPerLevel} × `}your level.`;
   if (p.stats.poisonSteps) return `Your poison dice are ${p.stats.poisonSteps} size${p.stats.poisonSteps > 1 ? 's' : ''} bigger.`;

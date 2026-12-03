@@ -95,7 +95,7 @@ Hastur is a level 28 Psy caster who spreads Madness, both when he attacks and wh
 | Mapsiodyne | Psy, 4d6 + Ma to all foes inside | Circle, radius 3 | 15 |
 | Debilitate | Attack, Defense and Accuracy/Evasion each −1 stage on 1 foe | Any target | 15 |
 | Fogna | Mirage (−5 to attack rolls) on all foes inside | Circle, radius 2 | 4 |
-| High Psy Pleroma | Adds ½ of the Psy damage dice rolled, all hits together, rounded down | Passive | – |
+| High Psy Pleroma | Each hit adds ½ of its Psy damage dice's highest possible roll, rounded down, once for every time the dice are rolled | Passive | – |
 | Meditation | Almighty, 1d6 + Ma, drained as both HP and MP | Ranged | 2 |
 | Drain Psy | Gives him Drain Psy | Passive | – |
 | Concentrate | His next magic attack deals double damage | Self | 5 |
