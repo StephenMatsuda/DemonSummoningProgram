@@ -117,10 +117,10 @@ export function showCreate({ name, data, onDone, onBack }) {
             <b id="cc-${s}">${state.stats[s]}</b></div>`).join(''))}</div>
         <div class="note" style="margin-top:10px">Every stat starts at 1. Add 8 points, with no stat above 5.</div>`;
       case 3: return html`
-        <div class="aff-pick"><img class="aff-sym" src="images/affinities/weak.png" alt="Weakness"><span class="label">pick 1</span></div>
-        <div class="chips" style="margin:8px 0 16px">${raw(BAR_ELEMENTS.map(e => `<button class="chip weak ${state.weak === e ? 'on' : ''}" data-act="weak" data-e="${e}" ${state.resists.includes(e) ? 'disabled' : ''}>${e.toUpperCase()}</button>`).join(''))}</div>
-        <div class="aff-pick"><img class="aff-sym" src="images/affinities/resist.png" alt="Resists"><span class="label">pick 2</span></div>
-        <div class="chips" style="margin-top:8px">${raw(BAR_ELEMENTS.map(e => `<button class="chip ${state.resists.includes(e) ? 'on' : ''}" data-act="resist" data-e="${e}" ${state.weak === e ? 'disabled' : ''}>${e.toUpperCase()}</button>`).join(''))}</div>`;
+        <div class="label">Weakness (pick 1)</div>
+        <div class="chips" style="margin:8px 0 16px">${raw(BAR_ELEMENTS.map(e => `<button class="chip weak ${state.weak === e ? 'on' : ''}" data-act="weak" data-e="${e}" ${state.resists.includes(e) ? 'disabled' : ''}>${elIconInline(e)}${e.toUpperCase()}</button>`).join(''))}</div>
+        <div class="label">Resists (pick 2)</div>
+        <div class="chips" style="margin-top:8px">${raw(BAR_ELEMENTS.map(e => `<button class="chip ${state.resists.includes(e) ? 'on' : ''}" data-act="resist" data-e="${e}" ${state.weak === e ? 'disabled' : ''}>${elIconInline(e)}${e.toUpperCase()}</button>`).join(''))}</div>`;
       case 4: return html`
         <div class="label">Basic attack (pick 1)</div>
         <div class="note">Your basic attack costs nothing. The GM and some skills can give you other types later.</div>

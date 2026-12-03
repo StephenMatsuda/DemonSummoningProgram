@@ -485,6 +485,3 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 .macca-bar input { position: absolute; left: 46%; right: 4.5%; top: 18%; bottom: 17%; width: auto; min-width: 0; background: transparent; border: none; outline: none; padding: 0 6px; text-align: right;
   font: 700 22px var(--mono); color: #E8FFFF; text-shadow: 0 0 6px rgba(0, 178, 178, .9); caret-color: #00B2B2; }
 .list > .panel-closer { margin-top: -4px; } /* bars.js loopPanels: evens out the gap above panel 2 */
-/* Character creation, affinities step: the user's Weak / Resist symbols head the two choices */
-.aff-pick { display: flex; align-items: flex-end; gap: 10px; }
-.aff-pick .aff-sym { height: 58px; width: auto; }
