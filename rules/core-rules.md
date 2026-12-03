@@ -29,7 +29,7 @@ Every roll is d20 + one stat against a target number (TN). Meet or beat it to su
 | Physical attack | d20 + Ag + skill accuracy | Target's Evasion: 5 + Ag |
 | Magic attack | d20 + Ag + skill accuracy | Target's Evasion: 5 + Ag |
 | Ailment | d20 + Lu + skill bonus | 10 + target's Lu |
-| Out-of-combat check | d20 + relevant stat | 10 easy · 15 hard · 20 very hard · 25 heroic |
+| Out-of-combat check | d20 + relevant stat | Set by the GM, from 5 to 40 |
 
 - **Critical:** a St-based attack crits on a natural 20: basic attacks, physical skills, and St-based elemental skills such as Raptorstrikes and Dracostrikes. For every 3 points of Lu you have over the target, the range widens by 1 (outlucking it by 6 crits on 18–20). Ma-based skills never crit on their own, only through effects such as Omagatoki: Critical or innates like Speed Star.
 - **Sure hits:** there are no automatic misses: a natural 1 still hits if the total reaches the target number. A d20 in your crit range always hits, whatever the total. The same goes for a Light or Dark skill whose d20 lands in your crit range. At equal Ag an attack hits 80% of the time, so misses stay rare unless Sukukaja or Sukunda gets stacked.
@@ -64,6 +64,25 @@ Only skills add to checks. All their bonuses stack. Affinities from a demon card
 | Resist Burn / Shock / Freeze | +5 to Vi checks against heat / electric shocks / cold |
 | Resist Elemental / Mental / Detrimental | The bonuses of the three ailments it covers, added together (Resist Mental: +5 to all Vi checks and +10 to negotiation checks) |
 | Null, Repel or Drain of any of the above (Null Charm included) | +10 to the same checks instead of +5 |
+| Pleromas | +5 to Ma checks about that element or type, High Pleromas +10. Phys Pleroma covers Slash, Thrust and Bludgeon. Heal Pleroma / High: +5 / +10 to Ma checks about medicine |
+| Auto-Tarukaja / Rakukaja / Sukukaja | +1 to St / Vi / Ag checks. Auto-Mataru / Maraku / Masuku: +2 |
+| Auto-Tarunda, Auto-Rakunda, Auto-Sukunda | +2 each to Ma checks to intimidate someone |
+| Light Life Aid, Light Mana Aid, Life Aid, Mana Aid | +5 to Ma checks about medicine. Victory Cry: +10 |
+| Restore / High Restore | +2 / +3 to Lu checks |
+| Endure / Enduring Soul | +2 / +4 to Vi checks |
+| Counter / Retaliate | +5 / +10 to Ag checks to react fast (ambushes, catching something) |
+| Critical Zealot | +3 to Lu checks |
+| Abyssal Mask | +3 to Vi checks |
+| Dodge Master, Safeguard | +3 to Ag checks |
+| Sturdy Stance | +5 to Vi checks |
+| Martial Lore / Greater Martial Lore | +2 / +3 to St checks, and +5 / +10 to Ma checks about weapons |
+| Poison Adept / Poison Master | +5 / +10 to Ma checks about poison |
+| Curse Siphon / Great Curse Siphon | +5 / +10 to Vi checks against curses and sickness |
+| Boon Boost / Boon Boost EX | +2 / +3 to Lu checks |
+| Jian Qi | +5 to Ma checks about swords and blades. Divine Jian Qi: the same, and +5 about holy things |
+| Heavy Weight Powerhouse / Champion | +2 / +3 to St checks |
+| Beast Eye / Dragon Eye | +2 / +4 to Ag checks for aiming and throwing |
+| Auto Tarot Reading / Auto Feng Shui Reading | +5 / +10 to Ma checks about demons |
 
 ## Characters
 

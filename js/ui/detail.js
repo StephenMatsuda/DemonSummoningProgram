@@ -9,7 +9,7 @@ import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT, HIDDEN_AILMENTS,
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
 import { renderSkillPanel } from './skillpanel.js';
 import { bar, emptyBar, watchBars, PANEL_WIN } from './bars.js';
-import { checkBonuses, rollCheck, CHECK_TARGETS } from '../engine/oocheck.js';
+import { checkBonuses, rollCheck } from '../engine/oocheck.js';
 import { innateEffects } from '../engine/effects.js';
 
 const AFF_SHORT = { Weak: 'Wk', Neutral: '–', Resist: 'Res', Null: 'Nul', Repel: 'Rpl', Drain: 'Drn' };
@@ -20,7 +20,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
   const c = allCombatants(account).find(x => x.id === id);
   if (!c) return onBack();
   const isChar = c.kind === 'character';
-  const view = { mode: 'grid', skill: null, stat: null, check: { on: {}, tn: 15 }, panel: {} };
+  const view = { mode: 'grid', skill: null, stat: null, check: { on: {} }, panel: {} };
   const hidden = Object.entries(account.unlocked || {}).filter(([, v]) => v).map(([k]) => k);
 
   let firstRender = true;
@@ -156,12 +156,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       <div class="list">${bonuses.map(b => b.auto
         ? `<div class="note">+${b.value} ${esc(b.label)}</div>`
         : `<label class="switch"><input type="checkbox" data-in="checkOn" data-k="${esc(b.key)}" ${view.check.on[b.key] ? 'checked' : ''}> +${b.value} ${esc(b.label)}</label>`).join('') || '<div class="note">No skills add to this check.</div>'}</div>
-      <div class="label">Target number</div>
-      <div class="chips">${CHECK_TARGETS.map(([n, l]) => `<button class="chip ${view.check.tn === n ? 'on' : ''}" data-act="tn" data-n="${n}">${n} ${l}</button>`).join('')}</div>
       <button class="btn primary" data-act="rollCheck">Roll</button>
-      ${r ? `<div class="result ${r.total >= view.check.tn ? 'good' : 'bad'}"><div class="big">${r.total}</div>
-        <div class="mono">d20 ${r.natural}${r.parts.map(p => ` ${p.value >= 0 ? '+' : '−'} ${Math.abs(p.value)} ${esc(p.label.split(' (')[0])}`).join('')}</div>
-        <div>${r.total >= view.check.tn ? 'Success' : 'Failure'} against ${view.check.tn}</div></div>` : ''}
+      ${r ? `<div class="result"><div class="big">${r.total}</div>
+        <div class="mono">d20 ${r.natural}${r.parts.map(p => ` ${p.value >= 0 ? '+' : '−'} ${Math.abs(p.value)} ${esc(p.label.split(' (')[0])}`).join('')}</div></div>` : ''}
     </div>`;
   };
 
@@ -217,7 +214,6 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     closeStat: () => { view.mode = 'grid'; render(); },
     el: el => { const e = el.dataset.e; view.mode = view.mode === 'el' && view.el === e ? 'grid' : 'el'; view.el = e; render(); },
     checkOn: el => { view.check.on[el.dataset.k] = el.checked; render(); },
-    tn: el => { view.check.tn = +el.dataset.n; render(); },
     rollCheck: () => {
       view.check.result = rollCheck(c, data, view.stat, view.check.on);
       if (view.check.result.usedCriticalEye) { delete c.ongoing.criticalEye; save(); }
