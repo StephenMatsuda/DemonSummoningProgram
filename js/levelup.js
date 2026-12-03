@@ -184,6 +184,9 @@ function hiddenOk(s, account) {
 function pick(list) { return list.length ? list[rollDie(list.length) - 1] : null; }
 
 /** The three offers for the character's next level. */
+// Passives useful to anyone, the fallback for the passive slot: HP/MP raises, HP/MP regain, Auto buffs, Resist / Null
+const UNIVERSAL_PASSIVE = /^((Life|Mana) (Bonus|Gain|Surge)|(Light )?(Life|Mana) Aid|Victory Cry|Auto-\w+|(Resist|Null) .+)$/;
+
 export function buildOffers(c, data, account, level = c.level) {
   const cap = tierCap(level);
   const known = new Set(c.skills.map(n => n.toLowerCase()));
@@ -203,12 +206,17 @@ export function buildOffers(c, data, account, level = c.level) {
   const upgrades = base.filter(s => s.kind !== 'passive' && owned.some(o => isUpgrade(s, o)));
   const upgrade = upgrades.length && rollDie(2) === 1 ? weightedPick(upgrades, c.stats) : null;
   const active = upgrade || weightedPick(base.filter(s => s.kind !== 'passive' && fits(s)), c.stats);
-  const passive = weightedPick(base.filter(s => s.kind === 'passive' && fits(s) && s !== active), c.stats);
+  const fitting = base.filter(s => s.kind === 'passive' && fits(s) && s !== active);
+  // Nothing fits (e.g. the one fitting Resist is an affinity the character already has): a passive anyone can use
+  // instead (3 Dec): more HP or MP, getting them back, an Auto buff, or a Resist / Null. `base` already drops ones
+  // that would do nothing (an affinity it already has, a Pleroma for an element it never uses).
+  const universal = base.filter(s => s.kind === 'passive' && s !== active && UNIVERSAL_PASSIVE.test(s.name));
+  const passive = weightedPick(fitting, c.stats) || weightedPick(universal, c.stats);
   const wild = weightedPick(base.filter(s => s !== active && s !== passive), c.stats);
   const upgraded = upgrade ? owned.find(o => isUpgrade(upgrade, o)) : null;
   return [
     active && { slot: upgraded ? `Upgrade of ${upgraded.name}` : 'Fits your skills', name: active.name },
-    passive && { slot: 'Passive that fits', name: passive.name },
+    passive && { slot: fitting.includes(passive) ? 'Passive that fits' : 'Useful passive', name: passive.name },
     wild && { slot: 'Wildcard', name: wild.name },
   ].filter(Boolean);
 }
