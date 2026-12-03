@@ -25,8 +25,10 @@ const parts = s => `<span class="bar-win" aria-hidden="true"></span><img class="
 export const PANEL_WIN = '<span class="bar-win panel-win" aria-hidden="true"></span>';
 
 // Skill choices (creation, fusion, offers, the bag's replace list, level-up cards) are drawn on the user's three
-// panels, looping 1 > 2 > 3 > 1 down each list. An item wrapped in .offer-wrap counts by its wrapper's place.
+// panels, looping in PANEL_ORDER down each list (3 > 1 > 2 > 3…, the user's pick on 2026-12-03; was 1 > 2 > 3).
+// An item wrapped in .offer-wrap counts by its wrapper's place.
 const PANEL_ITEMS = '.skill-option, .offer-card';
+const PANEL_ORDER = [3, 1, 2];
 /** Puts the looping panel art on every skill choice in `root` (called after each screen is drawn). */
 export function loopPanels(root) {
   const seen = new Map(); // list -> how many choices so far
@@ -35,7 +37,7 @@ export function loopPanels(root) {
     const item = el.parentElement?.classList.contains('offer-wrap') ? el.parentElement : el;
     const list = item.parentElement;
     const i = seen.get(list) || 0; seen.set(list, i + 1);
-    el.classList.add('art-panel', `p${(i % 3) + 1}`);
+    el.classList.add('art-panel', `p${PANEL_ORDER[i % PANEL_ORDER.length]}`);
     el.insertAdjacentHTML('afterbegin', PANEL_WIN);
   }
 }
