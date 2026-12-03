@@ -163,10 +163,15 @@ input, select { font: inherit; }
 .chip.weak.on { background: var(--warn); border-color: var(--warn); color: var(--text); }
 .chip:disabled { opacity: .35; }
 .skill-option { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; white-space: normal; }
-.skill-option > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.skill-option > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .skill-option.on { border-color: var(--accent); background: var(--accent-soft); }
 .skill-option small { color: var(--dim); }
-.skill-option > small { white-space: nowrap; }
+.skill-option > small { max-width: 40%; text-align: right; } /* a long label wraps instead of squeezing the text beside it */
+/* Name and tag on one row (the tag drops under the name when both don't fit), the summary across the full width */
+.skill-option.stacked { flex-direction: column; align-items: stretch; gap: 2px; }
+.skill-option.stacked > .opt-head { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; }
+.opt-head .opt-tag { margin-left: auto; text-align: right; }
+.skill-option.stacked > .opt-sum { max-width: none; text-align: left; }
 .list { display: flex; flex-direction: column; gap: 6px; }
 .footer-actions { display: flex; gap: 10px; margin-top: 18px; }
 .screen > .footer-actions { position: sticky; bottom: 0; padding: 14px 0 10px; background: linear-gradient(to bottom, transparent, var(--bg) 35%); }
@@ -311,7 +316,7 @@ input, select { font: inherit; }
 .offer-name { font: 700 16px var(--mono); }
 .full-text { border-left: 2px solid var(--line); padding-left: 8px; }
 .innate-option { flex-direction: column; align-items: flex-start; }
-.innate-option > small, .innate-option > b { white-space: normal; overflow-wrap: anywhere; max-width: 100%; font-family: var(--sans); }
+.innate-option > small, .innate-option > b { white-space: normal; overflow-wrap: break-word; max-width: 100%; text-align: left; font-family: var(--sans); }
 .innate-option > b { font-family: var(--mono); }
 .innate-option b { font-family: var(--mono); }
 

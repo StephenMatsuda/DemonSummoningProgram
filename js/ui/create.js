@@ -145,8 +145,9 @@ export function showCreate({ name, data, onDone, onBack }) {
           <div class="chips" style="margin:8px 0">${raw(state.skills.map(n => `<button class="chip on" data-act="skill" data-n="${esc(n)}">${skillName(n, data)} ✕</button>`).join(''))}</div>
           <input class="field" placeholder="Search skills, e.g. fire, poison, heal" value="${state.search}" data-in="search" style="margin-bottom:8px">
           ${q.length ? '' : raw(`<div class="chips" style="margin-bottom:8px">${KINDS.map(([k, l]) => `<button class="chip ${state.kind === k ? 'on' : ''}" data-act="kind" data-k="${k}">${l}</button>`).join('')}</div>`)}
-          <div class="list">${raw(list.map(s => `<button class="btn skill-option ${state.skills.includes(s.name) ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
-            <span>${skillName(s)}<br><small>${colorElements(summarize(s, data))}</small></span><small class="mono">${esc(reachOf(s, data))} · T${s.tier}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></button>`).join('')) || raw('<div class="note">No skills match.</div>')}</div>`;
+          <div class="list">${raw(list.map(s => `<button class="btn skill-option stacked ${state.skills.includes(s.name) ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
+            <span class="opt-head"><span class="opt-name">${skillName(s)}</span><small class="mono opt-tag">${esc([reachOf(s, data), `T${s.tier}`, s.mp != null ? `${s.mp} MP` : ''].filter(Boolean).join(' · '))}</small></span>
+            <small class="opt-sum">${colorElements(summarize(s, data))}</small></button>`).join('')) || raw('<div class="note">No skills match.</div>')}</div>`;
       }
     }
   };
