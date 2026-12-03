@@ -61,3 +61,7 @@ function aoeShape(s, ailmentOnly) {
   const row = SHAPES.find(r => r.elements.includes(s.element));
   return row ? row.text(tier) : 'All foes';
 }
+
+/** The reach for short info lines (skill lists, skill bars, level-up cards): without ", random foes inside", which the
+ *  skill's summary already says ("each on a random foe in a Wide line 8") and which crowds the line. */
+export const shortReach = (s, data, c = null) => (reachOf(s, data, c) || '').replace(/,\s*random foes inside$/i, '');

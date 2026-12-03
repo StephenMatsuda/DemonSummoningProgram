@@ -2,7 +2,7 @@
 // Top to bottom: back + rest, name and level, HP/MP, picture + stats, element bar, innate, skills (a plain list),
 // then the condition grid (each box has an "i" for what it does). Tapping a skill or a stat opens its panel as a sheet over the screen.
 
-import { reachOf } from '../engine/reach.js';
+import { shortReach } from '../engine/reach.js';
 import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName } from './dom.js';
 import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
 import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from '../rules/constants.js';
@@ -271,7 +271,7 @@ function tag(s, data, c = null) {
   if (s.kind === 'passive') bits.push('Passive');
   else if (s.element) bits.push(s.element);
   else bits.push(cap(s.kind || ''));
-  if (s.kind !== 'passive') { const r = reachOf(s, data, c); if (r && r !== 'Anyone on the field') bits.push(r); }
+  if (s.kind !== 'passive') { const r = shortReach(s, data, c); if (r && r !== 'Anyone on the field') bits.push(r); }
   if (s.mp != null) bits.push(`${s.mp} MP`);
   return bits.join(' · ');
 }

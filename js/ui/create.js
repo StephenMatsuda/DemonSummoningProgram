@@ -3,7 +3,7 @@
 // 9 elements on the element bar; any innate that exists (the templates' and the demons'); any 2 skills of tier 1
 // or 2. Picking an origin fills in its template, and every part can still be changed.
 
-import { reachOf } from '../engine/reach.js';
+import { shortReach } from '../engine/reach.js';
 import { mount, html, raw, esc, colorElements, skillName, elIconInline } from './dom.js';
 import { STATS, BAR_ELEMENTS } from '../rules/constants.js';
 import { getInnate } from '../rules/parse.js';
@@ -146,7 +146,7 @@ export function showCreate({ name, data, onDone, onBack }) {
           <input class="field" placeholder="Search skills, e.g. fire, poison, heal" value="${state.search}" data-in="search" style="margin-bottom:8px">
           ${q.length ? '' : raw(`<div class="chips" style="margin-bottom:8px">${KINDS.map(([k, l]) => `<button class="chip ${state.kind === k ? 'on' : ''}" data-act="kind" data-k="${k}">${l}</button>`).join('')}</div>`)}
           <div class="list">${raw(list.map(s => `<button class="btn skill-option stacked ${state.skills.includes(s.name) ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
-            <span class="opt-head"><span class="opt-name">${skillName(s)}</span><small class="mono opt-tag">${esc([reachOf(s, data), `T${s.tier}`, s.mp != null ? `${s.mp} MP` : ''].filter(Boolean).join(' · '))}</small></span>
+            <span class="opt-head"><span class="opt-name">${skillName(s)}</span><small class="mono opt-tag">${esc([shortReach(s, data), `T${s.tier}`, s.mp != null ? `${s.mp} MP` : ''].filter(Boolean).join(' · '))}</small></span>
             <small class="opt-sum">${colorElements(summarize(s, data))}</small></button>`).join('')) || raw('<div class="note">No skills match.</div>')}</div>`;
       }
     }
