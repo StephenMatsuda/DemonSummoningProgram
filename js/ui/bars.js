@@ -37,7 +37,11 @@ export function loopPanels(root) {
     const item = el.parentElement?.classList.contains('offer-wrap') ? el.parentElement : el;
     const list = item.parentElement;
     const i = seen.get(list) || 0; seen.set(list, i + 1);
-    el.classList.add('art-panel', `p${PANEL_ORDER[i % PANEL_ORDER.length]}`);
+    const p = PANEL_ORDER[i % PANEL_ORDER.length];
+    el.classList.add('art-panel', `p${p}`);
+    // Panel 2's slanted top under panel 1's bottom edge leaves a wider visible gap than the other pairs (measured
+    // ~13 px against ~10 and ~7): it moves up a little so the loop feels evenly spaced.
+    if (i > 0 && p === 2) item.classList.add('panel-closer');
     el.insertAdjacentHTML('afterbegin', PANEL_WIN);
   }
 }

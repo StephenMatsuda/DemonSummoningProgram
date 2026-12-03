@@ -467,3 +467,4 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 .notes .note-title { font: 600 17px var(--sans); margin-bottom: 10px; }
 .notes .note-text { display: block; min-height: calc(100vh - 190px); resize: vertical; font: 16px/1.5 var(--sans); white-space: pre-wrap; }
 .notes-fab .fab-icon { font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-variant-emoji: text; color: #D8C9A5; }
+.list > .panel-closer { margin-top: -4px; } /* bars.js loopPanels: evens out the gap above panel 2 */
