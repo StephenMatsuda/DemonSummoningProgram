@@ -517,7 +517,7 @@ The player's own skills take and give back MP automatically.
 - **Element bar:** 9 boxes (Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark), with room on the right for one more element later. Almighty gets no box, since nothing resists it.
 - **Pictures:** every demon and element has an image slot for the official SMT V: Vengeance art and icons, added by the GM. Placeholders show until then. Players drop in a PNG or JPG for their own character.
 
-**Admin side** (behind a code, still to be chosen)
+**Admin side** (behind the GM code)
 
 - The screen shows a file for every character, as of each player's latest copy, with a command terminal along the bottom.
 - Types the commands below into the terminal. Each one waits in the mailbox until the player's phone collects it.
