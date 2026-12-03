@@ -209,7 +209,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     const rolled = baseRolls > 1 ? ` (roll the ${now} ${times(baseRolls)}: ${rollWhy})` : '';
     ref.push(`Damage${multi ? ', for each hit that lands' : ''}: ${now}${rolled} + ${statValue} (${statName}).${ladder}`);
     const pl = bestPleroma(active);
-    const charge = (stStrike && !convert && attacker.ongoing?.charge) ? 'Charge' : (!stStrike || convert) && attacker.ongoing?.concentrate ? 'Concentrate' : null;
+    const charge = (stStrike && attacker.ongoing?.charge) ? 'Charge' : !stStrike && attacker.ongoing?.concentrate ? 'Concentrate' : null;
     const extrasLine = [pl ? `${pl.label} adds ${pl.pleroma === 0.5 ? 'half' : 'a quarter'} of the dice rolled, rounded down` : '', charge ? `${charge} doubles the total` : '', ...active.filter(m => m.double).map(m => `${m.source} doubles the total`)].filter(Boolean);
     if (extrasLine.length) ref.push(`Then: ${extrasLine.join('; ')}.`);
     // 5. Ailments and kill rolls
@@ -227,7 +227,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const d = extras.flags.deathRoll;
       ref.push(`If it hits, roll another d20: on ${d.natural ? 'a 20' : `${d.from}+`} it kills outright${d.lu ? ', widened by 1 for every 3 Lu you have over the target' : ''}. A boss spends a Death Ward instead.`);
     }
-    if (convert) ref.push(`${convert.source}: this hit counts as ${element} in every way: the foe's ${element} affinity, ${element} Pleroma, Concentrate instead of Charge${['Light', 'Dark'].includes(element) ? ', and the Light and Dark instakill rule' : ''}. It keeps its dice + St, so it can still crit.`);
+    if (convert) ref.push(`${convert.source}: this hit counts as ${element} for the foe's ${element} affinity, ${element} Block and ${element} Pleroma${['Light', 'Dark'].includes(element) ? ', and the Light and Dark instakill rule' : ''}. Everything else stays physical: Tetrakarn, Charge, and its dice + St, so it can still crit.`);
     if (qi) ref.push(`Used at range (${qi.source}): the target's ${hitAs} affinity applies${qi.instakill ? ', and so does the Light and Dark instakill rule' : ''}. Everything else stays physical.`);
   }
   if (mode === 'plan') return finish(out, mode);
@@ -274,7 +274,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     let total = diceSum + statTotal;
     const pl = bestPleroma(active);
     if (pl) { const add = Math.floor(diceSum * pl.pleroma); total += add; line('Damage', pl.label, add); }
-    const charge = (stStrike && !convert && attacker.ongoing?.charge) ? 'Charge' : (!stStrike || convert) && attacker.ongoing?.concentrate ? 'Concentrate' : null;
+    const charge = (stStrike && attacker.ongoing?.charge) ? 'Charge' : !stStrike && attacker.ongoing?.concentrate ? 'Concentrate' : null;
     // Every doubler doubles again: Charge plus Fickle Personality is ×4.
     const doublers = [...(charge ? [charge] : []), ...active.filter(m => m.double).map(m => m.source)];
     for (const d of doublers) { total *= 2; line('Damage', `${d}: double`, '×2'); }
@@ -304,8 +304,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (extras.flags.deathRoll) out.ailments.push(deathRoll(extras.flags.deathRoll, attacker, target, element));
   }
   // Charge / Concentrate are used up by the next attack of their type, even on a miss
-  if (stStrike && !convert && attacker.ongoing?.charge) out.post.push({ clear: 'charge' });
-  if ((!stStrike || convert) && attacker.ongoing?.concentrate) out.post.push({ clear: 'concentrate' });
+  if (stStrike && attacker.ongoing?.charge) out.post.push({ clear: 'charge' });
+  if (!stStrike && attacker.ongoing?.concentrate) out.post.push({ clear: 'concentrate' });
   if (physical && attacker.ongoing?.criticalEye) out.post.push({ clear: 'criticalEye' });
   if (extras.flags.after) out.post.push({ set: extras.flags.after });
   out.notes.push(...extras.notes);
