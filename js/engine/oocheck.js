@@ -1,10 +1,12 @@
 // Out-of-combat checks (Core Rules, "Out-of-combat checks"): d20 + one stat vs 10 / 15 / 20 / 25.
 // Only skills add to checks, and their bonuses stack:
+//   every action skill: +1 per tier (+5 for a unique skill) to each stat it is offered under at level-up;
 //   crit range -> Lu; Life / Mana Bonus, Gain, Surge -> Vi / Ma; Resists -> the checks named below.
 //   Null, Repel or Drain give +10 instead of +5. Affinities from a card or character creation add nothing.
 
 import { passiveEffects } from './effects.js';
 import { d20 } from './dice.js';
+import { statCategories } from '../levelup.js';
 
 export const CHECK_TARGETS = [[10, 'easy'], [15, 'hard'], [20, 'very hard'], [25, 'heroic']];
 
@@ -26,6 +28,14 @@ export function checkBonuses(c, data, stat) {
     const prev = out.find(o => o.key === key);
     if (prev) { prev.value += value; prev.label += ` + ${label.split(':')[0]}`; } else out.push({ key, label, value, auto });
   };
+  // Action skills (decided 2026-12-03): +1 per tier to every stat the skill sits under for level-up offers
+  // (statCategories), +5 for a unique skill. All of them add up into one line.
+  const actions = (c.skills || []).map(n => data.skills.get(n.toLowerCase()))
+    .filter(s => s && s.kind !== 'passive' && (typeof s.tier === 'number' || s.tier === 'unique') && statCategories(s).has(stat));
+  if (actions.length) {
+    const worth = s => (s.tier === 'unique' ? 5 : s.tier);
+    add('actions', `Action skills (${actions.map(s => `${s.name} +${worth(s)}`).join(', ')})`, actions.reduce((t, s) => t + worth(s), 0), true);
+  }
   for (const p of passives) {
     const e = passiveEffects(p);
     const size = v => (v === 'Resist' ? 5 : 10);

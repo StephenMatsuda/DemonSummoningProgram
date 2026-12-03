@@ -47,10 +47,11 @@ An out-of-combat check is d20 + one stat. Which stat depends on what the charact
 | Ag | Physical acts that need dexterity | Sneaking, balancing, catching, picking a lock, throwing |
 | Lu | Seeing and finding things | Spotting an ambush, searching a room, finding the way |
 
-Only these skills add to checks. All their bonuses stack. Affinities from a demon card or from character creation add nothing.
+Only skills add to checks. All their bonuses stack. Affinities from a demon card or from character creation add nothing.
 
 | Skill | Adds |
 | --- | --- |
+| Every action skill | +1 per tier to checks with each stat the skill is offered under at level-up; a unique skill +5 |
 | Critical Aura, Bloody Glee, Murderous Glee | +1 per point of crit range to Lu checks (+1, +1, +2) |
 | Critical Eye | +3 to your next Lu check, for its usual MP |
 | Life Bonus / Gain / Surge | +1 / +2 / +3 to Vi checks |
