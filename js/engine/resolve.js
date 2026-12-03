@@ -204,8 +204,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const n = critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active);
       const nWeak = ctx.weak ? null : critRollCount(baseRolls + 1, true, critRollsMod, zealot, active);
       const zealotDice = diceText(diceCrit) !== diceText(diceNormal) ? ` ${diceText(diceCrit)}` : '';
-      const critPl = pl ? ` ${pl.source} then adds +${pleromaAdd(pl, diceCrit, n)}${nWeak ? ` (+${pleromaAdd(pl, diceCrit, nWeak)} on a weakness)` : ''}.` : '';
-      ref.push(`Crit on ${range}${critWhy}: ${critAlways ? 'this skill always crits. A crit' : 'the hit always lands and'} rolls its damage dice${zealotDice} ${times(n)}${nWeak ? ` (${times(nWeak)} on a weakness)` : ''}.${critPl}${instakill ? ' On a weakness it also kills outright.' : ''}`);
+      ref.push(`Crit on ${range}${critWhy}: ${critAlways ? 'this skill always crits. A crit' : 'the hit always lands and'} rolls its damage dice${zealotDice} ${times(n)}${nWeak ? ` (${times(nWeak)} on a weakness)` : ''}.${instakill ? ' On a weakness it also kills outright.' : ''}`);
     } else if (instakill) {
       ref.push(`On ${range}${critWhy}: the hit always lands, and on a weakness it kills outright. This skill can't crit.`);
     } else ref.push("This skill can't crit.");
@@ -215,8 +214,18 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     const ladder = steps ? ` ${stepWhy} turns the base ${count}d${size} into ${now}.` : '';
     const rollWhy = [ctx.weak ? 'weakness' : '', ...extraRollParts.map(p => p.label)].filter(Boolean).join(', ');
     const rolled = baseRolls > 1 ? ` (roll the ${now} ${times(baseRolls)}: ${rollWhy})` : '';
-    const plWhy = pl ? ` + ${pleromaAdd(pl, diceNormal, baseRolls)} (${pl.source}: ${pl.pleroma === 0.5 ? 'half' : 'a quarter'} of the ${now}'s highest roll${baseRolls > 1 ? `, ${times(baseRolls)}` : ''})` : '';
-    ref.push(`Damage${multi ? ', for each hit that lands' : ''}: ${now}${rolled} + ${statValue} (${statName})${plWhy}.${ladder}`);
+    ref.push(`Damage${multi ? ', for each hit that lands' : ''}: ${now}${rolled} + ${statValue} (${statName}).${ladder}`);
+    // Pleroma as its own step: how much it adds depends on how often the dice are rolled (crit, weakness)
+    if (pl) {
+      const share = pl.pleroma === 0.5 ? 'half' : 'a quarter';
+      const cases = [];
+      if (!ctx.weak) cases.push(`+${pleromaAdd(pl, diceNormal, baseRolls + 1)} on a weakness`);
+      if (canCrit) {
+        cases.push(`+${pleromaAdd(pl, diceCrit, critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active))} on a crit`);
+        if (!ctx.weak) cases.push(`+${pleromaAdd(pl, diceCrit, critRollCount(baseRolls + 1, true, critRollsMod, zealot, active))} on a crit on a weakness`);
+      }
+      ref.push(`${pl.source}${multi ? ', for each hit that lands' : ''}: add +${pleromaAdd(pl, diceNormal, baseRolls)} (${share} of the ${now}'s highest roll, once for every time the dice are rolled)${cases.length ? `; ${cases.join(', ')}` : ''}.`);
+    }
     const charge = (stStrike && attacker.ongoing?.charge) ? 'Charge' : !stStrike && attacker.ongoing?.concentrate ? 'Concentrate' : null;
     const extrasLine = [charge ? `${charge} doubles the total` : '', ...active.filter(m => m.double).map(m => `${m.source} doubles the total`)].filter(Boolean);
     if (extrasLine.length) ref.push(`Then: ${extrasLine.join('; ')}.`);
