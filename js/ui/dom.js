@@ -152,10 +152,10 @@ const PIC_FRAMES = {
   'onmoraki': [0.5, 0.45, 0.9], 'pixie': [0.5, 0.4, 1], 'preta': [0.5, 0.33, 1], 'pyro-jack': [0.5, 0.35, 0.85],
   'sandman': [0.5, 0.3, 1], 'slime': [0.5, 0.5, 1], 'tsuchigumo': [0.5, 0.42, 0.8], 'turdak': [0.55, 0.3, 0.7],
   'unicorn': [0.5, 0.3, 1], 'zhu-tun-she': [0.65, 0.5, 1],
-  'andras': [0.5, 0.12, 0.42], 'apsaras': [0.46, 0.15, 0.3], 'flaemis': [0.47, 0.15, 0.45], 'inugami': [0.12, 0.31, 0.45],
-  'ippon-datara': [0.6, 0.1, 0.42], 'jack-frost': [0.52, 0.3, 0.75], 'krishna': [0.46, 0.2, 0.34], 'leanan-sidhe': [0.63, 0.08, 0.32],
-  'legion': [0.5, 0.38, 0.5], 'mothman': [0.5, 0.2, 0.55], 'seraph': [0.5, 0.23, 0.42], 'shiisaa': [0.4, 0.37, 0.7],
-  'shiki-ouji': [0.56, 0.18, 0.32],
+  // Added 2026-12-03: the whole width of the picture, face in the upper part of the square (face visible, not a close-up)
+  'andras': [0.5, 0.25, 1], 'apsaras': [0.5, 0.3, 1], 'flaemis': [0.5, 0.26, 1], 'hastur': [0.5, 0.33, 1], 'ippon-datara': [0.5, 0.2, 1],
+  'jack-frost': [0.5, 0.35, 1], 'krishna': [0.5, 0.39, 1], 'leanan-sidhe': [0.5, 0.18, 1], 'legion': [0.5, 0.45, 1], 'makami': [0.5, 0.33, 1],
+  'seraph': [0.5, 0.35, 1], 'shiisaa': [0.5, 0.45, 1], 'shiki-ouji': [0.5, 0.33, 1],
 };
 
 /** Called when a demon picture has loaded: crops it to its square and shows it. */
