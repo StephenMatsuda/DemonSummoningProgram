@@ -43,7 +43,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         <div class="topbar">
           <button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button>
           <h1>${c.name} <span class="dim">Lv ${c.level}</span></h1>
-          <button class="btn" data-act="rest">Rest</button>
+          <button class="art-btn rest" data-act="rest" aria-label="Rest"></button>
         </div>
         ${c.down ? raw(`<div class="down-banner art-panel p3">${PANEL_WIN}${isChar ? 'DYING: an ally must revive you before the end of the next enemy round.' : 'KNOCKED OUT: switch in someone else. A rest or a revive brings it back.'}</div>`) : ''}
 
@@ -126,7 +126,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     const ordered = [...active, ...rest];
     // Each box has its own "i" in the corner: it opens what that condition does in the sheet (condPanel)
     condItems = new Map(ordered.map((i, n) => [i.key || i.name, i]));
-    const cell = i => `<div class="cond-cell">${i.html}${i.info ? `<button class="cond-info-btn" data-act="condInfo" data-k="${esc(i.key || i.name)}" aria-label="What ${esc(i.name)} does">i</button>` : ''}</div>`;
+    const cell = i => `<div class="cond-cell">${i.html}${i.info ? `<button class="art-btn help cond-info-btn" data-act="condInfo" data-k="${esc(i.key || i.name)}" aria-label="What ${esc(i.name)} does">?</button>` : ''}</div>`;
     return `<div class="label" style="margin:14px 0 6px">Conditions${active.length ? ` <span class="dim">· ${active.length} active</span>` : ''}</div>
       <div class="cond-grid">${ordered.map(cell).join('')}</div>`;
   };

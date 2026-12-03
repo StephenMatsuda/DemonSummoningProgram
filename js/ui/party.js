@@ -34,7 +34,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
 
   mount(html`
     <div class="screen">
-      <div class="topbar"><h1>DSP</h1><button class="btn ghost" data-act="logout">Log out</button></div>
+      <div class="topbar"><button class="btn icon-btn ghost" data-act="logout" aria-label="Log out">‹</button><h1>DSP</h1></div>
       <div class="player-name">${account.name}</div>
       ${account.pendingLevels > 0 ? raw(`<button class="btn levelup-banner" data-act="levelup">LEVEL UP${account.pendingLevels > 1 ? ` ×${account.pendingLevels}` : ''} · tap to continue</button>`) : ''}
       ${(account.skillOffers || []).length ? raw(`<button class="btn levelup-banner" data-act="offer">NEW SKILL OFFERED · tap to see</button>`) : ''}
@@ -49,7 +49,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
       </div>
       <div class="label" style="margin-bottom:8px">Demons</div>
       <div class="slots">${raw(slots)}</div>
-      <button class="art-btn b3 notes-fab" data-act="notes" aria-label="Notes"><span class="fab-icon">✎&#xFE0E;</span></button>
+      <button class="art-btn blank notes-fab" data-act="notes" aria-label="Notes"><span class="fab-icon">✎&#xFE0E;</span></button>
     </div>`, {
     open: el => onOpen(el.dataset.id),
     field: (el, e) => { e.stopPropagation(); onField(el.dataset.id); },

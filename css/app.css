@@ -82,14 +82,20 @@ input, select { font: inherit; }
 .btn.ghost { background: transparent; }
 .btn:disabled { opacity: .4; cursor: default; }
 .icon-btn { width: 44px; height: 44px; padding: 0; display: inline-grid; place-items: center; font-size: 20px; }
-/* Small buttons from the user's art: a slate stone with a beige edge and a cyan glow (the picture includes the glow).
-   b1: back (every .icon-btn), b2: minus, b3: plus. The symbol sits on the stone's middle, not the picture's. */
+/* Stone buttons from the user's art (images/ui, cut from their button sheet 2026-12-03): a slate stone with a beige
+   edge and a cyan glow, the symbol or word drawn in, so the button's own text is hidden (aria-label names it).
+   Esc: every .icon-btn (back, log out, exit; always top left). b2: minus, b3: plus, help: "?" (condition boxes,
+   More on skills), rest, new, blank: any other button, with its symbol as text (the Notes pen). */
 .btn.icon-btn, .art-btn { flex: none; border: 0; border-radius: 0; padding: 0; min-height: 0; cursor: pointer; display: inline-grid; place-items: center;
-  background: url(../images/ui/btn-1.webp) 0 0 / 100% 100% no-repeat; color: #D8C9A5; font: 700 20px/1 var(--mono); text-shadow: 0 0 4px #000; }
-.btn.icon-btn { width: 40px; height: auto; aspect-ratio: 130 / 153; padding-bottom: 6px; }
-.art-btn.b2 { background-image: url(../images/ui/btn-2.webp); width: 44px; aspect-ratio: 162 / 124; padding-right: 7px; }
-.art-btn.b3 { background-image: url(../images/ui/btn-3.webp); width: 38px; aspect-ratio: 139 / 144; }
-.btn.icon-btn:active, .btn.icon-btn:focus-visible, .art-btn:active, .art-btn:focus-visible { transform: none; outline: none; filter: brightness(1.25) drop-shadow(0 0 5px rgba(0, 178, 178, .8)); }
+  background: 0 0 / 100% 100% no-repeat; color: transparent; font-size: 0; text-shadow: none; }
+.btn.icon-btn { background-image: url(../images/ui/esc.webp); width: 54px; height: auto; aspect-ratio: 313 / 271; margin-left: -6px; }
+.art-btn.b2 { background-image: url(../images/ui/minus.webp); width: 46px; aspect-ratio: 205 / 167; }
+.art-btn.b3 { background-image: url(../images/ui/plus.webp); width: 46px; aspect-ratio: 205 / 167; }
+.art-btn.help { background-image: url(../images/ui/help.webp); width: 38px; aspect-ratio: 206 / 168; }
+.art-btn.rest { background-image: url(../images/ui/rest.webp); width: 80px; aspect-ratio: 329 / 197; }
+.art-btn.new { background-image: url(../images/ui/new.webp); width: 80px; aspect-ratio: 329 / 197; }
+.art-btn.blank { background-image: url(../images/ui/blank.webp); aspect-ratio: 205 / 168; color: #D8C9A5; font: 700 20px/1 var(--mono); text-shadow: 0 0 4px #000; }
+.btn.icon-btn:active, .btn.icon-btn:focus-visible, .art-btn:active, .art-btn:focus-visible, .art-btn.on { transform: none; outline: none; filter: brightness(1.25) drop-shadow(0 0 5px rgba(0, 178, 178, .8)); }
 /* Panels from the user's art: the beige edge stretched over the panel, the inside a window to the background
    (.panel-win, lined up by bars.js like the bars). p1: HP/MP, p2: innate skill, p3: the down banner. Padding keeps the
    text inside the slanted edges. */
@@ -385,11 +391,7 @@ body.sheet-open { overflow: hidden; }
 .cond-cell { position: relative; display: flex; }
 .cond-cell > .cond { flex: 1; min-height: 54px; padding-top: 16px; }
 .cond-cell > .cond.buff { padding-top: 6px; }
-.cond-info-btn {
-  position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%;
-  border: 1px solid var(--line); background: var(--bg-deep); color: var(--accent);
-  font: italic 700 12px Georgia, serif; line-height: 1; cursor: pointer; padding: 0;
-}
+.art-btn.cond-info-btn { position: absolute; top: 1px; right: 1px; width: 28px; }
 .cond-info-btn::before { content: ""; position: absolute; inset: -8px; }
 .cond-desc { font-size: 15px; line-height: 1.45; }
 
@@ -422,8 +424,11 @@ body.sheet-open { overflow: hidden; }
 .home-input input { position: absolute; z-index: 1; left: 14.2%; right: 24.6%; top: 31%; bottom: 7.8%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #E8FFFF; letter-spacing: .03em; text-shadow: 0 0 6px rgba(0, 178, 178, .9); caret-color: #00B2B2; }
 .home-input input::placeholder { color: rgba(216, 240, 240, .4); text-shadow: none; }
 .home-input:focus-within .home-input-art { filter: brightness(1.12); }
-.home-enter { position: absolute; z-index: 1; right: 2%; top: 8%; bottom: 8%; width: 21.3%; background: transparent; border: none; padding: 0; cursor: pointer; }
-.home-enter:active, .home-enter:focus-visible { background: radial-gradient(closest-side, rgba(0, 178, 178, .3), transparent); outline: none; }
+/* The Enter stone (images/ui/enter.webp) sits where the old drawn-in one was: its stone at 848,19 of the 1104×240 field */
+.home-enter { position: absolute; z-index: 1; left: 74.37%; top: -3.33%; width: 26.18%; background: transparent; border: none; padding: 0; cursor: pointer; }
+.home-enter img { display: block; width: 100%; pointer-events: none; }
+.home-enter:active img, .home-enter:focus-visible img { filter: brightness(1.25) drop-shadow(0 0 6px rgba(0, 178, 178, .8)); }
+.home-enter:focus-visible { outline: none; }
 .home-error { padding: 8px 16px 0; }
 /* GM button from the user's art, small in the top-right corner. It stays lit while the black field takes the GM code. */
 .home > .home-gm { position: absolute; z-index: 2; top: 10px; right: 8px; width: 17%; margin: 0; padding: 0; border: none; background: none; cursor: pointer; }
@@ -472,4 +477,14 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 .notes .note-title { font: 600 17px var(--sans); margin-bottom: 10px; }
 .notes .note-text { display: block; min-height: calc(100vh - 190px); resize: vertical; font: 16px/1.5 var(--sans); white-space: pre-wrap; }
 .notes-fab .fab-icon { font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-variant-emoji: text; color: #D8C9A5; }
+/* Bag screen: the Macca bar (images/ui/macca.webp, 1059×214). The label's inside is a window to the background;
+   the player types their Macca into the black field, right of the Macca sign (field: 367–1022 × 34–184). */
+.macca-bar { position: relative; display: block; width: 100%; aspect-ratio: 1059 / 214; margin: 0 0 12px; --a: .12; --tint: linear-gradient(rgba(17, 47, 39, var(--a)), rgba(17, 47, 39, var(--a))); }
+.macca-bar > .macca-win { -webkit-mask: none; mask: none; -webkit-mask-image: url(../images/ui/macca-mask.webp); mask-image: url(../images/ui/macca-mask.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0; }
+.macca-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.macca-bar input { position: absolute; left: 46%; right: 4.5%; top: 18%; bottom: 17%; width: auto; min-width: 0; background: transparent; border: none; outline: none; padding: 0 6px; text-align: right;
+  font: 700 22px var(--mono); color: #E8FFFF; text-shadow: 0 0 6px rgba(0, 178, 178, .9); caret-color: #00B2B2; }
 .list > .panel-closer { margin-top: -4px; } /* bars.js loopPanels: evens out the gap above panel 2 */
+/* Character creation, affinities step: the user's Weak / Resist symbols head the two choices */
+.aff-pick { display: flex; align-items: flex-end; gap: 10px; }
+.aff-pick .aff-sym { height: 58px; width: auto; }

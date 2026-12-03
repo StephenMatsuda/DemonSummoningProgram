@@ -49,7 +49,7 @@ export function showBag({ account, data, save, onBack }) {
     mount(html`
       <div class="screen">
         <div class="topbar"><button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button><h1>Bag</h1><span class="mono">${bagLabel(account)}</span></div>
-        <div class="panel row" style="justify-content:space-between;margin-bottom:12px"><span class="label">Macca</span><b class="mono" style="color:var(--gold)">${account.macca.toLocaleString()}</b></div>
+        <label class="macca-bar"><span class="bar-win macca-win" aria-hidden="true"></span><img class="macca-art" src="images/ui/macca.webp" alt=""><input data-in="macca" inputmode="numeric" autocomplete="off" maxlength="9" value="${account.macca}" aria-label="Macca"></label>
         ${entries.length ? raw(`<div class="bag-list bar-list">${entries.map(([name, n], i) => bar(i, `<span class="bar-name">${esc(name)}</span><small class="bar-tag">×${itemCount(account, n)}</small>`, `data-act="open" data-n="${esc(name)}"`, view.open === name ? 'on' : '')).join('')}</div>`) : raw('<div class="note">The bag is empty. Items come from the GM.</div>')}
         ${openItem ? raw(html`<div class="panel col skill-panel">
           <div class="row" style="justify-content:space-between"><b class="mono">${openItem.name}</b><span class="note">${openItem.lootOnly ? 'Loot only' : `${openItem.price?.toLocaleString()} Macca`}</span></div>
@@ -74,6 +74,13 @@ export function showBag({ account, data, save, onBack }) {
         view.result = res.lines;
         save(); render();
         toast(`${openItem.name} used.`);
+      },
+      // The player keeps their own Macca up to date (the GM can still change it with /macca)
+      macca: el => {
+        const digits = el.value.replace(/D/g, '');
+        if (digits !== el.value) el.value = digits;
+        account.macca = parseInt(digits || '0', 10);
+        save();
       },
       replace: el => {
         if (!left()) { view.replacing = false; render(); return; }
