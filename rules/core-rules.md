@@ -47,11 +47,11 @@ An out-of-combat check is d20 + one stat. Which stat depends on what the charact
 | Ag | Physical acts that need dexterity | Sneaking, balancing, catching, picking a lock, throwing |
 | Lu | Seeing and finding things | Spotting an ambush, searching a room, finding the way |
 
-Only skills add to checks. All their bonuses stack. Affinities from a demon card or from character creation add nothing.
+Only skills add to checks. All their bonuses stack. Affinities from a demon card or from character creation add nothing. Bonuses that count only when the check is about one thing (fire, poison, aiming) always come in steps of +5.
 
 | Skill | Adds |
 | --- | --- |
-| Every action skill | +1 per tier to checks with each stat the skill is offered under at level-up; a unique skill +5 |
+| Every action skill | +1 per tier to checks with each stat the skill is offered under at level-up; a unique skill +5, whatever its tier |
 | Critical Aura, Bloody Glee, Murderous Glee | +1 per point of crit range to Lu checks (+1, +1, +2) |
 | Critical Eye | +3 to your next Lu check, for its usual MP |
 | Life Bonus / Gain / Surge | +1 / +2 / +3 to Vi checks |
@@ -66,7 +66,7 @@ Only skills add to checks. All their bonuses stack. Affinities from a demon card
 | Null, Repel or Drain of any of the above (Null Charm included) | +10 to the same checks instead of +5 |
 | Pleromas | +5 to Ma checks about that element or type, High Pleromas +10. Phys Pleroma covers Slash, Thrust and Bludgeon. Heal Pleroma / High: +5 / +10 to Ma checks about medicine |
 | Auto-Tarukaja / Rakukaja / Sukukaja | +1 to St / Vi / Ag checks. Auto-Mataru / Maraku / Masuku: +2 |
-| Auto-Tarunda, Auto-Rakunda, Auto-Sukunda | +2 each to Ma checks to intimidate someone |
+| Auto-Tarunda, Auto-Rakunda, Auto-Sukunda | +5 each to Ma checks to intimidate someone |
 | Light Life Aid, Light Mana Aid, Life Aid, Mana Aid | +5 to Ma checks about medicine. Victory Cry: +10 |
 | Restore / High Restore | +2 / +3 to Lu checks |
 | Endure / Enduring Soul | +2 / +4 to Vi checks |
@@ -81,7 +81,7 @@ Only skills add to checks. All their bonuses stack. Affinities from a demon card
 | Boon Boost / Boon Boost EX | +2 / +3 to Lu checks |
 | Jian Qi | +5 to Ma checks about swords and blades. Divine Jian Qi: the same, and +5 about holy things |
 | Heavy Weight Powerhouse / Champion | +2 / +3 to St checks |
-| Beast Eye / Dragon Eye | +2 / +4 to Ag checks for aiming and throwing |
+| Beast Eye / Dragon Eye | +5 / +10 to Ag checks for aiming and throwing |
 | Auto Tarot Reading / Auto Feng Shui Reading | +5 / +10 to Ma checks about demons |
 
 ## Characters

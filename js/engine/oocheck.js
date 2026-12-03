@@ -21,14 +21,14 @@ const HAZARD = { Burning: 'heat', Shock: 'electric shocks', Frozen: 'cold' };
 // Passives whose benefit isn't read from their effect (decided 2026-12-03). The usual sizes: a bonus to every check
 // with a stat is about +1 per tier; a bonus only on one topic is +5 (tier 1-2) or +10 (tier 3-4), like Resist / Null.
 //   [stat, value]                 always counts
-//   [stat, value, key, topic]     a switch: "topic" is what the check has to be about
+//   [stat, value, key, topic]     a switch: "topic" is what the check has to be about; always in steps of +5
 const topic = el => [`topic:${el}`, `About ${ELEMENT_TOPIC[el]}`];
 const MEDICINE = ['topic:medicine', 'About medicine'];
 const PASSIVE_CHECKS = {
   'Auto-Tarukaja': [['St', 1]], 'Auto-Rakukaja': [['Vi', 1]], 'Auto-Sukukaja': [['Ag', 1]],
   'Auto-Mataru': [['St', 2]], 'Auto-Maraku': [['Vi', 2]], 'Auto-Masuku': [['Ag', 2]],
-  'Auto-Tarunda': [['Ma', 2, 'intimidate', 'Intimidating someone']], 'Auto-Rakunda': [['Ma', 2, 'intimidate', 'Intimidating someone']],
-  'Auto-Sukunda': [['Ma', 2, 'intimidate', 'Intimidating someone']],
+  'Auto-Tarunda': [['Ma', 5, 'intimidate', 'Intimidating someone']], 'Auto-Rakunda': [['Ma', 5, 'intimidate', 'Intimidating someone']],
+  'Auto-Sukunda': [['Ma', 5, 'intimidate', 'Intimidating someone']],
   'Light Life Aid': [['Ma', 5, ...MEDICINE]], 'Light Mana Aid': [['Ma', 5, ...MEDICINE]], 'Life Aid': [['Ma', 5, ...MEDICINE]],
   'Mana Aid': [['Ma', 5, ...MEDICINE]], 'Victory Cry': [['Ma', 10, ...MEDICINE]],
   'Heal Pleroma': [['Ma', 5, ...MEDICINE]], 'High Heal Pleroma': [['Ma', 10, ...MEDICINE]],
@@ -42,7 +42,7 @@ const PASSIVE_CHECKS = {
   'Boon Boost': [['Lu', 2]], 'Boon Boost EX': [['Lu', 3]],
   'Jian Qi': [['Ma', 5, ...topic('Slash')]], 'Divine Jian Qi': [['Ma', 5, ...topic('Slash')], ['Ma', 5, ...topic('Light')]],
   'Heavy Weight Powerhouse': [['St', 2]], 'Heavy Weight Champion': [['St', 3]],
-  'Beast Eye': [['Ag', 2, 'aim', 'Aiming and throwing']], 'Dragon Eye': [['Ag', 4, 'aim', 'Aiming and throwing']],
+  'Beast Eye': [['Ag', 5, 'aim', 'Aiming and throwing']], 'Dragon Eye': [['Ag', 10, 'aim', 'Aiming and throwing']],
   'Auto Tarot Reading': [['Ma', 5, 'topic:demons', 'About demons']], 'Auto Feng Shui Reading': [['Ma', 10, 'topic:demons', 'About demons']],
   'Safeguard': [['Ag', 3]],
 };
@@ -71,9 +71,9 @@ export function checkBonuses(c, data, stat) {
   };
   // Action skills (decided 2026-12-03): +1 per tier to every stat the skill sits under for level-up offers
   // (statCategories), +5 for a unique skill. All of them add up into one line.
-  const worth = s => (s.tier === 'unique' ? 5 : s.tier);
+  const worth = s => (s.unique || s.tier === 'unique' ? 5 : s.tier); // a unique skill is +5 whatever its tier (Fat Man is tier 4)
   for (const s of owned) {
-    if (s.kind === 'passive' || !(typeof s.tier === 'number' || s.tier === 'unique') || !statCategories(s).has(stat)) continue;
+    if (s.kind === 'passive' || !(typeof s.tier === 'number' || s.tier === 'unique' || s.unique) || !statCategories(s).has(stat)) continue;
     add('actions', 'Action skills', `${s.name} +${worth(s)}`, worth(s), true);
   }
   for (const p of passives) {
