@@ -3,7 +3,7 @@
 
 import { mount, html, raw, esc, dialog, toast } from './dom.js';
 import { listPlayers, postCommand, deleteAccount } from '../mailbox.js';
-import { parseCommand, HELP } from '../commands.js';
+import { parseCommand, HELP, aimAtDemon } from '../commands.js';
 import { maxHp, maxMp, bagLabel, itemCount } from '../model.js';
 
 export function showAdmin({ data, adminCode, onExit }) {
@@ -81,6 +81,16 @@ export function showAdmin({ data, adminCode, onExit }) {
     if (!p.ok) { print(p.error, 'err'); view.draft = text; render(); document.getElementById('term-input')?.focus(); return; }
     const { name, player, args } = p.cmd;
     if (name === 'help') { for (const [c, d] of HELP) print(`${c} — ${d}`); render(); return; }
+    if (args.both) {
+      // The character and one of the demons share this name: ask which one is meant
+      const pick = await dialog({
+        title: 'Character or demon?',
+        body: `<p>${esc(player)}'s character and one of their demons are both called <b>${esc(args.both)}</b>. Who is this for?</p>`,
+        buttons: [{ label: 'Cancel', value: null }, { label: 'Demon', value: 'demon' }, { label: 'Character', value: 'character', primary: true }],
+      });
+      if (!pick) { print('Cancelled.'); view.draft = text; render(); return; }
+      if (pick === 'demon') { text = aimAtDemon(text, args.both); print(`> ${text}`, 'cmd'); }
+    }
     if (name === 'players') { for (const x of view.players) print(`${x.name} · ${x.save ? `${x.save.character.name} Lv ${x.save.character.level}` : 'no save'} · synced ${ago(x.lastSync)}`); render(); return; }
     if (name === 'get') {
       const pl = view.players.find(x => x.name === player);

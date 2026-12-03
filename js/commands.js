@@ -23,12 +23,12 @@ export const HELP = [
   ['/item "player" item [n]', 'Gives items, as far as the bag has room. Essences: Skill Essence: Agi, Affinity Essence: Jack Frost'],
   ['/take "player" item [n]', 'Takes items away'],
   ['/macca "player" ±n', 'Gives or takes Macca'],
-  ['/hp "player" ±n [who]', 'Gives or takes HP from the character or a named demon'],
-  ['/mp "player" ±n [who]', 'Gives or takes MP from the character or a named demon'],
-  ['/skill "player" [who] skill', 'Offers a unique skill'],
+  ['/hp "player" ±n [who]', 'Gives or takes HP from the character or a named demon ("demon Name" if the character has the same name)'],
+  ['/mp "player" ±n [who]', 'Gives or takes MP from the character or a named demon ("demon Name" if the character has the same name)'],
+  ['/skill "player" [who] skill', 'Offers a unique skill to the character or a named demon ("demon Name" if the character has the same name)'],
   ['/slot "player"', 'Opens the next demon slot'],
   ['/bag "player" n', 'Sets how many items the bag holds'],
-  ['/rest "player" [who]', 'Rests a character (everyone if nobody is named)'],
+  ['/rest "player" [who]', 'Rests the character or a named demon (everyone if nobody is named; "demon Name" if the character has the same name)'],
   ['/gm "player"', 'GM mode: no limit on demons, every item in the bag without end (never used up), and every demon (GM-only ones too) at its card level'],
   ['/get "player"', "Shows the player's whole set from their latest upload, in an editor"],
   ['/set "player"', 'Sends the edited set back (from the /get editor)'],
@@ -84,10 +84,10 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
     if (players) s.player = players.find(p => p.toLowerCase() === s.player.toLowerCase());
   }
   const save = s.player ? saves[s.player] : null;
-  const whoOk = who => {
-    if (!who || !save) return true;
-    return allCombatants(save).some(c => c.name.toLowerCase() === who.toLowerCase() || (c.demon || '').toLowerCase() === who.toLowerCase());
-  };
+  // "who" can start with "demon" to mean a demon when the character has the same name; a plain name that fits both
+  // goes to the character, and the admin screen asks first (args.both)
+  const whoOk = who => !who || !save || !!findWho(save, who);
+  const markBoth = who => { if (who && save && whoIsBoth(save, who)) args.both = who; };
   const int = v => /^[+-]?\d+$/.test(v) ? parseInt(v, 10) : null;
   const args = {};
   const r = s.rest;
@@ -205,6 +205,7 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
       if (!m) return { ok: false, error: `Give an amount like +10 or -5, then optionally who: /${s.name} "${s.player}" -5 Jack Frost` };
       args.n = +m[1]; args.who = m[2] || null;
       if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` };
+      markBoth(args.who);
       break;
     }
     case 'skill': {
@@ -212,6 +213,7 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
       if (!m) return { ok: false, error: 'Unknown skill.' };
       args.skill = m.item.name; args.who = m.before || null;
       if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` };
+      markBoth(args.who);
       break;
     }
     case 'slot': case 'gm': break;
@@ -220,7 +222,7 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
       if (!n || n < 1) return { ok: false, error: 'Give the bag size, like /bag "Name" 8.' };
       args.n = n; break;
     }
-    case 'rest': args.who = r || null; if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` }; break;
+    case 'rest': args.who = r || null; if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` }; markBoth(args.who); break;
     case 'get': break;
     case 'set': {
       try { args.save = JSON.parse(r); } catch { return { ok: false, error: '/set needs the edited save. Use /get first.' }; }
@@ -237,10 +239,29 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
 
 // ---------- applying on the player's phone ----------
 
+const DEMON_WORD = /^demon\s+/i;
+const named = w => c => c.name.toLowerCase() === w || (c.demon || '').toLowerCase() === w;
+/** The character or demon a command means. "demon Berith" looks only at the demons; a plain name checks the character first. */
 function findWho(account, who) {
   if (!who) return account.character;
-  const w = who.toLowerCase();
-  return allCombatants(account).find(c => c.name.toLowerCase() === w || (c.demon || '').toLowerCase() === w) || null;
+  if (DEMON_WORD.test(who)) {
+    const d = account.demons.filter(Boolean).find(named(who.replace(DEMON_WORD, '').toLowerCase()));
+    if (d) return d;
+  }
+  return allCombatants(account).find(named(who.toLowerCase())) || null;
+}
+/** True when a plain name fits both the character and one of the demons. */
+function whoIsBoth(account, who) {
+  if (DEMON_WORD.test(who)) return false;
+  const is = named(who.toLowerCase());
+  return is(account.character) && account.demons.some(d => d && is(d));
+}
+/** The same command aimed at the demon: "demon " goes in front of the name (after the player's name in quotes). */
+export function aimAtDemon(text, who) {
+  const end = text.indexOf('"', text.indexOf('"') + 1) + 1;
+  const tail = text.slice(end);
+  const i = tail.toLowerCase().indexOf(who.toLowerCase());
+  return i < 0 ? text : text.slice(0, end) + tail.slice(0, i) + 'demon ' + tail.slice(i);
 }
 
 /** Turns on Psy or Nuclear for this account when something given mentions them. */

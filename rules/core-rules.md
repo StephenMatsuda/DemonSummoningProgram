@@ -535,16 +535,18 @@ The player's own skills take and give back MP automatically.
 | /take "player" item \[n\] | Takes items away |
 | /macca "player" ±n | Gives or takes Macca |
 | /hp or /mp "player" ±n \[who\] | Gives or takes HP or MP from the character or a named demon |
-| /skill "player" \[who\] skill | Offers a unique skill |
+| /skill "player" \[who\] skill | Offers a unique skill to the character or a named demon |
 | /slot "player" | Opens the next demon slot |
 | /bag "player" n | Sets how many items the bag holds |
-| /rest "player" \[who\] | Rests a character from the admin side |
+| /rest "player" \[who\] | Rests the character or a named demon, or everyone if nobody is named |
 | /gm "player" | GM mode: the account can hold any number of demons and has every item without end (using one never takes it from the bag). It also gets every demon it doesn't have yet, GM-only ones included, at its card level |
 | /get "player" | Asks for the player's whole character set |
 | /set "player" | Replaces it with the edited set, with a warning if that copy is out of date |
 | /msg "player" text | Sends a message that pops up on the player's phone |
 | /deleteaccount "player" | Deletes the account after a confirm: it leaves the list at once and the player's phone at its next sync. A copy stays in the mailbox sheet's Deleted tab |
 | /players, /help | Lists all accounts, or all commands |
+
+When the character and one of their demons have the same name, write "demon" in front of the name to mean the demon: /skill "player" demon Berith skill. Without it, the app asks which one is meant before sending.
 
 **Later:** compendium, fusion run by the players themselves, a Press Turn tracker and a negotiation helper.
 
