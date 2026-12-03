@@ -83,7 +83,7 @@ const STAT_EXTRAS = {
   St: ['Charge', 'Power Stremma', 'Luster Candy', 'Debilitate'],
   Vi: ['Luster Candy', 'Debilitate', 'Phys Block', 'Fire Block', 'Ice Block', 'Elec Block', 'Force Block', 'Light Block', 'Dark Block',
     'Fire Wall', 'Ice Wall', 'Elec Wall', 'Force Wall', 'Light Wall', 'Dark Wall', 'Endure', 'Enduring Soul',
-    'Light Life Aid', 'Life Aid', 'Light Mana Aid', 'Mana Aid', 'Victory Cry'],
+    'Light Life Aid', 'Life Aid', 'Light Mana Aid', 'Mana Aid', 'Victory Cry', 'Sturdy Stance'],
   Ag: ['Tetrakarn', 'Makarakarn', 'Tetraja', 'Tetra Break', 'Makara Break', 'Luster Candy', 'Debilitate', 'Port', 'Maport',
     'Beast Eye', 'Dragon Eye', 'Safeguard'],
   Ma: ['Concentrate', 'Mind Stremma', 'Luster Candy', 'Debilitate', 'Dekaja', 'Dekunda', 'Boon Boost', 'Boon Boost EX', 'Patra', 'Me Patra',
