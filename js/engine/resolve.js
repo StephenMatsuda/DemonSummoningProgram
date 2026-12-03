@@ -53,6 +53,12 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   // Qi: the hit uses another affinity (only one Qi per attack); everything else stays physical.
   const qi = active.find(m => m.affinityAs) || null;
   const hitAs = qi ? qi.affinityAs : element;
+  // Like Absolute Wicker, the Qi hit counts as its new element for Pleroma too (FORCE Pleroma, not SLASH Pleroma)
+  if (qi) {
+    const asCtx = { ...ctx, element: hitAs };
+    for (let i = active.length - 1; i >= 0; i--) if (active[i].pleroma) active.splice(i, 1);
+    active.push(...allMods.filter(m => m.pleroma && (!m.when || m.when(asCtx))));
+  }
 
   // MP cost
   const half = active.find(m => m.halfMp);
@@ -228,7 +234,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       ref.push(`If it hits, roll another d20: on ${d.natural ? 'a 20' : `${d.from}+`} it kills outright${d.lu ? ', widened by 1 for every 3 Lu you have over the target' : ''}. A boss spends a Death Ward instead.`);
     }
     if (convert) ref.push(`${convert.source}: this hit counts as ${element} for the foe's ${element} affinity, ${element} Block and ${element} Pleroma${['Light', 'Dark'].includes(element) ? ', and the Light and Dark instakill rule' : ''}. Everything else stays physical: Tetrakarn, Charge, and its dice + St, so it can still crit.`);
-    if (qi) ref.push(`Used at range (${qi.source}): the target's ${hitAs} affinity applies${qi.instakill ? ', and so does the Light and Dark instakill rule' : ''}. Everything else stays physical.`);
+    if (qi) ref.push(`Used at range (${qi.source}): this hit counts as ${hitAs} for the foe's ${hitAs} affinity, ${hitAs} Block and ${hitAs} Pleroma${qi.instakill ? ', and the Light and Dark instakill rule' : ''}. Everything else stays physical: Tetrakarn, Charge, and its dice + St, so it can still crit.`);
   }
   if (mode === 'plan') return finish(out, mode);
 

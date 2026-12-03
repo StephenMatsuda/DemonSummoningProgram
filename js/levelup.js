@@ -226,10 +226,16 @@ function targetClass(s) {
   return 'foe';
 }
 
-/** Elements the character attacks with: its damaging skills and its basic attack. */
+/**
+ * Elements the character attacks with: its damaging skills and its basic attack, plus what its hits can turn into
+ * (Jian Qi: FORCE, Divine Jian Qi: LIGHT, Absolute Wicker: DARK, Absolute Purity: LIGHT), whose Pleroma then counts.
+ */
 function attackElements(c, owned) {
   const els = new Set(owned.filter(s => s.damage || s.damageText).map(s => s.element).filter(Boolean));
   if (c.attackType) els.add(c.attackType);
+  for (const s of owned) { const q = /can be used at range\. Used at range, the hit deals (\w+) damage/.exec(s.effect || ''); if (q) els.add(q[1]); }
+  if (/^Absolute Wicker/.test(c.innate || '')) els.add('Dark');
+  if (/^Absolute Purity/.test(c.innate || '')) els.add('Light');
   return els;
 }
 

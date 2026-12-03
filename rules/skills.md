@@ -384,8 +384,8 @@ Qi lets a melee fighter strike from a distance. A combatant can hold several Qi 
 
 | Skill | Effect | Tier |
 | --- | --- | --- |
-| Jian Qi | Your single-target melee Slash skills, your Slash skills that hit random adjacent foes, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Force damage: the target's Force affinity applies, and everything else stays physical (St, crits, Charge, Slash Pleroma). Used at range, a random-target skill sends each hit to a random foe you can see | 2 |
-| Divine Jian Qi | Your single-target melee Slash skills, your Slash skills that hit random adjacent foes, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Light damage: the target's Light affinity applies, and the Light and Dark instakill rule applies. Everything else stays physical (St, crits, Charge, Slash Pleroma). Used at range, a random-target skill sends each hit to a random foe you can see. You can hold it next to Jian Qi | 2 |
+| Jian Qi | Your single-target melee Slash skills, your Slash skills that hit random adjacent foes, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Force damage: it counts as Force for the Force affinity, Force Block and Force Pleroma. Everything else stays physical: Tetrakarn, Charge, St and crits. Used at range, a random-target skill sends each hit to a random foe you can see | 2 |
+| Divine Jian Qi | Your single-target melee Slash skills, your Slash skills that hit random adjacent foes, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Light damage: it counts as Light for the Light affinity, Light Block, Light Pleroma and the instakill rule. Everything else stays physical: Tetrakarn, Charge, St and crits. Used at range, a random-target skill sends each hit to a random foe you can see. You can hold it next to Jian Qi | 2 |
 
 ### Heavy Weight (homebrew)
 
