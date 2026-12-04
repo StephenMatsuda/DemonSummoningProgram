@@ -490,3 +490,10 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 .btn.pick { background: #3E4E56; border-color: var(--accent); color: #D8C9A5; font-weight: 700; }
 .btn.pick:active { background: #4E636D; }
 .list > .panel-closer { margin-top: -4px; } /* bars.js loopPanels: evens out the gap above panel 2 */
+/* Start screen: the glitch video in each name bar's window (js/ui/glitch.js). "screen" lets its dark parts vanish,
+   so only the streaks light up over the sigil background. */
+.bar-win .bar-glitch { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; pointer-events: none; }
+/* A tapped name bar: the glitch stops and the bar glows blue for 0.2 s before the character opens (login.js) */
+.home-bars .dsp-bar.pressed .bar-glitch { display: none; }
+.home-bars .dsp-bar.pressed .bar-win { --a: .25; --tint: linear-gradient(rgba(0, 178, 178, var(--a)), rgba(0, 178, 178, var(--a))); filter: brightness(1.25); }
+.home-bars .dsp-bar.pressed .bar-art { filter: drop-shadow(0 0 3px #00B2B2) drop-shadow(0 0 9px rgba(0, 178, 178, .85)); }

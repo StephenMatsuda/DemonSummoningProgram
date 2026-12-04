@@ -7,6 +7,7 @@
 import { mount, html, raw, esc } from './dom.js';
 import { listAccounts } from '../store.js';
 import { bar, watchBars } from './bars.js';
+import { startGlitch } from './glitch.js';
 
 export const NAME_MAX = 32;
 
@@ -34,9 +35,15 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
         </div>
       </div>`, {
       go: () => submit(document.getElementById('login-name').value),
-      pick: el => onOpen(el.dataset.name),
+      // A tap stops that bar's glitch and lights it blue for a moment before the character opens (user, 2026-12-04)
+      pick: el => {
+        if (el.classList.contains('pressed')) return;
+        el.classList.add('pressed');
+        setTimeout(() => onOpen(el.dataset.name), 200);
+      },
       admin: () => { gm = !gm; render(); document.getElementById('login-name').focus(); },
     });
+    startGlitch(document.getElementById('app'));
     const input = document.getElementById('login-name');
     input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(input.value); });
     watchBars();
