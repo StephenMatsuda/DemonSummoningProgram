@@ -311,7 +311,7 @@ function artBlock(c, isChar, aff, elements, hiddenSlots, view) {
     <div class="art-layer art-pic" style="${maskStyle(img('frame'))}"><div class="art-pic-box" style="${pct(A.frame)}">${isChar ? characterPic(c, 'pic art') : demonPic(c.demon, 'pic art')}</div></div>
     ${isChar ? `<span class="art-layer art-tri" aria-hidden="true" style="${maskStyle(img('tri'))}"></span>` : ''}
     <img class="art-layer art-sheet" src="${img('sheet')}" alt="">
-    ${isChar ? `<button class="art-tri-btn glow-text" data-act="pic" style="${pct(A.tri)}">Change pic</button>` : ''}
+    ${isChar ? `<button class="art-tri-btn glow-text" data-act="pic" style="${pct(A.tri)}"><span>change pic</span></button>` : ''}
     ${stats}${els}
   </div>`;
 }
