@@ -3,7 +3,7 @@
 // so no two bars look alike. The video is loaded as a whole file (not streamed), which also works when the phone
 // plays it from its stored copy. Off for people who ask their phone for less motion.
 
-const SRC = 'images/home/glitch-cyan.mp4'; // tinted cyan/beige from the user's purple clip (2026-12-04)
+const SRC = 'images/home/glitch-cyan-2.mp4'; // tinted cyan/beige from the user's purple clip; no black lead-in (2026-12-04)
 let video = null, loading = null, raf = 0, bars = [];
 
 function load() {
@@ -22,6 +22,9 @@ function load() {
 export async function startGlitch(root) {
   stopGlitch();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Trying strengths (2026-12-04): the address may end in ?glitch=1, 2 or 3 (60 %, 40 %, 25 %); 40 % otherwise
+  const TRY = { 1: 0.6, 2: 0.4, 3: 0.25 }[new URLSearchParams(location.search).get('glitch')];
+  if (TRY) document.documentElement.style.setProperty('--glitch', TRY);
   const wins = [...root.querySelectorAll('.home-bars .bar-win')];
   if (!wins.length) return;
   // Each bar gets its own band of the video, spread over its height
