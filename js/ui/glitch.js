@@ -3,7 +3,7 @@
 // so no two bars look alike. The video is loaded as a whole file (not streamed), which also works when the phone
 // plays it from its stored copy. Off for people who ask their phone for less motion.
 
-const SRC = 'images/home/glitch.mp4';
+const SRC = 'images/home/glitch-cyan.mp4'; // tinted cyan/beige from the user's purple clip (2026-12-04)
 let video = null, loading = null, raf = 0, bars = [];
 
 function load() {
