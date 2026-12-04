@@ -320,6 +320,11 @@ input, select { font: inherit; }
 .offer-wrap { display: flex; flex-direction: column; gap: 4px; }
 .offer-slot { color: var(--gold); padding-left: 2px; }
 .offer-name { font: 700 16px var(--mono); }
+/* Level-up card header: the info line sits beside the name when it fits, else on its own line under it, right-aligned,
+   so a long name or reach never squeezes the name (user, 2026-12-04) */
+.offer-head { flex-wrap: wrap; justify-content: space-between; column-gap: 10px; row-gap: 2px; }
+.offer-head > .offer-name { flex: 0 1 auto; }
+.offer-head > small { flex: 0 1 auto; max-width: 100%; margin-left: auto; text-align: right; }
 .full-text { border-left: 2px solid var(--line); padding-left: 8px; }
 .innate-option { flex-direction: column; align-items: flex-start; }
 .innate-option > small, .innate-option > b { white-space: normal; overflow-wrap: break-word; max-width: 100%; text-align: left; font-family: var(--sans); }

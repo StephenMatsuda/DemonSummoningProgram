@@ -27,7 +27,7 @@ export function showLevelUp({ account, data, save, onDone }) {
   const skillCard = (s, key, extra = '') => {
     const more = moreOpen.has(key);
     return `<div class="panel col offer-card">
-      <div class="row" style="justify-content:space-between"><b class="offer-name">${skillName(s)}</b><small class="mono">${kindLabel(s)}${(r => r ? ` · ${esc(r)}` : '')(shortReach(s, data))}${typeof s.tier === 'number' ? ` · T${s.tier}` : ''}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></div>
+      <div class="row offer-head"><b class="offer-name">${skillName(s)}</b><small class="mono">${kindLabel(s)}${(r => r ? ` · ${esc(r)}` : '')(shortReach(s, data))}${typeof s.tier === 'number' ? ` · T${s.tier}` : ''}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></div>
       <div>${colorElements(summarize(s, data))}</div>
       ${more ? `<div class="note full-text">${colorElements(fullText(s, data))}</div>` : ''}
       <div class="row"><button class="art-btn help ${more ? 'on' : ''}" data-act="more" data-k="${esc(key)}" aria-label="${more ? 'Less' : 'More'}" aria-expanded="${more}">?</button>${extra}</div>
