@@ -22,9 +22,6 @@ function load() {
 export async function startGlitch(root) {
   stopGlitch();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  // Trying strengths (2026-12-04): the address may end in ?glitch=1, 2 or 3 (60 %, 40 %, 25 %); 40 % otherwise
-  const TRY = { 1: 0.6, 2: 0.4, 3: 0.25 }[new URLSearchParams(location.search).get('glitch')];
-  if (TRY) document.documentElement.style.setProperty('--glitch', TRY);
   const wins = [...root.querySelectorAll('.home-bars .bar-win')];
   if (!wins.length) return;
   // Each bar gets its own band of the video, spread over its height
