@@ -62,7 +62,7 @@ function aoeShape(s, ailmentOnly) {
   return row ? row.text(tier) : 'All foes';
 }
 
-/** The reach for short info lines (skill lists, skill bars, level-up cards): without ", random foes inside", which the
+/** The reach for short info lines (skill lists, skill bars; level-up cards leave it out since 2026-12-04): without ", random foes inside", which the
  *  skill's summary already says ("each on a random foe in a Wide line 8") and which crowds the line. "Anyone on the
  *  field" becomes "Anyone" (user, 2026-12-04: it squeezed the skill name on level-up cards). */
 export const shortReach = (s, data, c = null) => (reachOf(s, data, c) || '')

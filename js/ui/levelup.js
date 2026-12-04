@@ -4,7 +4,6 @@
 // which can't be undone, and the offers stay the same when going back, so nothing can be rerolled.
 // Progress is saved after every step, so closing the app keeps it too.
 
-import { shortReach } from '../engine/reach.js';
 import { mount, html, raw, esc, colorElements, skillName } from './dom.js';
 import { STATS } from '../rules/constants.js';
 import { slotsFor, maxHp, maxMp, LOOP, affinities, actionsFirst } from '../model.js';
@@ -27,7 +26,7 @@ export function showLevelUp({ account, data, save, onDone }) {
   const skillCard = (s, key, extra = '') => {
     const more = moreOpen.has(key);
     return `<div class="panel col offer-card">
-      <div class="row offer-head"><b class="offer-name">${skillName(s)}</b><small class="mono">${kindLabel(s)}${(r => r ? ` · ${esc(r)}` : '')(shortReach(s, data))}${typeof s.tier === 'number' ? ` · T${s.tier}` : ''}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></div>
+      <div class="row offer-head"><b class="offer-name">${skillName(s)}</b><small class="mono">${kindLabel(s)}${typeof s.tier === 'number' ? ` · T${s.tier}` : ''}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></div>
       <div>${colorElements(summarize(s, data))}</div>
       ${more ? `<div class="note full-text">${colorElements(fullText(s, data))}</div>` : ''}
       <div class="row"><button class="art-btn help ${more ? 'on' : ''}" data-act="more" data-k="${esc(key)}" aria-label="${more ? 'Less' : 'More'}" aria-expanded="${more}">?</button>${extra}</div>

@@ -184,6 +184,16 @@ export function cleanBag(account) {
   return changed;
 }
 
+// Skills the rules renamed: a save that still has the old name gets the new one when the account is opened or
+// replaced by /set, so the skill isn't lost. Old name (lowercase) → new name.
+const RENAMED_SKILLS = { 'crimson moon sword art': 'Crimson Sword' }; // 2026-12-04, shorter for level-up cards
+export function renameOldSkills(account) {
+  const fix = n => RENAMED_SKILLS[String(n).toLowerCase()] || n;
+  for (const c of allCombatants(account)) if (Array.isArray(c.skills)) c.skills = c.skills.map(fix);
+  for (const o of account.skillOffers || []) if (o.skill) o.skill = fix(o.skill);
+  return account;
+}
+
 export function allCombatants(account) {
   return [account.character, ...account.demons.filter(Boolean)];
 }

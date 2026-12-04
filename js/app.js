@@ -2,7 +2,7 @@
 
 import { loadRules } from './rules/parse.js';
 import { listAccounts, loadAccount, saveAccount, hasBooted, markBooted } from './store.js';
-import { createCharacter, createAccount } from './model.js';
+import { createCharacter, createAccount, renameOldSkills } from './model.js';
 import { unlockFor } from './commands.js';
 import { playBoot } from './ui/boot.js';
 import { showLogin } from './ui/login.js';
@@ -51,7 +51,7 @@ function login() {
     onOpen: async name => {
       const acc = loadAccount(name);
       if (!acc) { toast(`No save for ${name} on this phone.`); return; }
-      app.account = acc;
+      app.account = renameOldSkills(acc);
       await playBoot({ rosterCount: app.data.rosterCount, name: acc.name, allowSkip: true });
       enter();
     },

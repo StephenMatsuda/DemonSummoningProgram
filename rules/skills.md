@@ -22,7 +22,7 @@ Every skill here comes from SMT V, plus the Gun skills from SMT IV, which count 
 
 **Physical dice:** physical skills roll more dice than magic of the same tier, most of all the ones with no extra effect. No physical skill uses d12s, so buffs and debuffs rarely need the above-d12 rule.
 
-**Tier 4:** SMT V has almost no severe physical skills, so tier 4 borrows from other Atlus games. Catastrophe is from SMT V, God's Hand, Gigantomachia, One-shot Kill and Riot Gun from Persona 5, and Crimson Moon Sword Art from Metaphor: ReFantazio. Hammer of Justice and Mania Bullet are Metaphor skills too: they leave a one-time weakness.
+**Tier 4:** SMT V has almost no severe physical skills, so tier 4 borrows from other Atlus games. Catastrophe is from SMT V, God's Hand, Gigantomachia, One-shot Kill and Riot Gun from Persona 5, and Crimson Sword (Crimson Moon Sword Art) from Metaphor: ReFantazio. Hammer of Justice and Mania Bullet are Metaphor skills too: they leave a one-time weakness.
 
 SMT effects translate like this: "high crit rate" is +1 crit range, "high damage on crit" means a crit rolls the dice three times, and "low hit rate" is −5 to hit.
 
@@ -38,7 +38,7 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 | Heat Wave | All foes | 2d4 + St | 1 | 3 | – | 1 |
 | Critical Wave | All foes | 1d8 + St | 1 | 4 | +1 crit range | 1 |
 | Deathbound | All foes | 3d6 + St | 1 | 6 | – | 2 |
-| Crimson Moon Sword Art | All foes | 6d8 + St | 1 | 20 | Secondary Charm | 4 |
+| Crimson Sword | All foes | 6d8 + St | 1 | 20 | Secondary Charm | 4 |
 | Bouncing Claw | 1 foe | 1d4 per hit + St | d4, max 3 | 3 | – | 1 |
 | Damascus Claw | 1 foe | 1d4 per hit + St | d4, min 2, max 3 | 6 | – | 2 |
 | Nihil Claw | 1 foe | 1d6 per hit + St | d4, min 2, max 3 | 12 | – | 2 |

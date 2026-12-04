@@ -9,7 +9,7 @@
 //   /msg "player" text                      /players                     /help
 //   /deleteaccount "player"   (admin screen asks first, then the mailbox moves the account to its Deleted tab)
 
-import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount, cleanBag, addDemon } from './model.js';
+import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount, cleanBag, addDemon, renameOldSkills } from './model.js';
 import { rest, changeHp, changeMp } from './apply.js';
 import { levelUpDemon } from './levelup.js';
 import { parseEssence } from './essences.js';
@@ -401,6 +401,7 @@ export function applyCommand(account, text, data) {
       const keepName = account.name, v = account.version || 0;
       for (const k of Object.keys(account)) delete account[k];
       Object.assign(account, args.save, { name: keepName, version: Math.max(v, args.save.version || 0) });
+      renameOldSkills(account);
       out.popups.push('The GM updated your save.');
       break;
     }
