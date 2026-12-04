@@ -493,7 +493,7 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 /* Start screen: the glitch video in each name bar's window (js/ui/glitch.js). "screen" lets its dark parts vanish,
    so only the streaks light up over the sigil background. */
 .bar-win .bar-glitch { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; pointer-events: none; }
-/* A tapped name bar: the glitch stops and the bar glows blue for 0.2 s before the character opens (login.js) */
+/* A tapped name bar: the glitch stops and the whole bar gets a cyan glow around its outline, the same glow as the
+   white title text (.glow-text), for 0.2 s before the character opens (login.js). Nothing is filled in. */
 .home-bars .dsp-bar.pressed .bar-glitch { display: none; }
-.home-bars .dsp-bar.pressed .bar-win { --a: .25; --tint: linear-gradient(rgba(0, 178, 178, var(--a)), rgba(0, 178, 178, var(--a))); filter: brightness(1.25); }
-.home-bars .dsp-bar.pressed .bar-art { filter: drop-shadow(0 0 3px #00B2B2) drop-shadow(0 0 9px rgba(0, 178, 178, .85)); }
+.home-bars .dsp-bar.pressed { filter: drop-shadow(0 0 2px #00B1B1) drop-shadow(0 0 6px #00B1B1); }
