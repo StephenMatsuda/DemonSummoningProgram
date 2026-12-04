@@ -297,8 +297,9 @@ input, select { font: inherit; }
 .switch { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
 .switch input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
 .result { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-.result .big, .big { font: 700 32px/1.1 var(--mono); color: var(--accent); }
-.big small { font-size: 13px; color: var(--dim); font-weight: 400; }
+/* Roll results: white with the cyan glow used on the detail screen's stat numbers (.glow-text) */
+.result .big, .big { font: 700 32px/1.1 var(--mono); color: #fff; text-shadow: 0 0 2px #00B1B1, 0 0 6px #00B1B1; }
+.big small { font-size: 13px; color: var(--dim); font-weight: 400; text-shadow: none; }
 .result.good .big { color: var(--good); }
 .result.bad .big { color: #ff9cb2; }
 .hits { display: flex; flex-direction: column; gap: 4px; }
