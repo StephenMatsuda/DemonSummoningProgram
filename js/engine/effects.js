@@ -216,6 +216,11 @@ export function innateEffects(innate) {
   } else if (/^While on the field, allies' (healing|support) skills cost half MP/.test(effect)) {
     const which = /healing/.test(effect) ? 'heal' : 'support';
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field`, halfMp: true, when: ctx => which === 'heal' ? ctx.heal : ['support', 'recovery'].includes(ctx.skill.kind) && !ctx.heal });
+  } else if ((m = /^While on the field, all allies' (\w+) damage, the basic Attack included, steps its dice up 1/.exec(effect))) {
+    // Thrust Enhancer (Zhu Tun She, 2026-12-04): the skill's own element counts, so a Thrust skill turned into Light
+    // or Dark by Absolute Wicker / Jian Qi still steps up (everything but affinity, Block and Pleroma stays physical)
+    const tel = canon(m[1]);
+    out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field (${tel} dice 1 size bigger)`, diceSteps: 1, when: ctx => !ctx.heal && (ctx.basicAttack ? ctx.attacker.attackType : ctx.skill.element) === tel });
   } else if (/^While on the field, all allies get that element's Pleroma/.test(effect)) {
     const pel = el;
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field (${pel} Pleroma)`, pleroma: 0.25, when: ctx => !ctx.heal && ctx.element === pel });

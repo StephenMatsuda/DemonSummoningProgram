@@ -57,7 +57,7 @@ export function showLevelUp({ account, data, save, onDone }) {
           <p>Pick one new skill. Offers go up to tier ${tierCap(c.level)} at level ${c.level}.</p>
           <div class="list">${raw(st.offers.map((o, i) => {
             const s = data.skills.get(o.name.toLowerCase());
-            return `<div class="offer-wrap"><small class="label offer-slot">${esc(o.slot)}</small>${skillCard(s, `offer:${i}`, `<button class="btn primary grow" data-act="offer" data-i="${i}">Pick ${esc(s.name)}</button>`)}</div>`;
+            return `<div class="offer-wrap"><small class="label offer-slot">${esc(o.slot)}</small>${skillCard(s, `offer:${i}`, `<button class="btn pick grow" data-act="offer" data-i="${i}">Pick ${esc(s.name)}</button>`)}</div>`;
           }).join('') || '<div class="note">No skill fits right now.</div>')}</div>
           ${st.offers.length ? raw('<button class="btn ghost" data-act="skipSkill">Don\'t learn a skill this level</button>') : raw('<button class="btn" data-act="skipSkill">Continue</button>')}`;
         break;

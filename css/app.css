@@ -71,7 +71,7 @@ input, select { font: inherit; }
 /* ---------- generic screen ---------- */
 .screen { padding: 16px; padding-bottom: 40px; min-height: 100vh; }
 .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; min-height: 40px; }
-.topbar h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; font: 600 18px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.topbar h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; font: 600 18px/1.2 var(--mono); letter-spacing: .04em; color: #D8C9A5; } /* titles: the art's beige, as written (user, 2026-12-04) */
 .btn {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 10px 14px; min-height: 44px; cursor: pointer; font-family: var(--mono); letter-spacing: .03em;
@@ -84,16 +84,15 @@ input, select { font: inherit; }
 .icon-btn { width: 44px; height: 44px; padding: 0; display: inline-grid; place-items: center; font-size: 20px; }
 /* Stone buttons from the user's art (images/ui, cut from their button sheet 2026-12-03): a slate stone with a beige
    edge and a cyan glow, the symbol or word drawn in, so the button's own text is hidden (aria-label names it).
-   Back: every .btn.icon-btn (the older stone, btn-1, with "‹" as text; the Esc, Rest and New stones are shelved). b2: minus, b3: plus, help: "?" (condition boxes,
+   The back button (.btn.icon-btn) is the plain generic one (user, 2026-12-04). b2: minus, b3: plus, help: "?" (condition boxes,
    More on skills), blank: any other button, with its symbol as text (the Notes pen). */
-.btn.icon-btn, .art-btn { flex: none; border: 0; border-radius: 0; padding: 0; min-height: 0; cursor: pointer; display: inline-grid; place-items: center;
+.art-btn { flex: none; border: 0; border-radius: 0; padding: 0; min-height: 0; cursor: pointer; display: inline-grid; place-items: center;
   background: 0 0 / 100% 100% no-repeat; color: transparent; font-size: 0; text-shadow: none; }
-.btn.icon-btn { background-image: url(../images/ui/btn-1.webp); width: 40px; height: auto; aspect-ratio: 130 / 153; padding-bottom: 6px; color: #D8C9A5; font: 700 20px/1 var(--mono); text-shadow: 0 0 4px #000; }
 .art-btn.b2 { background-image: url(../images/ui/minus.webp); width: 46px; aspect-ratio: 205 / 167; }
 .art-btn.b3 { background-image: url(../images/ui/plus.webp); width: 46px; aspect-ratio: 205 / 167; }
 .art-btn.help { background-image: url(../images/ui/help.webp); width: 38px; aspect-ratio: 206 / 168; }
 .art-btn.blank { background-image: url(../images/ui/blank.webp); aspect-ratio: 205 / 168; color: #D8C9A5; font: 700 20px/1 var(--mono); text-shadow: 0 0 4px #000; }
-.btn.icon-btn:active, .btn.icon-btn:focus-visible, .art-btn:active, .art-btn:focus-visible, .art-btn.on { transform: none; outline: none; filter: brightness(1.25) drop-shadow(0 0 5px rgba(0, 178, 178, .8)); }
+.art-btn:active, .art-btn:focus-visible, .art-btn.on { transform: none; outline: none; filter: brightness(1.25) drop-shadow(0 0 5px rgba(0, 178, 178, .8)); }
 /* Panels from the user's art: the beige edge stretched over the panel, the inside a window to the background
    (.panel-win, lined up by bars.js like the bars). p1: HP/MP, p2: innate skill, p3: the down banner. Padding keeps the
    text inside the slanted edges. */
@@ -182,7 +181,6 @@ input, select { font: inherit; }
 .footer-actions .btn { flex: 1; }
 
 /* ---------- party ---------- */
-.player-name { font: 700 20px/1.2 var(--mono); letter-spacing: .06em; text-align: center; color: var(--accent); margin: 4px 0 14px; text-transform: uppercase; overflow-wrap: anywhere; }
 .party-top { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; margin-bottom: 14px; }
 .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; cursor: pointer; display: flex; gap: 10px; align-items: center; min-height: 84px; }
 .card:active { background: var(--panel-2); }
@@ -349,7 +347,7 @@ input, select { font: inherit; }
 /* ---------- dialogs ---------- */
 .modal-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: grid; place-items: center; padding: 16px; z-index: 50; }
 .modal { background: var(--panel); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px; max-width: 420px; width: 100%; max-height: 85vh; overflow: auto; }
-.modal h2 { margin: 0 0 8px; font: 700 16px var(--mono); color: var(--accent); }
+.modal h2 { margin: 0 0 8px; font: 700 16px var(--mono); color: #D8C9A5; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; font: 13px var(--mono); z-index: 60; max-width: 90vw; }
 
 /* ---------- update bar (a new version is ready) ---------- */
@@ -478,11 +476,11 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 .notes .note-title { font: 600 17px var(--sans); margin-bottom: 10px; }
 .notes .note-text { display: block; min-height: calc(100vh - 190px); resize: vertical; font: 16px/1.5 var(--sans); white-space: pre-wrap; }
 .notes-fab .fab-icon { transform: translate(2px, -3px); font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-variant-emoji: text; color: #D8C9A5; }
-/* Bag screen: the Macca bar (images/ui/macca.webp, 1059×214). The label's inside is a window to the background;
-   the player types their Macca into the black field, right of the Macca sign (field: 367–1022 × 34–184). */
-.macca-bar { position: relative; display: block; width: 100%; aspect-ratio: 1059 / 214; margin: 0 0 12px; --a: .12; --tint: linear-gradient(rgba(17, 47, 39, var(--a)), rgba(17, 47, 39, var(--a))); }
-.macca-bar > .macca-win { -webkit-mask: none; mask: none; -webkit-mask-image: url(../images/ui/macca-mask.webp); mask-image: url(../images/ui/macca-mask.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0; }
-.macca-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.macca-bar input { position: absolute; left: 46%; right: 4.5%; top: 18%; bottom: 17%; width: auto; min-width: 0; background: transparent; border: none; outline: none; padding: 0 6px; text-align: right;
-  font: 700 22px var(--mono); color: #E8FFFF; text-shadow: 0 0 6px rgba(0, 178, 178, .9); caret-color: #00B2B2; }
+/* Bag screen: the old Macca row (the art bar was dropped, 2026-12-04); the player types their own Macca into it */
+.macca-row input { flex: 1; min-width: 0; text-align: right; background: transparent; border: 0; outline: none; padding: 0; font: 700 16px var(--mono); color: var(--gold); caret-color: var(--accent); }
+.macca-row:focus-within { border-color: var(--accent); }
+/* Level-up "Pick …" buttons: the art's slate (#3E4E56, confirmed by the user) with a cyan edge and beige words, so
+   they sit with the beige-edged panels instead of shouting over the skill */
+.btn.pick { background: #3E4E56; border-color: var(--accent); color: #D8C9A5; font-weight: 700; }
+.btn.pick:active { background: #4E636D; }
 .list > .panel-closer { margin-top: -4px; } /* bars.js loopPanels: evens out the gap above panel 2 */

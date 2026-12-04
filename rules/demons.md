@@ -13,7 +13,7 @@ The roster is locked: 50 early-game demons plus 14 picked for later. Every innat
 | 2 | Mandrake | Yoma | Ward Off Evil | – |
 | 2 | Neko Shogun | Wargod | Paw-to-Paw Combat | – |
 | 3 | Daemon | Brute | Absolute Wicker (homebrew) | Hellish Slash |
-| 3 | Zhu Tun She | Drake | Forgotten Snake (homebrew) | Burn Bridges Rush |
+| 3 | Zhu Tun She | Drake | Thrust Enhancer | Burn Bridges Rush |
 | 3 | Cait Sith | Beast | Paw-to-Paw Combat | – |
 | 3 | Sandman | Night | Unending Nightmare | – |
 | 3 | Erthys | Element | Elec Enhancer | – |
@@ -110,7 +110,7 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Fickle Personality (homebrew) | Jack Frost | While you have an ailment, your Ice skills deal double damage: the final damage is doubled, after weakness and crit dice |
 | Pandemonic Feast (homebrew) | Mermaid, Yakshini, Cherub | While on the field, every multi-hit skill on your side steps its dice up 1 |
 | Virus Carrier (homebrew) | Halphas | When one of your ailment rolls lands, you get back the MP that skill cost |
-| Forgotten Snake (homebrew) | Zhu Tun She | Your attacks always crit against a target that is Asleep or has Mirage, magic included |
+| Thrust Enhancer | Zhu Tun She | While on the field, all allies' Thrust damage, the basic Attack included, steps its dice up 1 |
 | Absolute Wicker (homebrew) | Daemon | Each time you use a physical skill, you may make it a Dark skill instead. It then counts as Dark for the Dark affinity, Dark Block, Dark Pleroma and the instakill rule. Everything else stays physical: Tetrakarn, Charge, and the skill's dice + St, reach and hits, so it can still crit |
 | Absolute Purity (homebrew) | Unicorn | Each time you use a physical skill, you may make it a Light skill instead. It then counts as Light for the Light affinity, Light Block, Light Pleroma and the instakill rule. Everything else stays physical: Tetrakarn, Charge, and the skill's dice + St, reach and hits, so it can still crit |
 | Helmsman | Turdak | When the next player in seat order attacks while they have Mirage, roll a d20: on 16+ Mirage's −5 doesn't apply to that attack |
@@ -132,7 +132,7 @@ These belong to the players' own characters. Players can pick them in character 
 2. **Omagatoki stays parked.** Fickle Personality, Pandemonic Feast and Virus Carrier only worked during Omagatoki in V, so they got homebrewed effects that work without it. Forager got a homebrewed effect too.
 3. **Switch-in triggers fire once per fight per demon.** Switching is free, so Trumpeter and similar demons could otherwise be cycled every turn.
 4. **Paw-to-Paw needs a partner.** It only works while a second cat (Cait Sith, Nekomata, Neko Shogun, Ose, or the player character Mr. Black) is on the field. Since everyone fields one combatant, that partner has to come from another player, which rewards planning stocks together. White Rider and Four Horsemen are cut for now.
-5. **Ma-based crits exist, but only through innates and Omagatoki.** Ma-based skills never crit on their own. Speed Star, Scales of Dominion, Forgotten Snake, Omagatoki: Critical and the conjured weapons (Cast, Summon and Conjure Dagger, Cast and Conjure Hammer on the Skills tab) are the ways they can, so the base rule stays clean.
+5. **Ma-based crits exist, but only through innates and Omagatoki.** Ma-based skills never crit on their own. Speed Star, Scales of Dominion, Omagatoki: Critical and the conjured weapons (Cast, Summon and Conjure Dagger, Cast and Conjure Hammer on the Skills tab) are the ways they can, so the base rule stays clean.
 6. **Forager demons grow by fighting.** Tsuchigumo and Pyro Jack can pick up skills from enemies they defeat, so they're the one way to learn skills outside the level list and fusion.
 7. **Element demons are party buffers.** With skill potential parked, their Enhancer innates hand out Pleroma, which gives Erthys, Aeros, Aquans and Flaemis a reason to be fielded instead of only fused.
 8. **Sleep needed a cap.** With Unending Nightmare, every hit on a sleeper would crit for free icons, so only the first hit counts.
