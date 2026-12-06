@@ -121,7 +121,7 @@ input, select { font: inherit; }
 .error { color: #ff9cb2; font-size: 13px; }
 
 /* ---------- boot ---------- */
-.boot { position: fixed; inset: 0; background: var(--bg); overflow: hidden; cursor: pointer; user-select: none; }
+.boot { position: fixed; inset: 0; z-index: 100; /* above the app (z-index 1) and its moving background */ background: var(--bg); overflow: hidden; cursor: pointer; user-select: none; }
 .boot-console { font-size-adjust: none; position: absolute; left: min(24px, 3.5vw); top: 24px; right: 0; font: min(13.5px, 2.9vw)/1.4 var(--term); color: var(--text); white-space: pre; overflow: hidden; }
 @media (min-width: 700px) { .boot-console { font-size: 16px; } }
 .boot-console .ok { color: var(--accent); }
