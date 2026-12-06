@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-12-04-1144';
+const VERSION = 'comp-2026-12-06-1215';
 // @version-end
 
 // @files-start
@@ -49,10 +49,10 @@ const FILES = [
   'images/home/bar-4-mask.webp',
   'images/home/bg.webp',
   'images/home/bg-plain.webp',
-  'images/home/glitch-cyan-2.mp4',
   'images/home/mid.webp',
   'images/home/name-cursor.webp',
   'images/home/name-field.webp',
+  'images/home/rain-glyphs.png',
   'images/icons/apple-touch-icon.png',
   'images/icons/icon-192.png',
   'images/icons/icon-512.png',
@@ -102,12 +102,12 @@ const FILES = [
   'js/ui/detail.js',
   'js/ui/dom.js',
   'js/ui/fusion.js',
-  'js/ui/glitch.js',
   'js/ui/levelup.js',
   'js/ui/login.js',
   'js/ui/notes.js',
   'js/ui/offers.js',
   'js/ui/party.js',
+  'js/ui/rain.js',
   'js/ui/skillpanel.js',
   'manifest.webmanifest',
   'rules/cards.md',

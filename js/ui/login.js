@@ -7,7 +7,7 @@
 import { mount, html, raw, esc } from './dom.js';
 import { listAccounts } from '../store.js';
 import { bar, watchBars } from './bars.js';
-import { startGlitch } from './glitch.js';
+import { startRain } from './rain.js';
 
 export const NAME_MAX = 32;
 
@@ -18,7 +18,7 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
   const render = (error = '') => {
     mount(html`
       <div class="screen home">
-        <div class="home-bg" aria-hidden="true"></div>
+        <div class="home-bg" aria-hidden="true"><img class="home-emblem" src="images/boot/emblem.png" alt=""></div>
         <button class="home-gm ${gm ? 'on' : ''}" data-act="admin" aria-label="${gm ? 'Back to names' : 'GM'}" aria-pressed="${gm}"><img src="images/ui/gm.webp" alt=""></button>
         <div class="home-lower">
           <img class="home-title" src="images/boot/title.png" alt="Demon Summoning Program">
@@ -35,7 +35,7 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
         </div>
       </div>`, {
       go: () => submit(document.getElementById('login-name').value),
-      // A tap stops that bar's glitch and lights it blue for a moment before the character opens (user, 2026-12-04)
+      // A tap freezes the rain in that bar and lights it blue for a moment before the character opens (user, 2026-12-04)
       pick: el => {
         if (el.classList.contains('pressed')) return;
         el.classList.add('pressed');
@@ -43,7 +43,7 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
       },
       admin: () => { gm = !gm; render(); document.getElementById('login-name').focus(); },
     });
-    startGlitch(document.getElementById('app'));
+    startRain(document.querySelector('.home-bg'));
     const input = document.getElementById('login-name');
     input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(input.value); });
     watchBars();

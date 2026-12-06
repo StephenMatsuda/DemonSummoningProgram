@@ -412,7 +412,7 @@ body.sheet-open { overflow: hidden; }
    cut through the panel: .bar-win (bars.js) shows the background image, lined up with the background layer.
    z-index 0 keeps all of this in its own layer, so the boot sequence and toasts still cover it. */
 .screen.home { --w: min(100vw, 480px); padding: 0 0 40px; display: flex; flex-direction: column; position: relative; z-index: 0; overflow: hidden; min-height: calc(100vh + var(--w) * .45); } /* always a bit taller than the phone, so it scrolls */
-.home-bg { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); transform: translate(-50%, 0); background: url(../images/home/bg.webp) center top / 100% auto no-repeat #091F17; z-index: 0; will-change: transform; pointer-events: none; }
+.home-bg { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); transform: translate(-50%, 0); background: #091F17; z-index: 0; will-change: transform; pointer-events: none; }
 .home > :not(.home-bg) { position: relative; z-index: 1; }
 /* The panel's slanted top crosses the title, so most of "DEMON SUMMONING" sits on the gray. */
 .home-lower { flex: 1; display: flex; flex-direction: column; margin-top: calc(var(--w) * .62); }
@@ -490,10 +490,13 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 .btn.pick { background: #3E4E56; border-color: var(--accent); color: #D8C9A5; font-weight: 700; }
 .btn.pick:active { background: #4E636D; }
 .list > .panel-closer { margin-top: -4px; } /* bars.js loopPanels: evens out the gap above panel 2 */
-/* Start screen: the glitch video in each name bar's window (js/ui/glitch.js). "screen" lets its dark parts vanish,
-   so only the streaks light up over the sigil background. */
-.bar-win .bar-glitch { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; pointer-events: none; opacity: var(--glitch, .4); } /* 40 %: the user's pick of 60 / 40 / 25 % */
-/* A tapped name bar: the glitch stops and the whole bar gets a cyan glow around its outline, the same glow as the
+/* A tapped name bar: the rain in it stops and the whole bar gets a cyan glow around its outline, the same glow as the
    white title text (.glow-text), for 0.2 s before the character opens (login.js). Nothing is filled in. */
-.home-bars .dsp-bar.pressed .bar-glitch { display: none; }
 .home-bars .dsp-bar.pressed { filter: drop-shadow(0 0 2px #00B1B1) drop-shadow(0 0 6px #00B1B1); }
+/* Start screen background (2026-12-06): the text rain (js/ui/rain.js, all settings at its top) on the dark green,
+   Moloch and his circle on top of it (the boot picture, placed where the old background had them). The name bars'
+   windows show the rain behind them (.bar-rain); a tapped bar's rain stands still. */
+.home-bg .rain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home-bg .home-emblem { position: absolute; left: 3.47%; top: calc(var(--w) * .0442); width: 93.06%; }
+.home-bars .bar-win { background-image: none; background-color: #0D271F; }
+.bar-win .bar-rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
