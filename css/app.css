@@ -31,8 +31,10 @@
   --panel: #133a2f;
   --panel-2: #174538;
   --line: #24584a;
-  --text: #D8C8A5;
-  --dim: #A6A285;
+  --text: #FFFFFF;          /* all text: white with the blue glow (user, 2026-12-06; was beige #D8C8A5) */
+  --dim: rgba(255, 255, 255, .62); /* small labels and side notes: white, a bit weaker (was #A6A285) */
+  --glow: 0 0 2px #00B1B1, 0 0 6px #00B1B1;
+  --glow-soft: 0 0 2px rgba(0, 177, 177, .7), 0 0 5px rgba(0, 177, 177, .4);
   --accent: #00B2B2;
   --accent-soft: rgba(0, 178, 178, .18);
   --warn: #A71C40;
@@ -54,6 +56,7 @@ html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
+  text-shadow: var(--glow); /* every text inherits the blue glow */
   font: 15px/1.45 var(--sans);
   /* Oranienbaum is narrow with small lowercase letters: scale every size to a readable x-height. */
   font-size-adjust: 0.5;
@@ -71,7 +74,7 @@ input, select { font: inherit; }
 /* ---------- generic screen ---------- */
 .screen { padding: 16px; padding-bottom: 40px; min-height: 100vh; }
 .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; min-height: 40px; }
-.topbar h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; font: 600 18px/1.2 var(--mono); letter-spacing: .04em; color: #D8C9A5; } /* titles: the art's beige, as written (user, 2026-12-04) */
+.topbar h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; font: 600 18px/1.2 var(--mono); letter-spacing: .04em; color: var(--text); } /* titles: as written, no forced capitals (2026-12-04); white + glow (2026-12-06) */
 .btn {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 10px 14px; min-height: 44px; cursor: pointer; font-family: var(--mono); letter-spacing: .03em;
@@ -91,12 +94,12 @@ input, select { font: inherit; }
 .art-btn.b2 { background-image: url(../images/ui/minus.webp); width: 46px; aspect-ratio: 205 / 167; }
 .art-btn.b3 { background-image: url(../images/ui/plus.webp); width: 46px; aspect-ratio: 205 / 167; }
 .art-btn.help { background-image: url(../images/ui/help.webp); width: 38px; aspect-ratio: 206 / 168; }
-.art-btn.blank { background-image: url(../images/ui/blank.webp); aspect-ratio: 205 / 168; color: #D8C9A5; font: 700 20px/1 var(--mono); text-shadow: 0 0 4px #000; }
+.art-btn.blank { background-image: url(../images/ui/blank.webp); aspect-ratio: 205 / 168; color: #fff; font: 700 20px/1 var(--mono); text-shadow: var(--glow), 0 0 4px #000; }
 .art-btn:active, .art-btn:focus-visible, .art-btn.on { transform: none; outline: none; filter: brightness(1.25) drop-shadow(0 0 5px rgba(0, 178, 178, .8)); }
 /* Panels from the user's art: the beige edge stretched over the panel, the inside a window to the background
    (.panel-win, lined up by bars.js like the bars). p1: HP/MP, p2: innate skill, p3: the down banner. Padding keeps the
    text inside the slanted edges. */
-.art-panel, .panel.art-panel { position: relative; z-index: 0; background: none; border: 0; border-radius: 0; text-shadow: 0 0 3px #000, 0 1px 2px #000; --a: .12; --tint: linear-gradient(rgba(17, 47, 39, var(--a)), rgba(17, 47, 39, var(--a))); }
+.art-panel, .panel.art-panel { position: relative; z-index: 0; background: none; border: 0; border-radius: 0; text-shadow: var(--glow), 0 1px 2px #000; --a: .12; --tint: linear-gradient(rgba(17, 47, 39, var(--a)), rgba(17, 47, 39, var(--a))); }
 .art-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: 0 0 / 100% 100% no-repeat; }
 .art-panel > .panel-win { z-index: -1; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0; }
 .art-panel.p1 { padding: 3% 5% 4.5% 6%; }
@@ -299,7 +302,7 @@ input, select { font: inherit; }
 .result { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 /* Roll results: white with the cyan glow used on the detail screen's stat numbers (.glow-text) */
 .result .big, .big { font: 700 32px/1.1 var(--mono); color: #fff; text-shadow: 0 0 2px #00B1B1, 0 0 6px #00B1B1; }
-.big small { font-size: 13px; color: var(--dim); font-weight: 400; text-shadow: none; }
+.big small { font-size: 13px; color: var(--dim); font-weight: 400; text-shadow: var(--glow-soft); }
 .result.good .big { color: var(--good); }
 .result.bad .big { color: #ff9cb2; }
 .hits { display: flex; flex-direction: column; gap: 4px; }
@@ -353,7 +356,7 @@ input, select { font: inherit; }
 /* ---------- dialogs ---------- */
 .modal-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: grid; place-items: center; padding: 16px; z-index: 50; }
 .modal { background: var(--panel); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px; max-width: 420px; width: 100%; max-height: 85vh; overflow: auto; }
-.modal h2 { margin: 0 0 8px; font: 700 16px var(--mono); color: #D8C9A5; }
+.modal h2 { margin: 0 0 8px; font: 700 16px var(--mono); color: var(--text); }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; font: 13px var(--mono); z-index: 60; max-width: 90vw; }
 
 /* ---------- update bar (a new version is ready) ---------- */
@@ -426,7 +429,7 @@ body.sheet-open { overflow: hidden; }
 /* The glowing arrow blinks like an old terminal cursor (same 1.06 s blink as the boot screen's cursor). */
 .home-cursor { position: absolute; z-index: 1; left: 3.08%; top: 34.17%; width: 11.32%; pointer-events: none; animation: blink 1.06s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { .home-cursor { animation: none; } }
-.home-input input { position: absolute; z-index: 1; left: 14.2%; right: 24.6%; top: 31%; bottom: 7.8%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #E8FFFF; letter-spacing: .03em; text-shadow: 0 0 6px rgba(0, 178, 178, .9); caret-color: #00B2B2; }
+.home-input input { position: absolute; z-index: 1; left: 14.2%; right: 24.6%; top: 31%; bottom: 7.8%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #fff; letter-spacing: .03em; text-shadow: var(--glow); caret-color: #00B2B2; }
 .home-input input::placeholder { color: rgba(216, 240, 240, .4); text-shadow: none; }
 .home-input:focus-within .home-input-art { filter: brightness(1.12); }
 /* The Enter stone (images/ui/enter.webp) sits where the old drawn-in one was: its stone at 848,19 of the 1104×240 field */
@@ -461,7 +464,7 @@ body.sheet-open { overflow: hidden; }
 button.dsp-bar:active, button.dsp-bar:focus-visible, .dsp-bar.on { --a: 0; outline: none; }
 button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.on .bar-win { filter: brightness(1.4); }
 .bar-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.bar-body { position: absolute; left: var(--nx); right: 10%; top: var(--ny); transform: translateY(-50%) rotate(var(--nr)); transform-origin: 0 50%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; white-space: nowrap; overflow: hidden; text-shadow: 0 0 3px #000, 0 0 6px rgba(0, 0, 0, .9), 0 1px 2px #000; }
+.bar-body { position: absolute; left: var(--nx); right: 10%; top: var(--ny); transform: translateY(-50%) rotate(var(--nr)); transform-origin: 0 50%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; white-space: nowrap; overflow: hidden; text-shadow: var(--glow), 0 0 4px #000, 0 1px 2px #000; }
 .bar-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 15px var(--sans); }
 .bar-tag { min-width: 0; max-width: 62%; overflow: hidden; text-overflow: ellipsis; font: 12px var(--mono); color: var(--dim); }
 .dsp-bar.empty { cursor: default; }
@@ -487,7 +490,7 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 .macca-row:focus-within { border-color: var(--accent); }
 /* Level-up "Pick …" buttons: the art's slate (#3E4E56, confirmed by the user) with a cyan edge and beige words, so
    they sit with the beige-edged panels instead of shouting over the skill */
-.btn.pick { background: #3E4E56; border-color: var(--accent); color: #D8C9A5; font-weight: 700; }
+.btn.pick { background: #3E4E56; border-color: var(--accent); color: var(--text); font-weight: 700; }
 .btn.pick:active { background: #4E636D; }
 .list > .panel-closer { margin-top: -4px; } /* bars.js loopPanels: evens out the gap above panel 2 */
 /* A tapped name bar: the rain in it stops and the whole bar gets a cyan glow around its outline, the same glow as the
@@ -501,3 +504,12 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 .home-bg .home-emblem { position: absolute; left: 3.47%; top: calc(var(--w) * .0442); width: 93.06%; }
 .home-bars .bar-win { background-image: none; background-color: #091F17; }
 .bar-win .bar-rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* White text with the blue glow everywhere (2026-12-06), except what keeps its own colour (the user's picks):
+   damage types, red/green signals and Macca gold lose the blue glow so their colour stays clean; dark text on the
+   cyan-filled buttons and chips stays dark and unglowed so it stays readable. The boot sequence keeps its own look. */
+.el-word, .el-slash, .el-thrust, .el-bludgeon, .el-fire, .el-ice, .el-elec, .el-force, .el-light, .el-dark, .el-psy, .el-nuclear, .el-almighty,
+.btn.danger, .chip.weak.on, .result.good .big, .result.bad .big, .error,
+.bag-card .macca, .macca-row input, .offer .label, .offer-card .label,
+.btn.primary, .chip.on, .origin-pick button.on, .seg button.on, .update-bar,
+.boot { text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+.btn.primary, .chip.on, .origin-pick button.on, .seg button.on, .update-bar, .boot { text-shadow: none; }
