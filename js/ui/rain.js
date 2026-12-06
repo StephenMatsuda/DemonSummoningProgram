@@ -10,7 +10,15 @@
 // Each group's strings play in order, one per column; a group is picked by its weight.
 
 export const RAIN = {
-  background: ['#091F17', '#091F17'],   // top and bottom of the green behind the text (the app's darker green, 2026-12-06)
+  // The green behind the text: the very dark green, with soft patches of the normal dark green slowly drifting
+  // over it (2026-12-06), so it isn't one flat colour.
+  background: {
+    dark: '#091F17',        // the very dark green (the base)
+    light: '#12392D',       // the normal dark green the patches lighten towards
+    patches: 3,             // how many soft patches drift around
+    strength: 0.7,          // how far a patch goes towards the normal dark green at its middle (0–1)
+    drift: 40,              // seconds a patch takes for one slow loop (bigger = calmer)
+  },
   text: '#D8C9A5',          // beige characters
   head: '#F6EFDD',          // the newest character in a column, a little brighter
   glow: 'rgba(216, 201, 165, 0.55)', // the soft halo around each character
@@ -44,11 +52,11 @@ export const RAIN = {
 // depends on the characters saved on this phone (their origin); with none, all five. How often depends on how many.
 export const CIRCLES = {
   pictures: {               // origin → picture
-    Animal: 'images/home/circle-animal.png',      // "beast"
-    Human: 'images/home/circle-human.png',        // "human"
-    Demon: 'images/home/circle-demon.png',        // Hebrew
-    Nahobino: 'images/home/circle-nahobino.png',  // Elvish
-    Fiend: 'images/home/circle-fiend.png',        // galactic
+    Animal: 'images/home/circle-animal.webp',      // "beast"
+    Human: 'images/home/circle-human.webp',        // "human"
+    Demon: 'images/home/circle-demon.webp',        // Hebrew
+    Nahobino: 'images/home/circle-nahobino.webp',  // Elvish
+    Fiend: 'images/home/circle-fiend.webp',        // galactic
   },
   every: 3.5,               // seconds between new circles at 100 %
   rate: [0.80, 0.50, 0.75, 0.90, 1.00], // how much of that, for 0, 1, 2, 3, 4 (or more) characters on this phone
@@ -126,7 +134,7 @@ export async function startRain(host, { origins = [], winSel = '.home-bars .bar-
   const img = await loadAtlas();
   if (!canvas.isConnected) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dpr = Math.min(1.5, devicePixelRatio || 1);
+  const dpr = Math.min(2, devicePixelRatio || 1); // 2 keeps the big circles sharp; more costs the phone a lot
   const LAYERS = RAIN.layers;
   const turns = RAIN.groups.map(() => 0); // the next string of each group
   const total = RAIN.groups.reduce((a, g) => a + g.weight, 0);
@@ -136,8 +144,7 @@ export async function startRain(host, { origins = [], winSel = '.home-bars .bar-
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h || (w === W && h === H)) return;
     W = w; H = h; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    RAIN.background.forEach((c, i) => bg.addColorStop(i / (RAIN.background.length - 1), c));
+    ctx.imageSmoothingQuality = 'high'; // smooth stretching for the circles (resizing the canvas resets it)
     cols = LAYERS.map(L => Array.from({ length: Math.floor(W / (L.size * 1.15)) }, () => false));
     drops = [];
   };
@@ -167,7 +174,20 @@ export async function startRain(host, { origins = [], winSel = '.home-bars .bar-
       // the first columns start part-way through, so the screen never begins empty
       while (have++ < want) spawn(t, li, still || !warm ? Math.random() * 7 : Math.random() * 0.5);
     });
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // the green: the very dark base, with soft lighter patches drifting slowly over it
+    const B = RAIN.background;
+    ctx.fillStyle = B.dark; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < B.patches; i++) {
+      const ph = t / B.drift * Math.PI * 2 + i * 2.1; // each patch on its own slow loop
+      const px = (0.5 + 0.45 * Math.sin(ph * (0.7 + i * 0.13) + i)) * W * dpr;
+      const py = (0.5 + 0.45 * Math.cos(ph * (0.5 + i * 0.11) + i * 1.7)) * H * dpr;
+      const rad = (0.55 + 0.25 * Math.sin(ph * 0.9 + i)) * Math.max(W, H) * dpr * 0.6;
+      const pg = ctx.createRadialGradient(px, py, 0, px, py, rad);
+      pg.addColorStop(0, B.light); pg.addColorStop(1, B.light + '00');
+      ctx.globalAlpha = B.strength * (0.65 + 0.35 * Math.sin(ph * 1.3 + i * 2));
+      ctx.fillStyle = pg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.globalAlpha = 1;
     // circles, under the text: fade in, turn, grow, fade out
     const rnd = ([a, b]) => a + Math.random() * (b - a);
     const newRing = born => {
