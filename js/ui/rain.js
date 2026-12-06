@@ -34,7 +34,7 @@ export const RAIN = {
   ],
   // Darker on some screens (2026-12-06): the open background is dimmed (the see-through boxes stay bright), picked by
   // the screen's name (its class). 0 = none, 1 = black. It eases in and out when you change screens.
-  darken: { party: 0.5, notes: 0.5, bag: 0.5 },
+  darken: { party: 0.65, notes: 0.65, bag: 0.65 }, // 65 %: the user's pick of 35 / 50 / 65
   darkenFade: 0.4,          // seconds to ease to the new screen's darkness
   hold: 3.5,               // seconds a character stays at full strength after it appears
   fade: 3.5,                // then seconds to fade out
@@ -136,13 +136,11 @@ const originsOnPhone = () => listAccounts().map(n => loadAccount(n)?.character?.
 
 // Darker screens: only the open background is dimmed (a brightness filter on the background layer). The see-through
 // boxes copy the undimmed picture, so they stay as bright as on every other screen (user, 2026-12-06).
-// Trying strengths: the address may end in ?dim=1, 2 or 3 (35 %, 50 %, 65 % on those screens). Remove once picked.
-const TRY = { 1: 0.35, 2: 0.5, 3: 0.65 }[new URLSearchParams(location.search).get('dim')];
 function applyDarkness() {
   if (!canvas) return;
   const scr = document.querySelector('#app > .screen');
   let d = 0;
-  if (scr) for (const [name, v] of Object.entries(RAIN.darken)) if (scr.classList.contains(name)) d = TRY ?? v;
+  if (scr) for (const [name, v] of Object.entries(RAIN.darken)) if (scr.classList.contains(name)) d = v;
   canvas.style.filter = d ? `brightness(${1 - d})` : '';
 }
 
