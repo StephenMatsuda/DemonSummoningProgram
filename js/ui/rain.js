@@ -70,6 +70,8 @@ export const CIRCLES = {
 
 // ─── How it works (no need to touch for the usual changes) ───────────────────────────────────────────────────────
 
+import { listAccounts, loadAccount } from '../store.js';
+
 const ATLAS = 'images/home/rain-glyphs.png'; // 128 px cells, 11 per row: galactic a–z, then Elvish 1–7
 const CELL = 128, ATLAS_COLS = 11;
 const FONT = 'ui-monospace, "Cascadia Mono", Menlo, Consolas, "Noto Sans Hebrew", "Arial Hebrew", monospace';
@@ -114,39 +116,63 @@ function sprite(g, size, head, img, dpr) {
   return s;
 }
 
-let raf = 0, running = null;
+// ─── The background layer ─────────────────────────────────────────────────────────────────────────────────────────
+// One fixed canvas behind the whole app (every screen, 2026-12-06), started once and kept while screens change.
+// After each screen is drawn, attachWindows() gives every see-through window (.bar-win: bars, panels, the detail
+// art) a small canvas that copies the part of the background behind it. Moloch is only on the start screen
+// (.home-emblem, in its own layer above this one).
 
-/** Starts the rain in `host` (the start screen's background layer). Windows matching `winSel` mirror it. */
-export async function startRain(host, { origins = [], winSel = '.home-bars .bar-win' } = {}) {
-  stopRain();
-  // Circles: the origins of the characters on this phone pick the pictures (all five with none) and how often
-  const kinds = origins.filter(o => CIRCLES.pictures[o]);
-  const pool = kinds.length ? kinds : Object.keys(CIRCLES.pictures);
-  const gap = CIRCLES.every / CIRCLES.rate[Math.min(kinds.length, CIRCLES.rate.length - 1)];
-  const pics = Object.fromEntries(await Promise.all([...new Set(pool)].map(k => new Promise(res => {
-    const i = new Image(); i.onload = () => res([k, i]); i.onerror = () => res([k, null]); i.src = CIRCLES.pictures[k];
-  }))));
-  let rings = [], nextRing = 0;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'rain';
-  host.prepend(canvas);
-  const ctx = canvas.getContext('2d');
-  const img = await loadAtlas();
-  if (!canvas.isConnected) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dpr = Math.min(2, devicePixelRatio || 1); // 2 keeps the big circles sharp; more costs the phone a lot
+let started = false, raf = 0;
+let canvas, ctx, img, still, dpr;
+let wins = [];
+let refresh = () => {};
+
+const originsOnPhone = () => listAccounts().map(n => loadAccount(n)?.character?.origin).filter(Boolean);
+
+/** Starts the background (once) and hooks the current screen's windows up to it. Call after every screen. */
+export function startRain() {
+  if (started) { refresh(); attachWindows(); return; }
+  started = true;
+  init();
+}
+
+async function init() {
+  canvas = document.createElement('canvas');
+  canvas.className = 'app-bg';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.prepend(canvas);
+  ctx = canvas.getContext('2d');
+  img = await loadAtlas();
+  still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  dpr = Math.min(2, devicePixelRatio || 1); // 2 keeps the big circles sharp; more costs the phone a lot
   const LAYERS = RAIN.layers;
   const turns = RAIN.groups.map(() => 0); // the next string of each group
   const total = RAIN.groups.reduce((a, g) => a + g.weight, 0);
-  let W = 0, H = 0, bg = null, drops = [], cols = [], warm = false;
+  let W = 0, H = 0, drops = [], cols = [], warm = false;
 
+  // Circles: the origins of the characters on this phone pick the pictures (all five with none) and how often.
+  // Checked again after every screen, so a new or deleted character counts straight away.
+  const pics = {};
+  for (const [k, src] of Object.entries(CIRCLES.pictures)) { const i = new Image(); i.src = src; pics[k] = i; }
+  let pool = [], gap = 1, rings = [], nextRing = 0;
+  refresh = () => {
+    const kinds = originsOnPhone().filter(o => CIRCLES.pictures[o]);
+    pool = kinds.length ? kinds : Object.keys(CIRCLES.pictures);
+    gap = CIRCLES.every / CIRCLES.rate[Math.min(kinds.length, CIRCLES.rate.length - 1)];
+  };
+  refresh();
+
+  // The canvas covers the phone's screen. A change of width starts afresh; a taller screen (the browser's bar
+  // hiding) only makes it taller, so the rain doesn't jump while scrolling.
   const size = () => {
-    const w = host.clientWidth, h = host.clientHeight;
-    if (!w || !h || (w === W && h === H)) return;
-    W = w; H = h; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const w = window.innerWidth, h = Math.max(window.innerHeight, document.documentElement.clientHeight);
+    if (!w || !h || (w === W && h <= H)) return;
+    const wider = w !== W;
+    if (wider) { cols = LAYERS.map(L => Array.from({ length: Math.floor(w / (L.size * 1.15)) }, () => false)); drops = []; }
+    H = wider ? h : Math.max(h, H); W = w;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
     ctx.imageSmoothingQuality = 'high'; // smooth stretching for the circles (resizing the canvas resets it)
-    cols = LAYERS.map(L => Array.from({ length: Math.floor(W / (L.size * 1.15)) }, () => false));
-    drops = [];
   };
 
   const spawn = (now, li, pre = 0) => {
@@ -157,10 +183,10 @@ export async function startRain(host, { origins = [], winSel = '.home-bars .bar-
     while (r > RAIN.groups[gi].weight) { r -= RAIN.groups[gi].weight; gi++; }
     const grp = RAIN.groups[gi], str = grp.strings[turns[gi]++ % grp.strings.length];
     const glyphs = glyphsOf(str), up = (str.direction || grp.direction) === 'up';
-    const pool = grp.strings.flatMap(glyphsOf).filter(Boolean);
+    const gpool = grp.strings.flatMap(glyphsOf).filter(Boolean);
     const step = L.size * 1.25, start = up ? H * (0.3 + Math.random() * 0.8) : H * (-0.2 + Math.random() * 0.85);
     cols[li][col] = true;
-    drops.push({ li, col, x: (col + 0.5) * L.size * 1.15, y0: start, step, up, glyphs, pool, born: now - pre, swap: new Map() });
+    drops.push({ li, col, x: (col + 0.5) * L.size * 1.15, y0: start, step, up, glyphs, pool: gpool, born: now - pre, swap: new Map() });
   };
 
   const draw = now => {
@@ -192,10 +218,10 @@ export async function startRain(host, { origins = [], winSel = '.home-bars .bar-
     const rnd = ([a, b]) => a + Math.random() * (b - a);
     const newRing = born => {
       const pic = pics[pool[Math.floor(Math.random() * pool.length)]];
-      if (pic) rings.push({ pic, x: Math.random() * W, y: Math.random() * H * 0.75, s: rnd(CIRCLES.size) * W, born, life: rnd(CIRCLES.life), a0: Math.random() * 360, spin: rnd(CIRCLES.turn) * (Math.random() < 0.5 ? -1 : 1) });
+      if (pic?.complete && pic.naturalWidth) rings.push({ pic, x: Math.random() * W, y: Math.random() * H, s: rnd(CIRCLES.size) * W, born, life: rnd(CIRCLES.life), a0: Math.random() * 360, spin: rnd(CIRCLES.turn) * (Math.random() < 0.5 ? -1 : 1) });
     };
-    if (!warm) { newRing(t - Math.random() * 4); nextRing = t + gap * (0.5 + Math.random()); }
-    if (!still && t >= nextRing && rings.length < CIRCLES.most) { newRing(t); nextRing = t + gap * (0.6 + Math.random() * 0.8); }
+    if (!warm) nextRing = t + Math.random() * gap * 0.5;
+    if (t >= nextRing && rings.length < CIRCLES.most) { newRing(still ? t - 2 : t); nextRing = t + gap * (0.6 + Math.random() * 0.8); }
     rings = rings.filter(r => {
       const p = (t - r.born) / r.life;
       if (p >= 1) return false;
@@ -237,39 +263,45 @@ export async function startRain(host, { origins = [], winSel = '.home-bars .bar-
     mirror();
   };
 
-  // The name bars' windows: each shows the part of the rain that lies behind it
-  const wins = [...document.querySelectorAll(winSel)].map(w => {
-    const c = document.createElement('canvas'); c.className = 'bar-rain'; w.append(c); return { w, c, g: c.getContext('2d') };
-  });
-  const mirror = () => {
-    if (!wins.length) return;
-    const hr = canvas.getBoundingClientRect(), sx = canvas.width / hr.width, sy = canvas.height / hr.height;
-    for (const m of wins) {
-      if (m.w.closest('.pressed')) continue; // a tapped bar: its rain stands still while it glows
-      const r = m.w.getBoundingClientRect(), w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
-      if (!w || !h) continue;
-      if (m.c.width !== w || m.c.height !== h) { m.c.width = w; m.c.height = h; }
-      m.g.drawImage(canvas, (r.left - hr.left) * sx, (r.top - hr.top) * sy, r.width * sx, r.height * sy, 0, 0, w, h);
-    }
-  };
-
   let last = 0;
   const loop = now => {
-    if (!canvas.isConnected) return stopRain();
     raf = requestAnimationFrame(loop);
     if (now - last < 1000 / RAIN.fps - 2) return;
     last = now; draw(now);
   };
-  running = { canvas, wins };
+  attachWindows();
   if (still) { draw(performance.now()); return; } // less motion asked for: one still frame
   raf = requestAnimationFrame(loop);
-  // the bars move with the page: keep their windows in step while scrolling, even between frames
+  // windows move with the page: keep them in step while scrolling, even between frames
   addEventListener('scroll', mirror, { passive: true, capture: true });
-  running.offScroll = () => removeEventListener('scroll', mirror, { capture: true });
+  addEventListener('resize', () => { if (still) draw(performance.now()); });
 }
 
-export function stopRain() {
-  cancelAnimationFrame(raf); raf = 0;
-  running?.offScroll?.();
-  running = null;
+/** Gives every see-through window on the page its copy of the background (new ones only). */
+function attachWindows() {
+  wins = wins.filter(m => m.w.isConnected);
+  for (const w of document.querySelectorAll('.bar-win')) {
+    if (w.querySelector(':scope > .bar-rain')) continue;
+    const c = document.createElement('canvas'); c.className = 'bar-rain'; w.append(c);
+    wins.push({ w, c, g: c.getContext('2d') });
+  }
+  if (canvas) mirror();
+}
+
+/** Each window shows the part of the background that lies behind it. */
+function mirror() {
+  if (!canvas?.width || !wins.length) return;
+  const vh = window.innerHeight;
+  for (const m of wins) {
+    if (!m.w.isConnected || m.w.closest('.pressed')) continue; // a tapped bar: its background stands still while it glows
+    const r = m.w.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > vh || !r.width || !r.height) continue; // off screen
+    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (m.c.width !== w || m.c.height !== h) { m.c.width = w; m.c.height = h; }
+    // the part of the canvas behind the window, kept inside the canvas (the canvas sits at the screen's top left)
+    const sx0 = Math.max(0, r.left * dpr), sy0 = Math.max(0, r.top * dpr);
+    const sx1 = Math.min(canvas.width, r.right * dpr), sy1 = Math.min(canvas.height, r.bottom * dpr);
+    if (sx1 <= sx0 || sy1 <= sy0) continue;
+    m.g.drawImage(canvas, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - r.left * dpr, sy0 - r.top * dpr, sx1 - sx0, sy1 - sy0);
+  }
 }

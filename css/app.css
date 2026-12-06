@@ -61,7 +61,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
-#app { max-width: 480px; margin: 0 auto; min-height: 100%; position: relative; }
+#app { max-width: 480px; margin: 0 auto; min-height: 100%; position: relative; z-index: 1; } /* above the moving background (.app-bg) */
 button { font: inherit; color: inherit; }
 input, select { font: inherit; }
 .mono { font-family: var(--mono); }
@@ -412,7 +412,7 @@ body.sheet-open { overflow: hidden; }
    cut through the panel: .bar-win (bars.js) shows the background image, lined up with the background layer.
    z-index 0 keeps all of this in its own layer, so the boot sequence and toasts still cover it. */
 .screen.home { --w: min(100vw, 480px); padding: 0 0 40px; display: flex; flex-direction: column; position: relative; z-index: 0; overflow: hidden; min-height: calc(100vh + var(--w) * .45); } /* always a bit taller than the phone, so it scrolls */
-.home-bg { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); transform: translate(-50%, 0); background: #091F17; z-index: 0; will-change: transform; pointer-events: none; }
+.home-bg { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); transform: translate(-50%, 0); background: transparent; z-index: 0; will-change: transform; pointer-events: none; }
 .home > :not(.home-bg) { position: relative; z-index: 1; }
 /* The panel's slanted top crosses the title, so most of "DEMON SUMMONING" sits on the gray. */
 .home-lower { flex: 1; display: flex; flex-direction: column; margin-top: calc(var(--w) * .62); }
@@ -496,7 +496,8 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
 /* Start screen background (2026-12-06): the text rain (js/ui/rain.js, all settings at its top) on the dark green,
    Moloch and his circle on top of it (the boot picture, placed where the old background had them). The name bars'
    windows show the rain behind them (.bar-rain); a tapped bar's rain stands still. */
-.home-bg .rain { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The moving background behind every screen (js/ui/rain.js): fixed to the phone's screen, under the app. */
+.app-bg { position: fixed; top: 0; left: 0; z-index: 0; pointer-events: none; }
 .home-bg .home-emblem { position: absolute; left: 3.47%; top: calc(var(--w) * .0442); width: 93.06%; }
 .home-bars .bar-win { background-image: none; background-color: #091F17; }
 .bar-win .bar-rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

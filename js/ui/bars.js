@@ -3,7 +3,9 @@
 // behind the page and moved at half the scroll speed. On the home screen that picture really is there
 // (.home-bg); elsewhere only the windows show it, and only its binary part (bg-plain.webp, which repeats),
 // so the sigil stays on the home screen. Used for one-line lists: characters, skills, bag items.
+// Since 2026-12-06 the windows show the moving background (rain.js) instead; the pictures stay as a fallback.
 
+import { startRain } from './rain.js';
 const STYLES = 4;
 const PARALLAX = 0.5; // the background moves at this part of the page's speed
 
@@ -52,6 +54,7 @@ export function loopPanels(root) {
  */
 let stop = null;
 export function watchBars() {
+  startRain(); // the moving background behind every screen; each window gets its copy of it (rain.js)
   if (stop) stop();
   const bg = document.querySelector('.home-bg');
   const wins = [...document.querySelectorAll('.bar-win')];

@@ -5,9 +5,8 @@
 // The GM button switches the black field to the GM code and back.
 
 import { mount, html, raw, esc } from './dom.js';
-import { listAccounts, loadAccount } from '../store.js';
+import { listAccounts } from '../store.js';
 import { bar, watchBars } from './bars.js';
-import { startRain } from './rain.js';
 
 export const NAME_MAX = 32;
 
@@ -43,8 +42,6 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
       },
       admin: () => { gm = !gm; render(); document.getElementById('login-name').focus(); },
     });
-    // the circles follow the origins of the characters saved on this phone
-    startRain(document.querySelector('.home-bg'), { origins: accounts.map(n => loadAccount(n)?.character?.origin).filter(Boolean) });
     const input = document.getElementById('login-name');
     input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(input.value); });
     watchBars();
