@@ -287,6 +287,12 @@ async function init() {
     last = now; draw(now);
   };
   attachWindows();
+  // A phone may wipe the drawing memory of an app that sat in the background: the ready-made character pictures then
+  // come out empty (2026-12-06: no numbers after reopening). Rebuild them when the app comes back or the phone says so.
+  const rebuild = () => { sprites.clear(); canvas.width = canvas.width; ctx.imageSmoothingQuality = 'high'; if (still) draw(performance.now()); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rebuild(); });
+  addEventListener('pageshow', e => { if (e.persisted) rebuild(); });
+  canvas.addEventListener('contextrestored', rebuild);
   if (still) { draw(performance.now()); return; } // less motion asked for: one still frame
   raf = requestAnimationFrame(loop);
   // windows move with the page: keep them in step while scrolling, even between frames
