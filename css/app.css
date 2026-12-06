@@ -498,5 +498,5 @@ button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.
    windows show the rain behind them (.bar-rain); a tapped bar's rain stands still. */
 .home-bg .rain { position: absolute; inset: 0; width: 100%; height: 100%; }
 .home-bg .home-emblem { position: absolute; left: 3.47%; top: calc(var(--w) * .0442); width: 93.06%; }
-.home-bars .bar-win { background-image: none; background-color: #0D271F; }
+.home-bars .bar-win { background-image: none; background-color: #091F17; }
 .bar-win .bar-rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

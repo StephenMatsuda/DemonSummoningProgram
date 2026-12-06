@@ -10,7 +10,7 @@
 // Each group's strings play in order, one per column; a group is picked by its weight.
 
 export const RAIN = {
-  background: ['#12392D', '#0D271F', '#091F17'],   // top, middle, bottom of the green behind the text
+  background: ['#091F17', '#091F17'],   // top and bottom of the green behind the text (the app's darker green, 2026-12-06)
   text: '#D8C9A5',          // beige characters
   head: '#F6EFDD',          // the newest character in a column, a little brighter
   glow: 'rgba(216, 201, 165, 0.55)', // the soft halo around each character
@@ -36,6 +36,28 @@ export const RAIN = {
       { elvish: [1] }, { elvish: [2, 3] }, { elvish: [4, 5, 6, 7] },
     ] },
   ],
+};
+
+// Trying variations (2026-12-06): the address may end in ?rain=1, 2 or 3; each replaces the layers above.
+// Stronger size differences, more symbols and more speed, a little more with each number. Remove once one is picked.
+const VARIANTS = {
+  1: { layers: [
+    { size: 10, alpha: 0.45, speed: 45, share: 0.85 },
+    { size: 16, alpha: 0.75, speed: 72, share: 0.55 },
+    { size: 28, alpha: 1.00, speed: 115, share: 0.30 },
+  ] },
+  2: { layers: [
+    { size: 9, alpha: 0.40, speed: 50, share: 0.90 },
+    { size: 14, alpha: 0.65, speed: 75, share: 0.60 },
+    { size: 22, alpha: 0.90, speed: 110, share: 0.40 },
+    { size: 34, alpha: 1.00, speed: 160, share: 0.20 },
+  ] },
+  3: { layers: [
+    { size: 8, alpha: 0.38, speed: 60, share: 1.00 },
+    { size: 13, alpha: 0.60, speed: 90, share: 0.70 },
+    { size: 24, alpha: 0.90, speed: 140, share: 0.45 },
+    { size: 42, alpha: 1.00, speed: 210, share: 0.25 },
+  ] },
 };
 
 // ─── How it works (no need to touch for the usual changes) ───────────────────────────────────────────────────────
@@ -97,6 +119,7 @@ export async function startRain(host, winSel = '.home-bars .bar-win') {
   if (!canvas.isConnected) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dpr = Math.min(1.5, devicePixelRatio || 1);
+  const LAYERS = (VARIANTS[new URLSearchParams(location.search).get('rain')] || RAIN).layers;
   const turns = RAIN.groups.map(() => 0); // the next string of each group
   const total = RAIN.groups.reduce((a, g) => a + g.weight, 0);
   let W = 0, H = 0, bg = null, drops = [], cols = [], warm = false;
@@ -107,12 +130,12 @@ export async function startRain(host, winSel = '.home-bars .bar-win') {
     W = w; H = h; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
     RAIN.background.forEach((c, i) => bg.addColorStop(i / (RAIN.background.length - 1), c));
-    cols = RAIN.layers.map(L => Array.from({ length: Math.floor(W / (L.size * 1.15)) }, () => false));
+    cols = LAYERS.map(L => Array.from({ length: Math.floor(W / (L.size * 1.15)) }, () => false));
     drops = [];
   };
 
   const spawn = (now, li, pre = 0) => {
-    const L = RAIN.layers[li], free = cols[li].map((b, i) => (b ? -1 : i)).filter(i => i >= 0);
+    const L = LAYERS[li], free = cols[li].map((b, i) => (b ? -1 : i)).filter(i => i >= 0);
     if (!free.length) return;
     const col = free[Math.floor(Math.random() * free.length)];
     let r = Math.random() * total, gi = 0;
@@ -130,7 +153,7 @@ export async function startRain(host, winSel = '.home-bars .bar-win') {
     if (!W) return;
     const t = now / 1000;
     // keep each layer's share of columns running
-    RAIN.layers.forEach((L, li) => {
+    LAYERS.forEach((L, li) => {
       const want = Math.round(cols[li].length * L.share);
       let have = drops.filter(d => d.li === li).length;
       // the first columns start part-way through, so the screen never begins empty
@@ -140,7 +163,7 @@ export async function startRain(host, winSel = '.home-bars .bar-win') {
     ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
     const life = RAIN.hold + RAIN.fade;
     drops = drops.filter(d => {
-      const L = RAIN.layers[d.li], per = d.step / L.speed; // seconds per character
+      const L = LAYERS[d.li], per = d.step / L.speed; // seconds per character
       const age = t - d.born, shown = Math.min(d.glyphs.length, Math.floor(age / per) + 1);
       if (age > d.glyphs.length * per + life) { cols[d.li][d.col] = false; return false; }
       for (let i = 0; i < shown; i++) {
