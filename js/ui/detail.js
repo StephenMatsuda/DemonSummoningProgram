@@ -45,28 +45,34 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           <h1>${c.name} <span class="dim">Lv ${c.level}</span></h1>
           <button class="btn" data-act="rest">Rest</button>
         </div>
-        ${c.down ? raw(`<div class="down-banner art-panel p3">${PANEL_WIN}${isChar ? 'DYING: an ally must revive you before the end of the next enemy round.' : 'KNOCKED OUT: switch in someone else. A rest or a revive brings it back.'}</div>`) : ''}
+        ${c.down ? raw(`<div class="down-banner">${isChar ? 'DYING: an ally must revive you before the end of the next enemy round.' : 'KNOCKED OUT: switch in someone else. A rest or a revive brings it back.'}</div>`) : ''}
 
-        <div class="panel hpmp art-panel p1">${raw(PANEL_WIN)}
+        <div class="panel hpmp">
           ${raw(meter('HP', c.hp, hpMax, 'hp'))}
           ${raw(meter('MP', c.mp, mpMax, 'mp'))}
         </div>
 
-        ${raw(artBlock(c, isChar, aff, [...barEls, ...hiddenSlots].filter(Boolean), hiddenSlots, view))}
+        <div class="pic-stats">
+          <div class="big-pic" ${isChar ? raw('data-act="pic" role="button" aria-label="Change picture"') : ''}>${raw(isChar ? characterPic(c, 'pic big') : demonPic(c.demon, 'pic big'))}${isChar ? raw('<span class="pic-hint">Tap to change</span>') : ''}</div>
+          <div class="stats">${raw(STATS.map(s => `<button class="stat ${view.mode === 'stat' && view.stat === s ? 'on' : ''}" data-act="stat" data-s="${s}"><span class="label">${s}</span><b>${c.stats[s]}</b></button>`).join(''))}</div>
+        </div>
 
-        <div class="panel innate art-panel p2">${raw(PANEL_WIN)}
+        <div class="el-bar">${raw([...barEls, ...hiddenSlots].map(e => e ? `<button class="el-box ${aff[e].toLowerCase()} ${view.mode === 'el' && view.el === e ? 'on' : ''}" data-act="el" data-e="${e}" aria-label="${e}: ${aff[e]}. Tap for what it means">
+          <span class="el-name">${elIcon(e)}</span><span class="el-aff">${AFF_SHORT[aff[e]]}</span></button>` : '<div class="el-box reserve" aria-hidden="true"></div>').join(''))}</div>
+
+        <div class="panel innate">
           <div class="label">Innate skill</div>
           <div><b>${innate ? innate.name : '–'}</b>${innate?.effect ? raw(`: ${colorElements(innate.effect)}`) : ''}</div>
           ${endTurn ? raw(`<button class="btn" data-act="endTurn" style="margin-top:8px">End of turn, no damage: +${endTurn.stages} ${endTurn.kind === 'Accuracy' ? 'Acc/Eva' : endTurn.kind} stage</button>`) : ''}
         </div>
 
         <div class="label" style="margin:14px 0 6px">Skills ${skills.length}/${slots}</div>
-        <div class="skill-list bar-list">
-          ${raw(bar(0, `<span class="bar-name">${elIconInline(c.attackType)}Attack</span><small class="bar-tag">${colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · ${c.gunAttack ? '1d4' : '1d6'} + St`)}</small>`,
-            'data-act="skill" data-n="Attack"', view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''))}
-          ${raw(skills.map((s, i) => bar(i + 1, `<span class="bar-name">${skillName(s)}</span><small class="bar-tag">${colorElements(tag(s, data, c))}</small>`,
-            `data-act="skill" data-n="${esc(s.name)}"`, view.mode === 'skill' && view.skill === s.name ? 'on' : '')).join(''))}
-          ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, (_, i) => emptyBar(skills.length + 1 + i, '<span class="bar-name">Empty slot</span>')).join(''))}
+        <div class="skill-list">
+          <button class="skill-row ${view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''}" data-act="skill" data-n="Attack">
+            <span>${raw(elIconInline(c.attackType))}Attack</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · ${c.gunAttack ? '1d4' : '1d6'} + St`))}</small></button>
+          ${raw(skills.map(s => `<button class="skill-row ${view.mode === 'skill' && view.skill === s.name ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
+            <span>${skillName(s)}</span><small>${colorElements(tag(s, data, c))}</small></button>`).join(''))}
+          ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}
         </div>
 
         ${raw(grid())}
@@ -98,9 +104,9 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     <div class="meter ${cls}">
       <span class="label">${label}</span>
       <div class="bar ${cls === 'mp' ? 'mp' : ''}"><i style="width:${Math.round(100 * Math.max(0, v) / Math.max(1, max))}%"></i></div>
-      <button class="art-btn b2" data-act="dec" data-k="${cls}" aria-label="${label} −1"><span>−</span></button>
+      <button class="btn mini" data-act="dec" data-k="${cls}" aria-label="${label} −1">−</button>
       <button class="num" data-act="set" data-k="${cls}">${v}/${max}</button>
-      <button class="art-btn b3" data-act="inc" data-k="${cls}" aria-label="${label} +1"><span>+</span></button>
+      <button class="btn mini" data-act="inc" data-k="${cls}" aria-label="${label} +1">+</button>
     </div>`;
 
   const grid = () => {
@@ -112,7 +118,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       const v = c.buffs[k] || 0;
       items.push({ key: `buff:${k}`, active: v !== 0, name: k === 'Accuracy' ? 'Accuracy and Evasion' : k, info: cond(k), html: `<div class="cond buff ${v > 0 ? 'up lit' : v < 0 ? 'down lit' : ''}">
         <span class="cname">${k === 'Accuracy' ? 'Acc/Eva' : k}</span><b>${v > 0 ? '+' : ''}${v}</b>
-        <span class="steppers"><button class="art-btn b2" data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button class="art-btn b3" data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>` });
+        <span class="steppers"><button data-act="buff" data-k="${k}" data-d="-1" aria-label="${k} down">−</button><button data-act="buff" data-k="${k}" data-d="1" aria-label="${k} up">+</button></span></div>` });
     }
     const ailmentList = [...AILMENTS, ...Object.keys(HIDDEN_AILMENT_ELEMENT).filter(a => hidden.includes(HIDDEN_AILMENT_ELEMENT[a]))];
     for (const a of ailmentList) { const on = c.ailments.includes(a); items.push({ key: `ail:${a}`, active: on, name: a, info: cond(a), ailment: true, html: `<button class="cond ${on ? 'on ail lit' : ''}" data-act="ail" data-a="${a}">${a}</button>` }); }
@@ -126,7 +132,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     const ordered = [...active, ...rest];
     // Each box has its own "i" in the corner: it opens what that condition does in the sheet (condPanel)
     condItems = new Map(ordered.map((i, n) => [i.key || i.name, i]));
-    const cell = i => `<div class="cond-cell">${i.html}${i.info ? `<button class="art-btn help cond-info-btn" data-act="condInfo" data-k="${esc(i.key || i.name)}" aria-label="What ${esc(i.name)} does">?</button>` : ''}</div>`;
+    const cell = i => `<div class="cond-cell">${i.html}${i.info ? `<button class="cond-info-btn" data-act="condInfo" data-k="${esc(i.key || i.name)}" aria-label="What ${esc(i.name)} does">i</button>` : ''}</div>`;
     return `<div class="label" style="margin:14px 0 6px">Conditions${active.length ? ` <span class="dim">· ${active.length} active</span>` : ''}</div>
       <div class="cond-grid">${ordered.map(cell).join('')}</div>`;
   };

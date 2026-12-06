@@ -1,12 +1,10 @@
-// Login / home screen (from the user's art): the sigil background scrolls slower than the page, a dark
-// panel sits in the middle layer, and on top are the title, the black name field (its box is Enter),
-// one green bar per character on this phone (bars.js: the styles loop after 4, and the green part is a
-// window that shows the background straight through the panel), and the GM button.
-// The GM button switches the black field to the GM code and back.
+// Login / start screen, in the plain look of 1 December (the user's choice, 2026-12-06; the art version is in git as
+// backup-new-ui-2026-12-06): Moloch and his circle over the moving background (rain.js), the title, the name field
+// and Enter, one plain button per character on this phone, and a GM link that switches the field to the GM code.
 
 import { mount, html, raw, esc } from './dom.js';
 import { listAccounts } from '../store.js';
-import { bar, watchBars } from './bars.js';
+import { watchBars } from './bars.js';
 
 export const NAME_MAX = 32;
 
@@ -16,30 +14,25 @@ export function showLogin({ onOpen, onNew, onAdmin }) {
   let gm = false;
   const render = (error = '') => {
     mount(html`
-      <div class="screen home">
-        <div class="home-bg" aria-hidden="true"><img class="home-emblem" src="images/boot/emblem.png" alt=""></div>
-        <button class="home-gm ${gm ? 'on' : ''}" data-act="admin" aria-label="${gm ? 'Back to names' : 'GM'}" aria-pressed="${gm}"><img src="images/ui/gm.webp" alt=""></button>
-        <div class="home-lower">
-          <img class="home-title" src="images/boot/title.png" alt="Demon Summoning Program">
-          <div class="home-input">
-            <img class="home-input-art" src="images/home/name-field.webp" alt="">
-            <img class="home-cursor" src="images/home/name-cursor.webp" alt="">
-            ${raw(gm
-              ? '<input id="login-name" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GM code" aria-label="GM code">'
-              : `<input id="login-name" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New summoner" aria-label="Your name">`)}
-            <button class="home-enter" data-act="go" aria-label="${gm ? 'Open the GM screen' : 'Enter'}"><img src="images/ui/enter.webp" alt=""></button>
-          </div>
-          ${error ? raw(`<div class="error home-error">${esc(error)}</div>`) : ''}
-          ${accounts.length ? raw(`<div class="bar-list home-bars" aria-label="On this phone">${accounts.map((n, i) => bar(i, `<span class="bar-name">${esc(n)}</span>`, `data-act="pick" data-name="${esc(n)}"`)).join('')}</div>`) : ''}
+      <div class="screen login">
+        <img class="login-emblem" src="images/boot/emblem.png" alt="">
+        <img class="brand" src="images/boot/title.png" alt="Demon Summoning Program">
+        <div class="col">
+          <label class="label" for="login-name">${gm ? 'GM code' : 'Your name'}</label>
+          ${raw(gm
+            ? '<input id="login-name" class="field" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GM code">'
+            : `<input id="login-name" class="field" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="Name">`)}
+          ${error ? raw(`<div class="error">${esc(error)}</div>`) : ''}
+          <button class="btn primary" data-act="go">${gm ? 'Open the GM screen' : 'Enter'}</button>
         </div>
+        ${!gm && accounts.length ? raw(html`<div class="col">
+          <div class="label">On this phone</div>
+          <div class="account-list">${raw(accounts.map(n => `<button class="btn" data-act="pick" data-name="${esc(n)}"><span>${esc(n)}</span><span class="dim">›</span></button>`).join(''))}</div>
+        </div>`) : ''}
+        <button class="gm-link" data-act="admin">${gm ? 'Back to names' : 'GM'}</button>
       </div>`, {
       go: () => submit(document.getElementById('login-name').value),
-      // A tap freezes the rain in that bar and lights it blue for a moment before the character opens (user, 2026-12-04)
-      pick: el => {
-        if (el.classList.contains('pressed')) return;
-        el.classList.add('pressed');
-        setTimeout(() => onOpen(el.dataset.name), 200);
-      },
+      pick: el => onOpen(el.dataset.name),
       admin: () => { gm = !gm; render(); document.getElementById('login-name').focus(); },
     });
     const input = document.getElementById('login-name');

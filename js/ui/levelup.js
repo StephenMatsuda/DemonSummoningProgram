@@ -29,7 +29,7 @@ export function showLevelUp({ account, data, save, onDone }) {
       <div class="row offer-head"><b class="offer-name">${skillName(s)}</b><small class="mono">${kindLabel(s)}${typeof s.tier === 'number' ? ` · T${s.tier}` : ''}${s.mp != null ? ` · ${s.mp} MP` : ''}</small></div>
       <div>${colorElements(summarize(s, data))}</div>
       ${more ? `<div class="note full-text">${colorElements(fullText(s, data))}</div>` : ''}
-      <div class="row"><button class="art-btn help ${more ? 'on' : ''}" data-act="more" data-k="${esc(key)}" aria-label="${more ? 'Less' : 'More'}" aria-expanded="${more}">?</button>${extra}</div>
+      <div class="row"><button class="btn ghost" data-act="more" data-k="${esc(key)}">${more ? 'Less' : 'More'}</button>${extra}</div>
     </div>`;
   };
 
@@ -56,7 +56,7 @@ export function showLevelUp({ account, data, save, onDone }) {
           <p>Pick one new skill. Offers go up to tier ${tierCap(c.level)} at level ${c.level}.</p>
           <div class="list">${raw(st.offers.map((o, i) => {
             const s = data.skills.get(o.name.toLowerCase());
-            return `<div class="offer-wrap"><small class="label offer-slot">${esc(o.slot)}</small>${skillCard(s, `offer:${i}`, `<button class="btn pick grow" data-act="offer" data-i="${i}">Pick ${esc(s.name)}</button>`)}</div>`;
+            return `<div class="offer-wrap"><small class="label offer-slot">${esc(o.slot)}</small>${skillCard(s, `offer:${i}`, `<button class="btn primary grow" data-act="offer" data-i="${i}">Pick ${esc(s.name)}</button>`)}</div>`;
           }).join('') || '<div class="note">No skill fits right now.</div>')}</div>
           ${st.offers.length ? raw('<button class="btn ghost" data-act="skipSkill">Don\'t learn a skill this level</button>') : raw('<button class="btn" data-act="skipSkill">Continue</button>')}`;
         break;

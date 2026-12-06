@@ -17,24 +17,14 @@
   font-display: swap;
   unicode-range: U+0030-0039;
 }
-/* The glowing stat and affinity letters on the detail screen (Source Sans 3 Bold Italic, SIL Open Font License) */
-@font-face {
-  font-family: "DSP Title";
-  src: url("../fonts/SourceSans3-BoldIt.ttf") format("truetype");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
 :root {
   --bg: #0A1F18;
   --bg-deep: #061410;
   --panel: #133a2f;
   --panel-2: #174538;
   --line: #24584a;
-  --text: #FFFFFF;          /* all text: white with the blue glow (user, 2026-12-06; was beige #D8C8A5) */
-  --dim: rgba(255, 255, 255, .62); /* small labels and side notes: white, a bit weaker (was #A6A285) */
-  --glow: 0 0 2px #00B1B1, 0 0 6px #00B1B1;
-  --glow-soft: 0 0 2px rgba(0, 177, 177, .7), 0 0 5px rgba(0, 177, 177, .4);
+  --text: #D8C8A5;
+  --dim: #A6A285;
   --accent: #00B2B2;
   --accent-soft: rgba(0, 178, 178, .18);
   --warn: #A71C40;
@@ -56,7 +46,6 @@ html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
-  text-shadow: var(--glow); /* every text inherits the blue glow */
   font: 15px/1.45 var(--sans);
   /* Oranienbaum is narrow with small lowercase letters: scale every size to a readable x-height. */
   font-size-adjust: 0.5;
@@ -64,7 +53,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
-#app { max-width: 480px; margin: 0 auto; min-height: 100%; position: relative; z-index: 1; } /* above the moving background (.app-bg) */
+#app { max-width: 480px; margin: 0 auto; min-height: 100%; position: relative; }
 button { font: inherit; color: inherit; }
 input, select { font: inherit; }
 .mono { font-family: var(--mono); }
@@ -74,7 +63,7 @@ input, select { font: inherit; }
 /* ---------- generic screen ---------- */
 .screen { padding: 16px; padding-bottom: 40px; min-height: 100vh; }
 .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; min-height: 40px; }
-.topbar h1 { flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; font: 600 18px/1.2 var(--mono); letter-spacing: .04em; color: var(--text); } /* titles: as written, no forced capitals (2026-12-04); white + glow (2026-12-06) */
+.topbar h1 { flex: 1; margin: 0; font: 600 18px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
 .btn {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 10px 14px; min-height: 44px; cursor: pointer; font-family: var(--mono); letter-spacing: .03em;
@@ -85,35 +74,6 @@ input, select { font: inherit; }
 .btn.ghost { background: transparent; }
 .btn:disabled { opacity: .4; cursor: default; }
 .icon-btn { width: 44px; height: 44px; padding: 0; display: inline-grid; place-items: center; font-size: 20px; }
-/* Stone buttons from the user's art (images/ui, cut from their button sheet 2026-12-03): a slate stone with a beige
-   edge and a cyan glow, the symbol or word drawn in, so the button's own text is hidden (aria-label names it).
-   The back button (.btn.icon-btn) is the plain generic one (user, 2026-12-04). b2: minus, b3: plus, help: "?" (condition boxes,
-   More on skills), blank: any other button, with its symbol as text (the Notes pen). */
-.art-btn { flex: none; border: 0; border-radius: 0; padding: 0; min-height: 0; cursor: pointer; display: inline-grid; place-items: center;
-  background: 0 0 / 100% 100% no-repeat; color: transparent; font-size: 0; text-shadow: none; }
-.art-btn.b2 { background-image: url(../images/ui/minus.webp); width: 46px; aspect-ratio: 205 / 167; }
-.art-btn.b3 { background-image: url(../images/ui/plus.webp); width: 46px; aspect-ratio: 205 / 167; }
-.art-btn.help { background-image: url(../images/ui/help.webp); width: 38px; aspect-ratio: 206 / 168; }
-.art-btn.blank { background-image: url(../images/ui/blank.webp); aspect-ratio: 205 / 168; color: #fff; font: 700 20px/1 var(--mono); text-shadow: var(--glow), 0 0 4px #000; }
-.art-btn:active, .art-btn:focus-visible, .art-btn.on { transform: none; outline: none; filter: brightness(1.25) drop-shadow(0 0 5px rgba(0, 178, 178, .8)); }
-/* Panels from the user's art: the beige edge stretched over the panel, the inside a window to the background
-   (.panel-win, lined up by bars.js like the bars). p1: HP/MP, p2: innate skill, p3: the down banner. Padding keeps the
-   text inside the slanted edges. */
-.art-panel, .panel.art-panel { position: relative; z-index: 0; background: none; border: 0; border-radius: 0; text-shadow: var(--glow), 0 1px 2px #000; --a: .12; --tint: linear-gradient(rgba(17, 47, 39, var(--a)), rgba(17, 47, 39, var(--a))); }
-.art-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: 0 0 / 100% 100% no-repeat; }
-.art-panel > .panel-win { z-index: -1; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0; }
-.art-panel.p1 { padding: 3% 5% 4.5% 6%; }
-.art-panel.p1::after { background-image: url(../images/ui/panel-1.webp); }
-.art-panel.p1 > .panel-win { -webkit-mask-image: url(../images/ui/panel-1-mask.webp); mask-image: url(../images/ui/panel-1-mask.webp); }
-.art-panel.p2 { padding: 6% 7% 5% 6%; }
-.art-panel.p2::after { background-image: url(../images/ui/panel-2.webp); }
-.art-panel.p2 > .panel-win { -webkit-mask-image: url(../images/ui/panel-2-mask.webp); mask-image: url(../images/ui/panel-2-mask.webp); }
-.art-panel.p3 { padding: 4% 5% 3% 5%; }
-.art-panel.p3::after { background-image: url(../images/ui/panel-3.webp); }
-.art-panel.p3 > .panel-win { -webkit-mask-image: url(../images/ui/panel-3-mask.webp); mask-image: url(../images/ui/panel-3-mask.webp); }
-.art-panel.skill-option, .art-panel.skill-option.on { background: none; border: 0; } /* skill choices (bars.js: loopPanels) */
-.art-panel.on > .panel-win, button.art-panel:active > .panel-win { filter: brightness(1.5); }
-.art-panel.on::after { filter: drop-shadow(0 0 3px #00B2B2) drop-shadow(0 0 6px rgba(0, 178, 178, .7)); }
 .row { display: flex; gap: var(--gap); align-items: center; }
 .col { display: flex; flex-direction: column; gap: var(--gap); }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
@@ -124,7 +84,7 @@ input, select { font: inherit; }
 .error { color: #ff9cb2; font-size: 13px; }
 
 /* ---------- boot ---------- */
-.boot { position: fixed; inset: 0; z-index: 100; /* above the app (z-index 1) and its moving background */ background: var(--bg); overflow: hidden; cursor: pointer; user-select: none; }
+.boot { position: fixed; inset: 0; background: var(--bg); overflow: hidden; cursor: pointer; user-select: none; }
 .boot-console { font-size-adjust: none; position: absolute; left: min(24px, 3.5vw); top: 24px; right: 0; font: min(13.5px, 2.9vw)/1.4 var(--term); color: var(--text); white-space: pre; overflow: hidden; }
 @media (min-width: 700px) { .boot-console { font-size: 16px; } }
 .boot-console .ok { color: var(--accent); }
@@ -153,6 +113,9 @@ input, select { font: inherit; }
 
 /* ---------- login ---------- */
 .login { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; gap: 18px; }
+.login .brand { width: 70%; max-width: 280px; align-self: center; margin-bottom: 8px; }
+.account-list { display: flex; flex-direction: column; gap: 8px; }
+.account-list .btn { text-align: left; display: flex; justify-content: space-between; }
 
 /* ---------- character creation ---------- */
 .steps { display: flex; gap: 6px; margin-bottom: 14px; }
@@ -169,22 +132,18 @@ input, select { font: inherit; }
 .chip.weak.on { background: var(--warn); border-color: var(--warn); color: var(--text); }
 .chip:disabled { opacity: .35; }
 .skill-option { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; white-space: normal; }
-.skill-option > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.skill-option > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .skill-option.on { border-color: var(--accent); background: var(--accent-soft); }
 .skill-option small { color: var(--dim); }
-.skill-option > small { max-width: 40%; text-align: right; } /* a long label wraps instead of squeezing the text beside it */
-/* Name and tag on one row (the tag drops under the name when both don't fit), the summary across the full width */
-.skill-option.stacked { flex-direction: column; align-items: stretch; gap: 2px; }
-.skill-option.stacked > .opt-head { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; }
-.opt-head .opt-tag { margin-left: auto; text-align: right; }
-.skill-option.stacked > .opt-sum { max-width: none; text-align: left; }
+.skill-option > small { white-space: nowrap; }
 .list { display: flex; flex-direction: column; gap: 6px; }
 .footer-actions { display: flex; gap: 10px; margin-top: 18px; }
 .screen > .footer-actions { position: sticky; bottom: 0; padding: 14px 0 10px; background: linear-gradient(to bottom, transparent, var(--bg) 35%); }
 .footer-actions .btn { flex: 1; }
 
 /* ---------- party ---------- */
-.party-top { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; margin-bottom: 14px; }
+.player-name { font: 700 20px/1.2 var(--mono); letter-spacing: .06em; text-align: center; color: var(--accent); margin: 4px 0 14px; text-transform: uppercase; }
+.party-top { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-bottom: 14px; }
 .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; cursor: pointer; display: flex; gap: 10px; align-items: center; min-height: 84px; }
 .card:active { background: var(--panel-2); }
 .card .pic { width: 56px; height: 56px; border-radius: 8px; flex: none; object-fit: cover; background: var(--bg-deep); }
@@ -203,54 +162,33 @@ input, select { font: inherit; }
 .bag-card { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 4px; }
 .bag-card .bag-count { font: 700 20px var(--mono); }
 .bag-card .macca { font: 12px var(--mono); color: var(--gold); }
-.slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .slot-locked { background: var(--bg-deep); border: 1px dashed var(--line); border-radius: var(--radius); min-height: 84px; display: grid; place-items: center; color: var(--line); font: 700 28px var(--mono); }
 .slot-empty { background: transparent; border: 1px dashed var(--line); border-radius: var(--radius); min-height: 84px; display: grid; place-items: center; color: var(--dim); font: 12px var(--mono); }
 
 /* ---------- detail ---------- */
 .detail .topbar h1 { font-size: 16px; }
 .detail .topbar h1 .dim { font-size: 13px; }
-.down-banner { font: 600 13px/1.4 var(--mono); margin-bottom: 10px; color: #FFB3C4; }
+.down-banner { background: var(--warn-soft); border: 1px solid var(--warn); border-radius: var(--radius); padding: 10px 12px; font: 600 13px/1.4 var(--mono); margin-bottom: 10px; }
 .hpmp { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-.meter { display: grid; grid-template-columns: 26px 1fr 44px auto 38px; align-items: center; gap: 8px; }
+.meter { display: grid; grid-template-columns: 26px 1fr 36px auto 36px; align-items: center; gap: 8px; }
 .meter .bar { height: 10px; border-radius: 5px; }
 .btn.mini { min-height: 36px; padding: 0 10px; font-size: 16px; }
 .meter .btn.mini { padding: 0; }
 .num { background: none; border: none; font: 700 15px var(--mono); padding: 6px 2px; min-width: 62px; text-align: center; cursor: pointer; text-decoration: underline dotted var(--dim); text-underline-offset: 4px; }
-/* Detail screen: picture frame, stat shapes and element boxes on the user's art (detail.js: DETAIL_ART). Layers, back
-   to front: the window to the background through every see-through inside (.bar-win, bars.js), the picture clipped
-   to the frame, the black triangle (characters only), the beige art, then the text and tap areas. Every mask is the
-   size of the whole sheet, so it lines up with the art exactly. */
-.art-block { position: relative; margin: 4px 0 14px; container-type: inline-size; }
-.art-block .art-win, .art-layer { position: absolute; inset: 0; width: 100%; height: 100%;
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0; }
-.art-block .art-win { --a: .12; --tint: linear-gradient(rgba(17, 47, 39, var(--a)), rgba(17, 47, 39, var(--a))); }
-.art-sheet, .art-pic { pointer-events: none; }
-.art-pic-box { position: absolute; }
-.art-pic-box .pic { width: 100%; height: 100%; border-radius: 0; background: transparent; object-fit: cover; font-size: 9cqw; }
-.art-tri { background: #000; }
-/* "change pic" in the black wedge under the picture: tilted 3° to follow the wedge's rising top edge, sized and placed
-   (measured on tri-*.webp, the same wedge in all four sheets) so the text keeps about a fifth of its height clear on every side. */
-.art-tri-btn { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; font-size: 2.33cqw; white-space: nowrap; }
-.art-tri-btn span { position: absolute; left: 53%; top: 50.4%; line-height: 1; transform: translate(-50%, -50%) rotate(-3deg); }
-.art-stat, .art-el { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; color: inherit; }
-.art-stat-text { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8cqw; pointer-events: none; }
-.s-label { font-size: 3.6cqw; }
-.s-value { font-size: 6.2cqw; }
-.s-value.two { font-size: 4.6cqw; letter-spacing: 0; }
-.art-el { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw; }
-.art-el .el-ph { min-width: 0; width: 5.6cqw; height: 5.6cqw; line-height: 5.6cqw; font: 600 2.4cqw var(--mono); }
-.art-el .el-aff { font-size: 3cqw; }
-.glow-text { font-family: "DSP Title", sans-serif; font-weight: 700; font-style: italic; color: #fff; text-shadow: 0 0 2px #00B1B1, 0 0 6px #00B1B1; letter-spacing: .03em; line-height: 1; }
-.art-el.aff-neutral .el-aff { opacity: .7; }
-.art-el.aff-weak .el-aff { color: #FFD6DF; text-shadow: 0 0 2px #E0284F, 0 0 6px #E0284F; }
-.art-el.aff-repel .el-aff, .art-el.aff-drain .el-aff { color: #FFF6D6; text-shadow: 0 0 2px #C9A43A, 0 0 6px #C9A43A; }
-.art-stat.on .glow-text, .art-el.on .glow-text, .art-stat:active .glow-text, .art-el:active .glow-text, .art-tri-btn:active { text-shadow: 0 0 3px #00B1B1, 0 0 9px #00B1B1, 0 0 14px #00B1B1; }
-.art-stat:focus-visible, .art-el:focus-visible, .art-tri-btn:focus-visible { outline: 1px dashed var(--accent); }
+.pic-stats { display: grid; grid-template-columns: 110px 1fr; gap: 10px; margin-bottom: 12px; }
+.big-pic { position: relative; cursor: default; }
+.big-pic[role=button] { cursor: pointer; }
+.pic.big { width: 110px; height: 110px; border-radius: var(--radius); font-size: 30px; object-fit: cover; display: grid; }
+.pic-hint { position: absolute; left: 0; right: 0; bottom: 0; font: 10px var(--mono); text-align: center; background: rgba(0, 0, 0, .55); border-radius: 0 0 var(--radius) var(--radius); padding: 2px; }
 .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 0; cursor: pointer; min-height: 110px; }
 .stat b { font: 700 22px var(--mono); }
 .stat.on { border-color: var(--accent); background: var(--accent-soft); }
+.el-bar { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; margin-bottom: 12px; }
+.el-box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; align-items: center; padding: 4px 0; min-height: 50px; gap: 2px; }
+.el-box.reserve { background: transparent; border-style: dashed; }
+.el-name { font: 600 9.5px var(--mono); color: var(--dim); }
 /* Element icon in front of a skill name, and element words in their icon's colour */
 .el-inline { height: 1.15em; width: 1.15em; object-fit: contain; vertical-align: -0.2em; margin-right: 0.3em; }
 .el-word { font-weight: 700; }
@@ -260,15 +198,24 @@ input, select { font: inherit; }
 .el-elec { color: #FAFD60; }
 .el-force { color: #76F459; }
 .el-light { color: #FCFCAD; }
-.el-dark { color: #AE5A80; }
+.el-dark { color: #EA3344; }
 .el-psy { color: #E875F5; }
 .el-nuclear { color: #71F4FD; }
 .el-almighty { color: #F3EFF9; }
 .el-ph { position: relative; display: inline-block; min-width: 22px; height: 22px; line-height: 22px; text-align: center; }
 .el-ph.has-img { color: transparent; } /* the short label stays as the fallback, hidden once the icon loads */
 .el-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.el-aff { font: 700 11px var(--mono); }
+.el-box.weak { border-color: var(--warn); background: var(--warn-soft); }
+.el-box.resist { border-color: var(--accent); }
+.el-box.null, .el-box.repel, .el-box.drain { border-color: var(--accent); background: var(--accent-soft); }
+.el-box.drain .el-aff, .el-box.repel .el-aff { color: var(--gold); }
 .innate { font-size: 14px; }
 .skill-list { display: flex; flex-direction: column; gap: 5px; }
+.skill-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; min-height: 44px; cursor: pointer; text-align: left; font: 600 14px var(--sans); }
+.skill-row small { font: 12px var(--mono); color: var(--dim); white-space: nowrap; }
+.skill-row.on { border-color: var(--accent); background: var(--accent-soft); }
+.skill-row.empty { color: var(--line); border-style: dashed; cursor: default; font-weight: 400; }
 .cond-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .cond { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-height: 46px; padding: 6px; font: 600 12px var(--mono); cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; }
 .cond.on { background: var(--accent-soft); border-color: var(--accent); }
@@ -279,7 +226,7 @@ input, select { font: inherit; }
 .cond.buff.down { border-color: var(--warn); }
 .cname { font-size: 11px; color: var(--dim); }
 .steppers { display: flex; gap: 4px; }
-.steppers .art-btn { width: 38px; } /* the stone − and + (images/ui/minus, plus) */
+.steppers button { width: 34px; height: 28px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; }
 
 /* ---------- skill panel ---------- */
 .skill-panel { margin-top: 14px; border-color: var(--accent); }
@@ -300,9 +247,8 @@ input, select { font: inherit; }
 .switch { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
 .switch input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
 .result { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-/* Roll results: white with the cyan glow used on the detail screen's stat numbers (.glow-text) */
-.result .big, .big { font: 700 32px/1.1 var(--mono); color: #fff; text-shadow: 0 0 2px #00B1B1, 0 0 6px #00B1B1; }
-.big small { font-size: 13px; color: var(--dim); font-weight: 400; text-shadow: var(--glow-soft); }
+.result .big, .big { font: 700 32px/1.1 var(--mono); color: var(--accent); }
+.big small { font-size: 13px; color: var(--dim); font-weight: 400; }
 .result.good .big { color: var(--good); }
 .result.bad .big { color: #ff9cb2; }
 .hits { display: flex; flex-direction: column; gap: 4px; }
@@ -323,14 +269,9 @@ input, select { font: inherit; }
 .offer-wrap { display: flex; flex-direction: column; gap: 4px; }
 .offer-slot { color: var(--gold); padding-left: 2px; }
 .offer-name { font: 700 16px var(--mono); }
-/* Level-up card header: the info line sits beside the name when it fits, else on its own line under it, right-aligned,
-   so a long name or reach never squeezes the name (user, 2026-12-04) */
-.offer-head { flex-wrap: wrap; justify-content: space-between; column-gap: 10px; row-gap: 2px; }
-.offer-head > .offer-name { flex: 0 1 auto; }
-.offer-head > small { flex: 0 1 auto; max-width: 100%; margin-left: auto; text-align: right; }
 .full-text { border-left: 2px solid var(--line); padding-left: 8px; }
 .innate-option { flex-direction: column; align-items: flex-start; }
-.innate-option > small, .innate-option > b { white-space: normal; overflow-wrap: break-word; max-width: 100%; text-align: left; font-family: var(--sans); }
+.innate-option > small, .innate-option > b { white-space: normal; overflow-wrap: anywhere; max-width: 100%; font-family: var(--sans); }
 .innate-option > b { font-family: var(--mono); }
 .innate-option b { font-family: var(--mono); }
 
@@ -347,6 +288,7 @@ input, select { font: inherit; }
 .term-in { display: flex; gap: 6px; }
 .term-in .field { font-size-adjust: none; font-family: var(--term); font-size: 14px; }
 .editor textarea { font: 12px/1.4 var(--mono); min-height: 280px; resize: vertical; }
+.gm-link { align-self: center; background: none; border: none; color: var(--dim); font: 12px var(--mono); letter-spacing: .15em; padding: 10px; cursor: pointer; }
 
 /* ---------- placeholders ---------- */
 .ph { position: relative; overflow: hidden; display: grid; place-items: center; font: 700 18px var(--mono); color: var(--accent); background: linear-gradient(145deg, var(--panel-2), var(--bg-deep)); }
@@ -356,7 +298,7 @@ input, select { font: inherit; }
 /* ---------- dialogs ---------- */
 .modal-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: grid; place-items: center; padding: 16px; z-index: 50; }
 .modal { background: var(--panel); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px; max-width: 420px; width: 100%; max-height: 85vh; overflow: auto; }
-.modal h2 { margin: 0 0 8px; font: 700 16px var(--mono); color: var(--text); }
+.modal h2 { margin: 0 0 8px; font: 700 16px var(--mono); color: var(--accent); }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; font: 13px var(--mono); z-index: 60; max-width: 90vw; }
 
 /* ---------- update bar (a new version is ready) ---------- */
@@ -399,117 +341,54 @@ body.sheet-open { overflow: hidden; }
 .cond-cell { position: relative; display: flex; }
 .cond-cell > .cond { flex: 1; min-height: 54px; padding-top: 16px; }
 .cond-cell > .cond.buff { padding-top: 6px; }
-.art-btn.cond-info-btn { position: absolute; top: 1px; right: 1px; width: 28px; }
+.cond-info-btn {
+  position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--bg-deep); color: var(--accent);
+  font: italic 700 12px Georgia, serif; line-height: 1; cursor: pointer; padding: 0;
+}
 .cond-info-btn::before { content: ""; position: absolute; inset: -8px; }
 .cond-desc { font-size: 15px; line-height: 1.45; }
 
 /* ---------- element box info (tap an affinity) ---------- */
+button.el-box { color: inherit; font: inherit; cursor: pointer; }
+.el-box.on { outline: 2px solid var(--accent); outline-offset: 1px; }
 .aff-now { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; font-size: 15px; }
 .aff-table { display: flex; flex-direction: column; gap: 4px; }
 .aff-row { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 8px; align-items: baseline; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .aff-row.on { border-color: var(--accent); background: var(--accent-soft); }
 
-/* Home / login screen, built from the user's art. Layers, back to front: the sigil background (moves with
-   the page, and login.js pushes it back down by half the scroll, so it moves at half speed), the dark
-   middle panel, then the title, the name bar and the character bars. Each bar's green part is a window
-   cut through the panel: .bar-win (bars.js) shows the background image, lined up with the background layer.
-   z-index 0 keeps all of this in its own layer, so the boot sequence and toasts still cover it. */
-.screen.home { --w: min(100vw, 480px); padding: 0 0 40px; display: flex; flex-direction: column; position: relative; z-index: 0; overflow: hidden; min-height: calc(100vh + var(--w) * .45); } /* always a bit taller than the phone, so it scrolls */
-.home-bg { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); transform: translate(-50%, 0); background: transparent; z-index: 0; will-change: transform; pointer-events: none; }
-.home > :not(.home-bg) { position: relative; z-index: 1; }
-/* The panel's slanted top crosses the title, so most of "DEMON SUMMONING" sits on the gray. */
-.home-lower { flex: 1; display: flex; flex-direction: column; margin-top: calc(var(--w) * .62); }
-.home-lower::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 785 / 2000; background: url(../images/home/mid.webp) center top / 100% auto no-repeat; z-index: -1; pointer-events: none; }
-.home-lower::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--w) * 2.5); background: #0E211B; z-index: -1; pointer-events: none; }
-.home-title { display: block; width: 88%; margin: calc(var(--w) * .06) auto calc(var(--w) * .03); }
-/* Name area from the user's art: black field with a cyan glow, a glowing arrow, and the Enter box.
-   The picture includes its glow, so negative margins put the field itself where the mockup has it. */
-.home-input { position: relative; width: 98.13%; align-self: flex-start; margin: calc(var(--w) * -.017) 0 calc(var(--w) * -.014) 1.6%; }
-.home-input-art { position: relative; display: block; width: 100%; pointer-events: none; }
-/* The glowing arrow blinks like an old terminal cursor (same 1.06 s blink as the boot screen's cursor). */
-.home-cursor { position: absolute; z-index: 1; left: 3.08%; top: 34.17%; width: 11.32%; pointer-events: none; animation: blink 1.06s steps(1) infinite; }
-@media (prefers-reduced-motion: reduce) { .home-cursor { animation: none; } }
-.home-input input { position: absolute; z-index: 1; left: 14.2%; right: 24.6%; top: 31%; bottom: 7.8%; width: auto; background: transparent; border: none; outline: none; padding: 0 6px; font: 600 18px var(--sans); color: #fff; letter-spacing: .03em; text-shadow: var(--glow); caret-color: #00B2B2; }
-.home-input input::placeholder { color: rgba(216, 240, 240, .4); text-shadow: none; }
-.home-input:focus-within .home-input-art { filter: brightness(1.12); }
-/* The Enter stone (images/ui/enter.webp) sits where the old drawn-in one was: its stone at 848,19 of the 1104×240 field */
-.home-enter { position: absolute; z-index: 1; left: 74.37%; top: -3.33%; width: 26.18%; background: transparent; border: none; padding: 0; cursor: pointer; }
-.home-enter img { display: block; width: 100%; pointer-events: none; }
-.home-enter:active img, .home-enter:focus-visible img { filter: brightness(1.25) drop-shadow(0 0 6px rgba(0, 178, 178, .8)); }
-.home-enter:focus-visible { outline: none; }
-.home-error { padding: 8px 16px 0; }
-/* GM button from the user's art, small in the top-right corner. It stays lit while the black field takes the GM code. */
-.home > .home-gm { position: absolute; z-index: 2; top: 10px; right: 8px; width: 17%; margin: 0; padding: 0; border: none; background: none; cursor: pointer; }
-.home-gm img { display: block; width: 100%; pointer-events: none; }
-.home-gm:active img, .home-gm:focus-visible img, .home-gm.on img { filter: brightness(1.25) drop-shadow(0 0 6px rgba(0, 178, 178, .8)); }
-.home-gm:focus-visible { outline: none; }
-
-/* ---------- bars (bars.js) ----------
-   The user's 4 bar styles, used in turn for one-line lists (characters, skills, bag items). Per style:
-   its shape (--ar, --bw), and where the text starts just past its arrow (--nx, --ny) tilted along the
-   bar (--nr). The green part is a window (.bar-win) to the sigil background; --a is the green tint over it. */
-.bar-list { display: flex; flex-direction: column; align-items: center; }
-.dsp-bar { position: relative; display: block; padding: 0; border: none; background: none; cursor: pointer; aspect-ratio: var(--ar); width: var(--bw); margin-top: -1%; color: var(--text); text-align: left; --a: .12; }
-.dsp-bar:first-child { margin-top: 0; }
-.dsp-bar.s1 { --ar: 1992 / 292; --nx: 14.9%; --ny: 51%; --nr: -1.6deg; --bw: 99.6%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(16, 43, 36, var(--a))); }
-.dsp-bar.s2 { --ar: 1960 / 252; --nx: 11.3%; --ny: 52.5%; --nr: -.4deg; --bw: 98%; --tint: linear-gradient(90deg, rgba(15, 43, 36, var(--a)), rgba(17, 47, 39, var(--a)) 50%, rgba(18, 52, 43, var(--a))); }
-.dsp-bar.s3 { --ar: 1970 / 312; --nx: 16.1%; --ny: 47.5%; --nr: 1.95deg; --bw: 98.5%; --tint: linear-gradient(90deg, rgba(17, 57, 45, var(--a)), rgba(18, 51, 42, var(--a)) 50%, rgba(16, 44, 36, var(--a))); }
-.dsp-bar.s4 { --ar: 1986 / 252; --nx: 13.1%; --ny: 52.5%; --nr: .45deg; --bw: 99.3%; --tint: linear-gradient(90deg, rgba(19, 55, 43, var(--a)), rgba(17, 51, 42, var(--a)) 50%, rgba(15, 46, 37, var(--a))); }
-.bar-win { position: absolute; inset: 0; background-color: #091F17; background-image: var(--tint), url(../images/home/bg.webp); background-repeat: no-repeat; -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat; mask: var(--mask) 0 0 / 100% 100% no-repeat; }
-.bar-win.plain { background-image: var(--tint), url(../images/home/bg-plain.webp); background-repeat: no-repeat, repeat-y; }
-.dsp-bar.s1 .bar-win { --mask: url(../images/home/bar-1-mask.webp); }
-.dsp-bar.s2 .bar-win { --mask: url(../images/home/bar-2-mask.webp); }
-.dsp-bar.s3 .bar-win { --mask: url(../images/home/bar-3-mask.webp); }
-.dsp-bar.s4 .bar-win { --mask: url(../images/home/bar-4-mask.webp); }
-button.dsp-bar:active, button.dsp-bar:focus-visible, .dsp-bar.on { --a: 0; outline: none; }
-button.dsp-bar:active .bar-win, button.dsp-bar:focus-visible .bar-win, .dsp-bar.on .bar-win { filter: brightness(1.4); }
-.bar-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.bar-body { position: absolute; left: var(--nx); right: 10%; top: var(--ny); transform: translateY(-50%) rotate(var(--nr)); transform-origin: 0 50%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; white-space: nowrap; overflow: hidden; text-shadow: var(--glow), 0 0 4px #000, 0 1px 2px #000; }
-.bar-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 15px var(--sans); }
-.bar-tag { min-width: 0; max-width: 62%; overflow: hidden; text-overflow: ellipsis; font: 12px var(--mono); color: var(--dim); }
-.dsp-bar.empty { cursor: default; }
-.dsp-bar.empty .bar-win, .dsp-bar.empty .bar-art { opacity: .3; }
-.dsp-bar.empty .bar-body { color: var(--dim); font-weight: 400; opacity: .6; }
-/* Home screen: the character bars keep clear of the screen edges and have bigger names. */
-.home-bars { margin-top: calc(var(--w) * .03); }
-.home-bars .dsp-bar { width: calc(var(--bw) * .955); }
-.home-bars .bar-name { font-size: 18px; letter-spacing: .04em; }
-.skill-list.bar-list, .bag-list.bar-list { gap: 0; }
-
-/* ---------- Notes (js/ui/notes.js): the player's own notes, only on this phone ----------
-   The party screen's Notes button stays in the bottom-right corner while the page scrolls (inside the app's
-   480 px column on wide screens); the screen gets room at the bottom so it never covers the last demon. */
-.art-btn.notes-fab { position: fixed; z-index: 20; width: 58px; font-size: 26px; right: max(14px, calc((100vw - 480px) / 2 + 14px)); bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px)); }
+/* ===== Added after 1 December, kept in the 1 Dec look =====
+   The user's choice on 2026-12-06: the plain look and beige text of 1 December, with the moving background (rain.js)
+   behind every screen. The art version (stone buttons, art panels, bars, white text) is in git as the tag
+   backup-new-ui-2026-12-06 (its styles: that commit's css/app.css). */
+#app { z-index: 1; }                                     /* above the moving background */
+.boot { z-index: 100; }                                  /* the boot sequence stays above the app */
+.app-bg { position: fixed; top: 0; left: 0; z-index: 0; pointer-events: none; }
+.login-emblem { display: block; width: 78%; max-width: 320px; align-self: center; margin-bottom: -10px; } /* Moloch on the start screen */
+.el-dark { color: #AE5A80; }                             /* the DARK colour from the user's newer icon */
+/* Skill lists: a long tag wraps instead of squeezing the text beside it; creation shows name and tag on one row */
+.skill-option > span { overflow-wrap: break-word; }
+.skill-option > small { white-space: normal; max-width: 40%; text-align: right; }
+.skill-option.stacked { flex-direction: column; align-items: stretch; gap: 2px; }
+.skill-option.stacked > .opt-head { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; }
+.opt-head .opt-tag { margin-left: auto; text-align: right; }
+.skill-option.stacked > .opt-sum { max-width: none; text-align: left; }
+.innate-option > small, .innate-option > b { overflow-wrap: break-word; text-align: left; }
+/* Level-up cards: the info line drops under the name when it doesn't fit */
+.offer-head { flex-wrap: wrap; justify-content: space-between; column-gap: 10px; row-gap: 2px; }
+.offer-head > .offer-name { flex: 0 1 auto; }
+.offer-head > small { flex: 0 1 auto; max-width: 100%; margin-left: auto; text-align: right; }
+/* Long names never push the party cards wider than the screen */
+.party-top { grid-template-columns: minmax(0, 1fr) 120px; }
+.slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Notes (notes.js): a round Notes button fixed in the party screen's bottom-right corner, and the notes screens */
+.btn.notes-fab { position: fixed; z-index: 20; width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  font-size: 24px; right: max(14px, calc((100vw - 480px) / 2 + 14px)); bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px)); }
 .screen:has(> .notes-fab) { padding-bottom: 96px; }
+.notes-fab .fab-icon { font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-variant-emoji: text; }
 .note-item b { font: 600 15px var(--sans); }
 .notes .note-title { font: 600 17px var(--sans); margin-bottom: 10px; }
 .notes .note-text { display: block; min-height: calc(100vh - 190px); resize: vertical; font: 16px/1.5 var(--sans); white-space: pre-wrap; }
-.notes-fab .fab-icon { transform: translate(2px, -3px); font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-variant-emoji: text; color: #D8C9A5; }
-/* Bag screen: the old Macca row (the art bar was dropped, 2026-12-04); the player types their own Macca into it */
+/* Bag: the player types their own Macca into this row */
 .macca-row input { flex: 1; min-width: 0; text-align: right; background: transparent; border: 0; outline: none; padding: 0; font: 700 16px var(--mono); color: var(--gold); caret-color: var(--accent); }
 .macca-row:focus-within { border-color: var(--accent); }
-/* Level-up "Pick …" buttons: the art's slate (#3E4E56, confirmed by the user) with a cyan edge and beige words, so
-   they sit with the beige-edged panels instead of shouting over the skill */
-.btn.pick { background: #3E4E56; border-color: var(--accent); color: var(--text); font-weight: 700; }
-.btn.pick:active { background: #4E636D; }
-.list > .panel-closer { margin-top: -4px; } /* bars.js loopPanels: evens out the gap above panel 2 */
-/* A tapped name bar: the rain in it stops and the whole bar gets a cyan glow around its outline, the same glow as the
-   white title text (.glow-text), for 0.2 s before the character opens (login.js). Nothing is filled in. */
-.home-bars .dsp-bar.pressed { filter: drop-shadow(0 0 2px #00B1B1) drop-shadow(0 0 6px #00B1B1); }
-/* Start screen background (2026-12-06): the text rain (js/ui/rain.js, all settings at its top) on the dark green,
-   Moloch and his circle on top of it (the boot picture, placed where the old background had them). The name bars'
-   windows show the rain behind them (.bar-rain); a tapped bar's rain stands still. */
-/* The moving background behind every screen (js/ui/rain.js): fixed to the phone's screen, under the app. */
-.app-bg { position: fixed; top: 0; left: 0; z-index: 0; pointer-events: none; }
-.home-bg .home-emblem { position: absolute; left: 3.47%; top: calc(var(--w) * .0442); width: 93.06%; }
-.home-bars .bar-win { background-image: none; background-color: #091F17; }
-.bar-win .bar-rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* White text with the blue glow everywhere (2026-12-06), except what keeps its own colour (the user's picks):
-   damage types, red/green signals and Macca gold lose the blue glow so their colour stays clean; dark text on the
-   cyan-filled buttons and chips stays dark and unglowed so it stays readable. The boot sequence keeps its own look. */
-.el-word, .el-slash, .el-thrust, .el-bludgeon, .el-fire, .el-ice, .el-elec, .el-force, .el-light, .el-dark, .el-psy, .el-nuclear, .el-almighty,
-.btn.danger, .chip.weak.on, .result.good .big, .result.bad .big, .error,
-.bag-card .macca, .macca-row input, .offer .label, .offer-card .label,
-.btn.primary, .chip.on, .origin-pick button.on, .seg button.on, .update-bar,
-.boot { text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
-.btn.primary, .chip.on, .origin-pick button.on, .seg button.on, .update-bar, .boot { text-shadow: none; }

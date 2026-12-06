@@ -32,7 +32,7 @@ export function mount(markup, actions = {}, { keepScroll = false } = {}) {
     if (fn) { e.preventDefault(); fn(el, e); }
   };
   app.oninput = e => { const el = e.target.closest('[data-in]'); if (el && actions[el.dataset.in]) actions[el.dataset.in](el, e); };
-  loopPanels(app); // skill choices get the user's panel art
+  // loopPanels(app); // the panel art on skill choices: off in the 1 Dec look (2026-12-06); bars.js keeps it
   window.scrollTo(0, keepScroll ? y : 0);
   watchBars(); // every see-through window on the screen lines up with the background
   return app;
