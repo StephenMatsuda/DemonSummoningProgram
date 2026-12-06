@@ -17,10 +17,12 @@ export const RAIN = {
   fps: 30,                  // frames per second (lower = lighter on the phone)
   // Depth: far columns are small, faint and slow; near ones big, bright and fast. share = how many of the
   // possible columns of that size are running at once (0–1).
+  // (the user's pick of three tries, 2026-12-06: "variation 2")
   layers: [
-    { size: 12, alpha: 0.50, speed: 34, share: 0.75 },
-    { size: 16, alpha: 0.75, speed: 55, share: 0.50 },
-    { size: 23, alpha: 1.00, speed: 85, share: 0.30 },
+    { size: 9, alpha: 0.40, speed: 50, share: 0.90 },
+    { size: 14, alpha: 0.65, speed: 75, share: 0.60 },
+    { size: 22, alpha: 0.90, speed: 110, share: 0.40 },
+    { size: 34, alpha: 1.00, speed: 160, share: 0.20 },
   ],
   hold: 3.5,                // seconds a character stays at full strength after it appears
   fade: 3.5,                // then seconds to fade out
@@ -38,26 +40,24 @@ export const RAIN = {
   ],
 };
 
-// Trying variations (2026-12-06): the address may end in ?rain=1, 2 or 3; each replaces the layers above.
-// Stronger size differences, more symbols and more speed, a little more with each number. Remove once one is picked.
-const VARIANTS = {
-  1: { layers: [
-    { size: 10, alpha: 0.45, speed: 45, share: 0.85 },
-    { size: 16, alpha: 0.75, speed: 72, share: 0.55 },
-    { size: 28, alpha: 1.00, speed: 115, share: 0.30 },
-  ] },
-  2: { layers: [
-    { size: 9, alpha: 0.40, speed: 50, share: 0.90 },
-    { size: 14, alpha: 0.65, speed: 75, share: 0.60 },
-    { size: 22, alpha: 0.90, speed: 110, share: 0.40 },
-    { size: 34, alpha: 1.00, speed: 160, share: 0.20 },
-  ] },
-  3: { layers: [
-    { size: 8, alpha: 0.38, speed: 60, share: 1.00 },
-    { size: 13, alpha: 0.60, speed: 90, share: 0.70 },
-    { size: 24, alpha: 0.90, speed: 140, share: 0.45 },
-    { size: 42, alpha: 1.00, speed: 210, share: 0.25 },
-  ] },
+// Circles (2026-12-06): the user's five sigils fade in behind the text, turn, grow and fade out. Which ones come
+// depends on the characters saved on this phone (their origin); with none, all five. How often depends on how many.
+export const CIRCLES = {
+  pictures: {               // origin → picture
+    Animal: 'images/home/circle-animal.png',      // "beast"
+    Human: 'images/home/circle-human.png',        // "human"
+    Demon: 'images/home/circle-demon.png',        // Hebrew
+    Nahobino: 'images/home/circle-nahobino.png',  // Elvish
+    Fiend: 'images/home/circle-fiend.png',        // galactic
+  },
+  every: 3.5,               // seconds between new circles at 100 %
+  rate: [0.80, 0.50, 0.75, 0.90, 1.00], // how much of that, for 0, 1, 2, 3, 4 (or more) characters on this phone
+  most: 4,                  // never more than this many at once
+  life: [6, 10],            // each lasts between these many seconds
+  size: [0.35, 0.75],       // starting size, as a share of the screen width
+  grow: 0.6,                // grows by this share of its size over its life (0.6 = to 160 %)
+  turn: [6, 18],            // degrees per second, either way round
+  alpha: 0.35,              // how strong at its brightest (0–1)
 };
 
 // ─── How it works (no need to touch for the usual changes) ───────────────────────────────────────────────────────
@@ -109,8 +109,16 @@ function sprite(g, size, head, img, dpr) {
 let raf = 0, running = null;
 
 /** Starts the rain in `host` (the start screen's background layer). Windows matching `winSel` mirror it. */
-export async function startRain(host, winSel = '.home-bars .bar-win') {
+export async function startRain(host, { origins = [], winSel = '.home-bars .bar-win' } = {}) {
   stopRain();
+  // Circles: the origins of the characters on this phone pick the pictures (all five with none) and how often
+  const kinds = origins.filter(o => CIRCLES.pictures[o]);
+  const pool = kinds.length ? kinds : Object.keys(CIRCLES.pictures);
+  const gap = CIRCLES.every / CIRCLES.rate[Math.min(kinds.length, CIRCLES.rate.length - 1)];
+  const pics = Object.fromEntries(await Promise.all([...new Set(pool)].map(k => new Promise(res => {
+    const i = new Image(); i.onload = () => res([k, i]); i.onerror = () => res([k, null]); i.src = CIRCLES.pictures[k];
+  }))));
+  let rings = [], nextRing = 0;
   const canvas = document.createElement('canvas');
   canvas.className = 'rain';
   host.prepend(canvas);
@@ -119,7 +127,7 @@ export async function startRain(host, winSel = '.home-bars .bar-win') {
   if (!canvas.isConnected) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dpr = Math.min(1.5, devicePixelRatio || 1);
-  const LAYERS = (VARIANTS[new URLSearchParams(location.search).get('rain')] || RAIN).layers;
+  const LAYERS = RAIN.layers;
   const turns = RAIN.groups.map(() => 0); // the next string of each group
   const total = RAIN.groups.reduce((a, g) => a + g.weight, 0);
   let W = 0, H = 0, bg = null, drops = [], cols = [], warm = false;
@@ -159,8 +167,28 @@ export async function startRain(host, winSel = '.home-bars .bar-win') {
       // the first columns start part-way through, so the screen never begins empty
       while (have++ < want) spawn(t, li, still || !warm ? Math.random() * 7 : Math.random() * 0.5);
     });
-    warm = true;
     ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // circles, under the text: fade in, turn, grow, fade out
+    const rnd = ([a, b]) => a + Math.random() * (b - a);
+    const newRing = born => {
+      const pic = pics[pool[Math.floor(Math.random() * pool.length)]];
+      if (pic) rings.push({ pic, x: Math.random() * W, y: Math.random() * H * 0.75, s: rnd(CIRCLES.size) * W, born, life: rnd(CIRCLES.life), a0: Math.random() * 360, spin: rnd(CIRCLES.turn) * (Math.random() < 0.5 ? -1 : 1) });
+    };
+    if (!warm) { newRing(t - Math.random() * 4); nextRing = t + gap * (0.5 + Math.random()); }
+    if (!still && t >= nextRing && rings.length < CIRCLES.most) { newRing(t); nextRing = t + gap * (0.6 + Math.random() * 0.8); }
+    rings = rings.filter(r => {
+      const p = (t - r.born) / r.life;
+      if (p >= 1) return false;
+      ctx.save();
+      ctx.globalAlpha = CIRCLES.alpha * Math.sin(Math.PI * p);
+      ctx.translate(r.x * dpr, r.y * dpr);
+      ctx.rotate((r.a0 + r.spin * (t - r.born)) * Math.PI / 180);
+      const s = r.s * (1 + CIRCLES.grow * p) * dpr;
+      ctx.drawImage(r.pic, -s / 2, -s / 2, s, s);
+      ctx.restore();
+      return true;
+    });
+    warm = true;
     const life = RAIN.hold + RAIN.fade;
     drops = drops.filter(d => {
       const L = LAYERS[d.li], per = d.step / L.speed; // seconds per character
