@@ -32,7 +32,11 @@ export const RAIN = {
     { size: 22, alpha: 0.90, speed: 110, share: 0.40 },
     { size: 34, alpha: 1.00, speed: 160, share: 0.20 },
   ],
-  hold: 3.5,                // seconds a character stays at full strength after it appears
+  // Darker on some screens (2026-12-06): a black veil over the whole moving background, windows included, picked by
+  // the screen's name (its class). 0 = none, 1 = black. It eases in and out when you change screens.
+  darken: { party: 0.5, notes: 0.5, bag: 0.5 },
+  darkenFade: 0.4,          // seconds to ease to the new screen's darkness
+  hold: 3.5,               // seconds a character stays at full strength after it appears
   fade: 3.5,                // then seconds to fade out
   glitch: 0.06,             // chance per character per second to flicker into another character for a moment
   groups: [
@@ -126,12 +130,13 @@ let started = false, raf = 0;
 let canvas, ctx, img, still, dpr;
 let wins = [];
 let refresh = () => {};
+let redraw = null; // reduced motion: the still picture is drawn again when the screen changes (its darkness may differ)
 
 const originsOnPhone = () => listAccounts().map(n => loadAccount(n)?.character?.origin).filter(Boolean);
 
 /** Starts the background (once) and hooks the current screen's windows up to it. Call after every screen. */
 export function startRain() {
-  if (started) { refresh(); attachWindows(); return; }
+  if (started) { refresh(); attachWindows(); redraw?.(); return; }
   started = true;
   init();
 }
@@ -148,7 +153,16 @@ async function init() {
   const LAYERS = RAIN.layers;
   const turns = RAIN.groups.map(() => 0); // the next string of each group
   const total = RAIN.groups.reduce((a, g) => a + g.weight, 0);
-  let W = 0, H = 0, drops = [], cols = [], warm = false;
+  let W = 0, H = 0, drops = [], cols = [], warm = false, dark = 0, lastT = 0;
+  // Trying strengths (2026-12-06): the address may end in ?dim=1, 2 or 3 (35 %, 50 %, 65 % on those screens).
+  // Remove once the user picks.
+  const TRY = { 1: 0.35, 2: 0.5, 3: 0.65 }[new URLSearchParams(location.search).get('dim')];
+  const darkness = () => {
+    const scr = document.querySelector('#app > .screen');
+    if (!scr) return 0;
+    for (const [name, v] of Object.entries(RAIN.darken)) if (scr.classList.contains(name)) return TRY ?? v;
+    return 0;
+  };
 
   // Circles: the origins of the characters on this phone pick the pictures (all five with none) and how often.
   // Checked again after every screen, so a new or deleted character counts straight away.
@@ -259,6 +273,10 @@ async function init() {
       }
       return true;
     });
+    // darker screens: a black veil, easing towards the current screen's value
+    const want = darkness(), step = lastT ? Math.min(1, (t - lastT) / RAIN.darkenFade) : 1;
+    dark += (want - dark) * step; lastT = t;
+    if (dark > 0.003) { ctx.globalAlpha = dark; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
     ctx.globalAlpha = 1;
     mirror();
   };
@@ -270,7 +288,7 @@ async function init() {
     last = now; draw(now);
   };
   attachWindows();
-  if (still) { draw(performance.now()); return; } // less motion asked for: one still frame
+  if (still) { redraw = () => draw(performance.now()); redraw(); return; } // less motion asked for: one still frame
   raf = requestAnimationFrame(loop);
   // windows move with the page: keep them in step while scrolling, even between frames
   addEventListener('scroll', mirror, { passive: true, capture: true });

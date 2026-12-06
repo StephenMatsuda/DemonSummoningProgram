@@ -47,7 +47,7 @@ export function showBag({ account, data, save, onBack }) {
       if (essence?.kind === 'skill') unlockFor(account, { skills: [essence.target] }, data);
     };
     mount(html`
-      <div class="screen">
+      <div class="screen bag">
         <div class="topbar"><button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button><h1>Bag</h1><span class="mono">${bagLabel(account)}</span></div>
         <label class="panel row macca-row" style="justify-content:space-between;margin-bottom:12px"><span class="label">Macca</span><input data-in="macca" inputmode="numeric" autocomplete="off" maxlength="9" value="${account.macca}" aria-label="Macca"></label>
         ${entries.length ? raw(`<div class="bag-list bar-list">${entries.map(([name, n], i) => bar(i, `<span class="bar-name">${esc(name)}</span><small class="bar-tag">×${itemCount(account, n)}</small>`, `data-act="open" data-n="${esc(name)}"`, view.open === name ? 'on' : '')).join('')}</div>`) : raw('<div class="note">The bag is empty. Items come from the GM.</div>')}

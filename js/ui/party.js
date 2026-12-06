@@ -33,7 +33,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
   }).join('');
 
   mount(html`
-    <div class="screen">
+    <div class="screen party">
       <div class="topbar"><h1>DSP</h1><button class="btn ghost" data-act="logout">Log out</button></div>
       ${account.pendingLevels > 0 ? raw(`<button class="btn levelup-banner" data-act="levelup">LEVEL UP${account.pendingLevels > 1 ? ` ×${account.pendingLevels}` : ''} · tap to continue</button>`) : ''}
       ${(account.skillOffers || []).length ? raw(`<button class="btn levelup-banner" data-act="offer">NEW SKILL OFFERED · tap to see</button>`) : ''}
