@@ -15,9 +15,9 @@ const SHEET_W = 1125;
 const DIR = 'images/home/v3/';
 // [left, top, right, bottom] in the sheets' pixels
 const PIECES = {
-  title: [31, 269, 1095, 774],
+  title: [23, 269, 1102, 774],      // title-2 (2026-12-07: pointed right end)
   glass: [413, 0, 1125, 696],
-  band: [0, 918, 1125, 1217],
+  band: [0, 918, 1125, 1218],       // band-2
   field: [27, 869, 1094, 1066],      // moved from the pieces sheet to where the full sheet has it
 };
 const TAP = {
@@ -25,12 +25,13 @@ const TAP = {
   enter: [700, 1050, 1125, 1215],    // the Enter arrow on the red band, below the field
   input: [190, 893, 1068, 1044],     // inside the black field, right of its arrow
 };
-// The 3 bar styles: picture box, where the name sits (x, and y as a share of the bar's height), and its tilt
+// The 3 bar styles: picture, glitch area (mask: the red body only, from where the red starts fading out to the
+// screen's right edge, 1125 wide, so the glitch reaches past the picture's end), picture box, where the name sits (x, and y as a share of the bar's height), and its tilt
 const BARS = [
   // nameY: the middle of the bar's red body (measured at x 400), so the name sits centred in the red
-  { file: 'bar-1.webp', mask: 'bar-1-mask.webp', box: [0, 1130, 1107, 1410], nameX: 232, nameY: 0.432, tilt: 5.5 },
-  { file: 'bar-2.webp', mask: 'bar-2-mask.webp', box: [0, 1335, 1097, 1573], nameX: 225, nameY: 0.519, tilt: 4 },
-  { file: 'bar-3.webp', mask: 'bar-3-mask.webp', box: [0, 1561, 1091, 1814], nameX: 255, nameY: 0.413, tilt: 1.5 },
+  { file: 'bar-1.webp', mask: 'bar-1-glitch.webp', box: [0, 1130, 1107, 1410], nameX: 232, nameY: 0.432, tilt: 5.5 },
+  { file: 'bar-2.webp', mask: 'bar-2-glitch.webp', box: [0, 1335, 1097, 1573], nameX: 225, nameY: 0.519, tilt: 4 },
+  { file: 'bar-3.webp', mask: 'bar-3-glitch.webp', box: [0, 1561, 1091, 1814], nameX: 255, nameY: 0.413, tilt: 1.5 },
 ];
 const STEP_AFTER = [205, 226, 205]; // how far the next bar starts below this one (sheet pixels), by style (3 → 1 closer, 2026-12-07)
 // The name field's arrow (blinks like a terminal cursor): a black cover over it switches on and off
@@ -59,10 +60,10 @@ export function showLoginV3({ onOpen, onNew, onAdmin }) {
   const render = (error = '') => {
     mount(html`
       <div class="screen v3home" style="--u: calc(min(100vw, 480px) / ${SHEET_W}); min-height: max(100vh, calc(var(--u) * ${stageH}))">
-        <img class="v3-piece" src="${DIR}title.webp" alt="Demon Summoning Program" style="${raw(place(PIECES.title))}">
+        <img class="v3-piece" src="${DIR}title-2.webp" alt="Demon Summoning Program" style="${raw(place(PIECES.title))}">
         <img class="v3-piece" src="${DIR}glass.webp" alt="" style="${raw(place(PIECES.glass))}">
         <button class="v3-tap v3-gm ${gm ? 'on' : ''}" data-act="admin" aria-label="${gm ? 'Back to names' : 'GM'}" style="${raw(place(TAP.gm))}"></button>
-        <img class="v3-piece v3-band" src="${DIR}band.webp" alt="" style="${raw(place(PIECES.band))}">
+        <img class="v3-piece v3-band" src="${DIR}band-2.webp" alt="" style="${raw(place(PIECES.band))}">
         <button class="v3-tap v3-enter" data-act="go" aria-label="${gm ? 'Open the GM screen' : 'Enter'}" style="${raw(place(TAP.enter))}"></button>
         <img class="v3-piece v3-field" src="${DIR}field.webp" alt="" style="${raw(place(PIECES.field))}">
         <span class="v3-cursor" aria-hidden="true" style="${raw(place(CURSOR))}"></span>
@@ -71,7 +72,7 @@ export function showLoginV3({ onOpen, onNew, onAdmin }) {
           : `<input id="login-name" class="v3-input" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New summoner" aria-label="Your name" style="${place(TAP.input)}">`)}
         ${error ? raw(`<div class="error v3-error" style="top:${px(PIECES.band[3] - 30)}">${esc(error)}</div>`) : ''}
         ${raw(bars.map((b, i) => `<button class="v3-bar" data-act="pick" data-name="${esc(b.name)}" style="${place(b.box)}">
-          <span class="bar-win v3-win" aria-hidden="true" style="-webkit-mask-image:url(${DIR}${b.s.mask});mask-image:url(${DIR}${b.s.mask})"><canvas class="v3-glitch" data-band="${((i * 0.37) % 1).toFixed(2)}"></canvas></span>
+          <span class="bar-win v3-win" aria-hidden="true" style="right:auto;width:${(SHEET_W / (b.box[2] - b.box[0]) * 100).toFixed(2)}%;-webkit-mask-image:url(${DIR}${b.s.mask});mask-image:url(${DIR}${b.s.mask})"><canvas class="v3-glitch" data-band="${((i * 0.37) % 1).toFixed(2)}"></canvas></span>
           <img src="${DIR}${b.s.file}" alt="">
           <span class="v3-name" style="left:${(b.s.nameX / (b.box[2] - b.box[0]) * 100).toFixed(2)}%;top:${(b.s.nameY * 100).toFixed(1)}%;transform:translateY(-50%) rotate(${b.s.tilt}deg)">${esc(b.name)}</span></button>`).join(''))}
       </div>`, {
