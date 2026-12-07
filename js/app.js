@@ -6,6 +6,7 @@ import { createCharacter, createAccount, renameOldSkills } from './model.js';
 import { unlockFor } from './commands.js';
 import { playBoot } from './ui/boot.js';
 import { showLogin } from './ui/login.js';
+import { showLoginV3, wantsV3 } from './ui/login-v3.js'; // test start screen, ?look=3 only
 import { showCreate } from './ui/create.js';
 import { showParty } from './ui/party.js';
 import { mount, toast, dialog, esc } from './ui/dom.js';
@@ -47,7 +48,7 @@ async function start() {
 function login() {
   app.screen = 'login';
   stopSync();
-  showLogin({
+  (wantsV3() ? showLoginV3 : showLogin)({
     onOpen: async name => {
       const acc = loadAccount(name);
       if (!acc) { toast(`No save for ${name} on this phone.`); return; }

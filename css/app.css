@@ -392,3 +392,25 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 /* Bag: the player types their own Macca into this row */
 .macca-row input { flex: 1; min-width: 0; text-align: right; background: transparent; border: 0; outline: none; padding: 0; font: 700 16px var(--mono); color: var(--gold); caret-color: var(--accent); }
 .macca-row:focus-within { border-color: var(--accent); }
+
+/* ===== Start screen version 3 (login-v3.js): TEST ONLY, shown with ?look=3 (2026-12-07) =====
+   The user's red design: pieces placed in the sheets' own pixels (--u = one sheet pixel on screen). */
+.screen.v3home { position: relative; padding: 0; overflow: hidden; }
+.v3home .v3-piece { position: absolute; display: block; pointer-events: none; }
+.v3home .v3-tap { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.v3home .v3-tap:focus-visible { outline: none; }
+.v3home .v3-input { position: absolute; z-index: 1; background: transparent; border: none; outline: none; padding: 0 6px;
+  font: 600 18px var(--sans); color: #fff; letter-spacing: .03em; text-shadow: 0 0 6px rgba(216, 201, 165, .8); caret-color: #D8C9A5; }
+.v3home .v3-input::placeholder { color: rgba(255, 255, 255, .4); text-shadow: none; }
+.v3home .v3-error { position: absolute; left: 16px; right: 16px; z-index: 2; }
+/* The red/beige glitch behind the bars: its dark parts drop away, only the streaks show */
+.v3home .v3-glitch { position: absolute; pointer-events: none; }
+.v3home .v3-glitch canvas { display: block; width: 100%; height: 100%; mix-blend-mode: screen; opacity: .8; }
+/* Character bars */
+.v3home .v3-bar { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; color: #fff; text-align: left; }
+.v3home .v3-bar img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.v3home .v3-name { position: absolute; font: 600 18px var(--sans); letter-spacing: .04em; white-space: nowrap; transform-origin: 0 50%;
+  text-shadow: 0 0 3px rgba(0, 0, 0, .8), 0 1px 2px #000; }
+/* Pressed: a quick glow, then the button acts (FLASH_MS in login-v3.js) */
+.v3home .v3-bar.flash img, .v3home .v3-band.flash { filter: brightness(1.2) drop-shadow(0 0 4px #F2E6CB) drop-shadow(0 0 10px rgba(216, 201, 165, .9)); }
+.v3home .v3-gm.flash { border-radius: 50%; box-shadow: 0 0 18px 6px rgba(216, 201, 165, .55); }
