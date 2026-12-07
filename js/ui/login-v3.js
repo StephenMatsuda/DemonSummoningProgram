@@ -71,7 +71,7 @@ export function showLoginV3({ onOpen, onNew, onAdmin }) {
         ${raw(gm
           ? `<input id="login-name" class="v3-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GM code" aria-label="GM code" style="${place(TAP.input)}">`
           : `<input id="login-name" class="v3-input" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New summoner" aria-label="Your name" style="${place(TAP.input)}">`)}
-        ${error ? raw(`<div class="error v3-error" style="top:${px(PIECES.band[3] - 30)}">${esc(error)}</div>`) : ''}
+        ${error ? raw(`<div class="v3-error" role="alert" style="${place(TAP.input)}">${esc(error)}</div>`) : ''}
         ${raw(bars.map((b, i) => `<button class="v3-bar" data-act="pick" data-name="${esc(b.name)}" style="${place(b.box)}">
           <span class="bar-win v3-win" aria-hidden="true" style="-webkit-mask-image:url(${DIR}${b.s.mask});mask-image:url(${DIR}${b.s.mask})"><canvas class="v3-glitch" data-band="${((i * 0.37) % 1).toFixed(2)}" data-tilt="${b.s.glitchTilt}"></canvas></span>
           <img src="${DIR}${b.s.file}" alt="">
@@ -83,6 +83,12 @@ export function showLoginV3({ onOpen, onNew, onAdmin }) {
     });
     const input = document.getElementById('login-name');
     input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(input.value); });
+    // A message shows inside the black field, in place of the grey hint, until the player types again
+    const msg = document.querySelector('.v3-error'), hint = input.placeholder;
+    if (msg) {
+      input.placeholder = '';
+      input.addEventListener('input', () => { msg.remove(); input.placeholder = hint; }, { once: true });
+    }
     watchBars();
     startGlitch();
   };

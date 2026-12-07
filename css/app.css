@@ -402,7 +402,8 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .v3home .v3-input { position: absolute; z-index: 1; background: transparent; border: none; outline: none; padding: 0 6px;
   font: 600 18px var(--sans); color: #fff; letter-spacing: .03em; text-shadow: 0 0 6px rgba(216, 201, 165, .8); caret-color: #D8C9A5; }
 .v3home .v3-input::placeholder { color: rgba(255, 255, 255, .4); text-shadow: none; }
-.v3home .v3-error { position: absolute; left: 16px; right: 16px; z-index: 2; }
+.v3home .v3-error { position: absolute; z-index: 2; display: flex; align-items: center; padding: 0 6px; pointer-events: none;
+  font: 600 15px/1.2 var(--sans); color: #FF9CB2; text-shadow: 0 0 6px rgba(167, 28, 64, .9); overflow: hidden; }
 /* The red/beige glitch inside each bar (login-v3.js): in the bar's window, clipped to its outline, over the window's copy
    of the moving background; "screen" drops the dark parts, so only the streaks show (2026-12-07) */
 .v3home .v3-win { position: absolute; inset: 0; background: #091F17; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0; }
