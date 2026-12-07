@@ -52,18 +52,12 @@ export const RAIN = {
   ],
 };
 
-// Circles (2026-12-06): the user's five sigils fade in behind the text, turn, grow and fade out. Which ones come
-// depends on the characters saved on this phone (their origin); with none, all five. How often depends on how many.
+// Circles: sigils fade in behind the text, turn, grow and fade out. Since 2026-12-07 only the user's "universal"
+// circle, for everyone (it replaced the five origin circles and their per-character choice and rate "for now"; those
+// pictures are kept in dev/home-src/circles-1024/, the old code in git before that date).
 export const CIRCLES = {
-  pictures: {               // origin → picture
-    Animal: 'images/home/circle-animal.webp',      // "beast"
-    Human: 'images/home/circle-human.webp',        // "human"
-    Demon: 'images/home/circle-demon.webp',        // Hebrew
-    Nahobino: 'images/home/circle-nahobino.webp',  // Elvish
-    Fiend: 'images/home/circle-fiend.webp',        // galactic
-  },
-  every: 3.5,               // seconds between new circles at 100 %
-  rate: [0.80, 0.50, 0.75, 0.90, 1.00], // how much of that, for 0, 1, 2, 3, 4 (or more) characters on this phone
+  pictures: ['images/home/circle-universal.webp'], // one is picked at random for each new circle
+  every: 3.5,               // seconds between new circles (on average)
   most: 4,                  // never more than this many at once
   life: [6, 10],            // each lasts between these many seconds
   size: [0.35, 0.75],       // starting size, as a share of the screen width
@@ -74,7 +68,6 @@ export const CIRCLES = {
 
 // ─── How it works (no need to touch for the usual changes) ───────────────────────────────────────────────────────
 
-import { listAccounts, loadAccount } from '../store.js';
 
 const ATLAS = 'images/home/rain-glyphs.png'; // 128 px cells, 11 per row: galactic a–z, then Elvish 1–7
 const CELL = 128, ATLAS_COLS = 11;
@@ -129,10 +122,6 @@ function sprite(g, size, head, img, dpr) {
 let started = false, raf = 0;
 let canvas, ctx, img, still, dpr;
 let wins = [];
-let refresh = () => {};
-
-
-const originsOnPhone = () => listAccounts().map(n => loadAccount(n)?.character?.origin).filter(Boolean);
 
 // Darker screens: only the open background is dimmed (a brightness filter on the background layer). The see-through
 // boxes copy the undimmed picture, so they stay as bright as on every other screen (user, 2026-12-06).
@@ -146,7 +135,7 @@ function applyDarkness() {
 
 /** Starts the background (once) and hooks the current screen's windows up to it. Call after every screen. */
 export function startRain() {
-  if (started) { refresh(); attachWindows(); applyDarkness(); return; }
+  if (started) { attachWindows(); applyDarkness(); return; }
   started = true;
   init();
 }
@@ -167,17 +156,10 @@ async function init() {
   canvas.style.transition = `filter ${RAIN.darkenFade}s`;
   applyDarkness();
 
-  // Circles: the origins of the characters on this phone pick the pictures (all five with none) and how often.
-  // Checked again after every screen, so a new or deleted character counts straight away.
-  const pics = {};
-  for (const [k, src] of Object.entries(CIRCLES.pictures)) { const i = new Image(); i.src = src; pics[k] = i; }
-  let pool = [], gap = 1, rings = [], nextRing = 0;
-  refresh = () => {
-    const kinds = originsOnPhone().filter(o => CIRCLES.pictures[o]);
-    pool = kinds.length ? kinds : Object.keys(CIRCLES.pictures);
-    gap = CIRCLES.every / CIRCLES.rate[Math.min(kinds.length, CIRCLES.rate.length - 1)];
-  };
-  refresh();
+  // Circles
+  const pics = CIRCLES.pictures.map(src => Object.assign(new Image(), { src }));
+  const gap = CIRCLES.every;
+  let rings = [], nextRing = 0;
 
   // The canvas covers the phone's screen. A change of width starts afresh; a taller screen (the browser's bar
   // hiding) only makes it taller, so the rain doesn't jump while scrolling.
@@ -234,7 +216,7 @@ async function init() {
     // circles, under the text: fade in, turn, grow, fade out
     const rnd = ([a, b]) => a + Math.random() * (b - a);
     const newRing = born => {
-      const pic = pics[pool[Math.floor(Math.random() * pool.length)]];
+      const pic = pics[Math.floor(Math.random() * pics.length)];
       if (pic?.complete && pic.naturalWidth) rings.push({ pic, x: Math.random() * W, y: Math.random() * H, s: rnd(CIRCLES.size) * W, born, life: rnd(CIRCLES.life), a0: Math.random() * 360, spin: rnd(CIRCLES.turn) * (Math.random() < 0.5 ? -1 : 1) });
     };
     if (!warm) nextRing = t + Math.random() * gap * 0.5;

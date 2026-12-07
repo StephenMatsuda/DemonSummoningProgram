@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-12-07-0145';
+const VERSION = 'comp-2026-12-07-0223';
 // @version-end
 
 // @files-start
@@ -49,11 +49,7 @@ const FILES = [
   'images/home/bar-4-mask.webp',
   'images/home/bg.webp',
   'images/home/bg-plain.webp',
-  'images/home/circle-animal.webp',
-  'images/home/circle-demon.webp',
-  'images/home/circle-fiend.webp',
-  'images/home/circle-human.webp',
-  'images/home/circle-nahobino.webp',
+  'images/home/circle-universal.webp',
   'images/home/mid.webp',
   'images/home/name-cursor.webp',
   'images/home/name-field.webp',
