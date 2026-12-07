@@ -25,13 +25,14 @@ const TAP = {
   enter: [700, 1050, 1125, 1215],    // the Enter arrow on the red band, below the field
   input: [190, 893, 1068, 1044],     // inside the black field, right of its arrow
 };
-// The 3 bar styles: picture, glitch area (mask: the red body only, from where the red starts fading out to the
-// screen's right edge, 1125 wide, so the glitch reaches past the picture's end), picture box, where the name sits (x, and y as a share of the bar's height), and its tilt
+// The 3 bar styles (second set, 2026-12-07: the red runs out to the screen edge): picture, glitch area (mask: the red
+// body only, from where the red starts fading out to the right edge), picture box, where the name sits (x, and y as a
+// share of the bar's height), the name's tilt, and the glitch's tilt (the angle of the bar's red body, in degrees)
 const BARS = [
   // nameY: the middle of the bar's red body (measured at x 400), so the name sits centred in the red
-  { file: 'bar-1.webp', mask: 'bar-1-glitch.webp', box: [0, 1130, 1107, 1410], nameX: 232, nameY: 0.432, tilt: 5.5 },
-  { file: 'bar-2.webp', mask: 'bar-2-glitch.webp', box: [0, 1335, 1097, 1573], nameX: 225, nameY: 0.519, tilt: 4 },
-  { file: 'bar-3.webp', mask: 'bar-3-glitch.webp', box: [0, 1561, 1091, 1814], nameX: 255, nameY: 0.413, tilt: 1.5 },
+  { file: 'bar-1b.webp', mask: 'bar-1b-glitch.webp', box: [0, 1130, 1125, 1414], nameX: 232, nameY: 0.426, tilt: 5.5, glitchTilt: 6.6 },
+  { file: 'bar-2b.webp', mask: 'bar-2b-glitch.webp', box: [0, 1335, 1125, 1573], nameX: 225, nameY: 0.519, tilt: 4, glitchTilt: 2.9 },
+  { file: 'bar-3b.webp', mask: 'bar-3b-glitch.webp', box: [0, 1561, 1125, 1814], nameX: 255, nameY: 0.413, tilt: 1.5, glitchTilt: 2.5 },
 ];
 const STEP_AFTER = [205, 226, 205]; // how far the next bar starts below this one (sheet pixels), by style (3 → 1 closer, 2026-12-07)
 // The name field's arrow (blinks like a terminal cursor): a black cover over it switches on and off
@@ -72,7 +73,7 @@ export function showLoginV3({ onOpen, onNew, onAdmin }) {
           : `<input id="login-name" class="v3-input" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New summoner" aria-label="Your name" style="${place(TAP.input)}">`)}
         ${error ? raw(`<div class="error v3-error" style="top:${px(PIECES.band[3] - 30)}">${esc(error)}</div>`) : ''}
         ${raw(bars.map((b, i) => `<button class="v3-bar" data-act="pick" data-name="${esc(b.name)}" style="${place(b.box)}">
-          <span class="bar-win v3-win" aria-hidden="true" style="right:auto;width:${(SHEET_W / (b.box[2] - b.box[0]) * 100).toFixed(2)}%;-webkit-mask-image:url(${DIR}${b.s.mask});mask-image:url(${DIR}${b.s.mask})"><canvas class="v3-glitch" data-band="${((i * 0.37) % 1).toFixed(2)}"></canvas></span>
+          <span class="bar-win v3-win" aria-hidden="true" style="-webkit-mask-image:url(${DIR}${b.s.mask});mask-image:url(${DIR}${b.s.mask})"><canvas class="v3-glitch" data-band="${((i * 0.37) % 1).toFixed(2)}" data-tilt="${b.s.glitchTilt}"></canvas></span>
           <img src="${DIR}${b.s.file}" alt="">
           <span class="v3-name" style="left:${(b.s.nameX / (b.box[2] - b.box[0]) * 100).toFixed(2)}%;top:${(b.s.nameY * 100).toFixed(1)}%;transform:translateY(-50%) rotate(${b.s.tilt}deg)">${esc(b.name)}</span></button>`).join(''))}
       </div>`, {
@@ -120,7 +121,7 @@ function startGlitch() {
   cancelAnimationFrame(raf);
   const cs = [...document.querySelectorAll('.v3home canvas.v3-glitch')];
   if (!cs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const parts = cs.map(c => ({ c, g: c.getContext('2d'), band: +c.dataset.band }));
+  const parts = cs.map(c => ({ c, g: c.getContext('2d'), band: +c.dataset.band, tilt: (+c.dataset.tilt || 0) * Math.PI / 180 }));
   const go = v => {
     v.play().catch(() => {});
     let last = -1;
@@ -135,8 +136,11 @@ function startGlitch() {
         const w = Math.round(p.c.clientWidth * dpr), h = Math.round(p.c.clientHeight * dpr);
         if (!w || !h) continue;
         if (p.c.width !== w || p.c.height !== h) { p.c.width = w; p.c.height = h; }
-        const sh = Math.min(vh, vw * h / w), sy = p.band * (vh - sh);
-        p.g.drawImage(v, 0, sy, vw, sh, 0, 0, w, h);
+        // turned to the bar's angle: the drawn rectangle is grown so the turned picture still covers the whole canvas
+        const cos = Math.cos(p.tilt), sin = Math.abs(Math.sin(p.tilt)), cw = w * cos + h * sin, ch = w * sin + h * cos;
+        const sh = Math.min(vh, vw * ch / cw), sy = p.band * (vh - sh);
+        p.g.setTransform(1, 0, 0, 1, w / 2, h / 2); p.g.rotate(p.tilt);
+        p.g.drawImage(v, 0, sy, vw, sh, -cw / 2, -ch / 2, cw, ch);
       }
     };
     raf = requestAnimationFrame(draw);
