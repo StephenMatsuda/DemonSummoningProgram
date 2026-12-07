@@ -30,7 +30,7 @@ const TAP = {
 // share of the bar's height), the name's tilt, and the glitch's tilt (the angle of the bar's red body, in degrees)
 const BARS = [
   // nameY: the middle of the bar's red body (measured at x 400), so the name sits centred in the red
-  { file: 'bar-1b.webp', mask: 'bar-1b-glitch.webp', box: [0, 1130, 1125, 1414], nameX: 232, nameY: 0.426, tilt: 5.5, glitchTilt: 6.6 },
+  { file: 'bar-1b.webp', mask: 'bar-1b-glitch.webp', box: [0, 1130, 1125, 1414], nameX: 232, nameY: 0.395, tilt: 5.5, glitchTilt: 6.6 },
   { file: 'bar-2b.webp', mask: 'bar-2b-glitch.webp', box: [0, 1335, 1125, 1573], nameX: 225, nameY: 0.519, tilt: 4, glitchTilt: 2.9 },
   { file: 'bar-3b.webp', mask: 'bar-3b-glitch.webp', box: [0, 1561, 1125, 1814], nameX: 255, nameY: 0.413, tilt: 1.5, glitchTilt: 2.5 },
 ];

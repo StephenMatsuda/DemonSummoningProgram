@@ -34,7 +34,7 @@ export const RAIN = {
   ],
   // Darker on some screens (2026-12-06): the open background is dimmed (the see-through boxes stay bright), picked by
   // the screen's name (its class). 0 = none, 1 = black. It eases in and out when you change screens.
-  darken: { detail: 0.65, party: 0.65, notes: 0.65, bag: 0.65 }, // 65 %: the user's pick of 35 / 50 / 65; detail = character and demon sheets
+  darken: { detail: 0.65, party: 0.65, notes: 0.65, bag: 0.65, v3home: 0.65 }, // 65 %: the user's pick of 35 / 50 / 65; detail = character and demon sheets; v3home = test start screen (?look=3)
   darkenFade: 0.4,          // seconds to ease to the new screen's darkness
   hold: 3.5,               // seconds a character stays at full strength after it appears
   fade: 3.5,                // then seconds to fade out
