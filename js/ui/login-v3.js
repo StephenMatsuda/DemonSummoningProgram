@@ -27,11 +27,14 @@ const TAP = {
 };
 // The 3 bar styles: picture box, where the name sits (x, and y as a share of the bar's height), and its tilt
 const BARS = [
-  { file: 'bar-1.webp', box: [0, 1130, 1107, 1410], nameX: 232, nameY: 0.5, tilt: 5.5 },
-  { file: 'bar-2.webp', box: [0, 1335, 1097, 1573], nameX: 225, nameY: 0.5, tilt: 4 },
-  { file: 'bar-3.webp', box: [0, 1561, 1091, 1814], nameX: 255, nameY: 0.46, tilt: 1.5 },
+  // nameY: the middle of the bar's red body (measured at x 400), so the name sits centred in the red
+  { file: 'bar-1.webp', mask: 'bar-1-mask.webp', box: [0, 1130, 1107, 1410], nameX: 232, nameY: 0.432, tilt: 5.5 },
+  { file: 'bar-2.webp', mask: 'bar-2-mask.webp', box: [0, 1335, 1097, 1573], nameX: 225, nameY: 0.519, tilt: 4 },
+  { file: 'bar-3.webp', mask: 'bar-3-mask.webp', box: [0, 1561, 1091, 1814], nameX: 255, nameY: 0.413, tilt: 1.5 },
 ];
-const STEP_AFTER = [205, 226, 226]; // how far the next bar starts below this one (sheet pixels), by style
+const STEP_AFTER = [205, 226, 205]; // how far the next bar starts below this one (sheet pixels), by style (3 → 1 closer, 2026-12-07)
+// The name field's arrow (blinks like a terminal cursor): a black cover over it switches on and off
+const CURSOR = [51, 894, 187, 1042];
 const FLASH_MS = 220;               // how long a pressed button glows before it does its thing
 
 const px = v => `calc(var(--u) * ${v})`; // sheet pixels → screen
@@ -56,24 +59,25 @@ export function showLoginV3({ onOpen, onNew, onAdmin }) {
   const render = (error = '') => {
     mount(html`
       <div class="screen v3home" style="--u: calc(min(100vw, 480px) / ${SHEET_W}); min-height: max(100vh, calc(var(--u) * ${stageH}))">
-        ${raw(bars.length ? `<div class="v3-glitch" style="${place([0, barsTop - 10, SHEET_W, barsBottom + 10])}"><canvas></canvas></div>` : '')}
         <img class="v3-piece" src="${DIR}title.webp" alt="Demon Summoning Program" style="${raw(place(PIECES.title))}">
         <img class="v3-piece" src="${DIR}glass.webp" alt="" style="${raw(place(PIECES.glass))}">
         <button class="v3-tap v3-gm ${gm ? 'on' : ''}" data-act="admin" aria-label="${gm ? 'Back to names' : 'GM'}" style="${raw(place(TAP.gm))}"></button>
         <img class="v3-piece v3-band" src="${DIR}band.webp" alt="" style="${raw(place(PIECES.band))}">
         <button class="v3-tap v3-enter" data-act="go" aria-label="${gm ? 'Open the GM screen' : 'Enter'}" style="${raw(place(TAP.enter))}"></button>
         <img class="v3-piece v3-field" src="${DIR}field.webp" alt="" style="${raw(place(PIECES.field))}">
+        <span class="v3-cursor" aria-hidden="true" style="${raw(place(CURSOR))}"></span>
         ${raw(gm
           ? `<input id="login-name" class="v3-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GM code" aria-label="GM code" style="${place(TAP.input)}">`
           : `<input id="login-name" class="v3-input" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="words" placeholder="New summoner" aria-label="Your name" style="${place(TAP.input)}">`)}
         ${error ? raw(`<div class="error v3-error" style="top:${px(PIECES.band[3] - 30)}">${esc(error)}</div>`) : ''}
-        ${raw(bars.map(b => `<button class="v3-bar" data-act="pick" data-name="${esc(b.name)}" style="${place(b.box)}">
+        ${raw(bars.map((b, i) => `<button class="v3-bar" data-act="pick" data-name="${esc(b.name)}" style="${place(b.box)}">
+          <span class="bar-win v3-win" aria-hidden="true" style="-webkit-mask-image:url(${DIR}${b.s.mask});mask-image:url(${DIR}${b.s.mask})"><canvas class="v3-glitch" data-band="${((i * 0.37) % 1).toFixed(2)}"></canvas></span>
           <img src="${DIR}${b.s.file}" alt="">
           <span class="v3-name" style="left:${(b.s.nameX / (b.box[2] - b.box[0]) * 100).toFixed(2)}%;top:${(b.s.nameY * 100).toFixed(1)}%;transform:translateY(-50%) rotate(${b.s.tilt}deg)">${esc(b.name)}</span></button>`).join(''))}
       </div>`, {
       go: el => flash(el, () => submit(document.getElementById('login-name').value), document.querySelector('.v3-band')),
       pick: el => flash(el, () => onOpen(el.dataset.name)),
-      admin: el => flash(el, () => { gm = !gm; render(); document.getElementById('login-name').focus(); }),
+      admin: () => { gm = !gm; render(); document.getElementById('login-name').focus(); }, // no glow on GM (user, 2026-12-07)
     });
     const input = document.getElementById('login-name');
     input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(input.value); });
@@ -106,27 +110,33 @@ export function showLoginV3({ onOpen, onNew, onAdmin }) {
   render();
 }
 
-// ─── The glitch behind the bars: one video (loaded whole, so it also plays from the phone's stored copy), drawn
-// stretched into the bar area's canvas. Off for people who ask their phone for less motion.
+// ─── The glitch inside each bar: one video (loaded whole, so it also plays from the phone's stored copy); each bar's
+// canvas draws its own horizontal band of it. The canvas sits in the bar's window (.bar-win, clipped to the bar's
+// outline), over that window's copy of the moving background, blended with "screen": the video's dark parts drop
+// away, so only red and beige streaks show, and nothing outside the bar's lines. Off with reduced motion.
 let video = null, raf = 0;
 function startGlitch() {
   cancelAnimationFrame(raf);
-  const c = document.querySelector('.v3-glitch canvas');
-  if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const g = c.getContext('2d');
+  const cs = [...document.querySelectorAll('.v3home canvas.v3-glitch')];
+  if (!cs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const parts = cs.map(c => ({ c, g: c.getContext('2d'), band: +c.dataset.band }));
   const go = v => {
     v.play().catch(() => {});
     let last = -1;
     const draw = () => {
-      if (!c.isConnected) return;
+      if (!cs[0].isConnected) return;
       raf = requestAnimationFrame(draw);
       if (v.paused && !document.hidden) v.play().catch(() => {});
       if (v.readyState < 2 || v.currentTime === last) return;
       last = v.currentTime;
-      const w = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1)), h = Math.round(c.clientHeight * Math.min(2, devicePixelRatio || 1));
-      if (!w || !h) return;
-      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-      g.drawImage(v, 0, 0, w, h);
+      const dpr = Math.min(2, devicePixelRatio || 1), vw = v.videoWidth, vh = v.videoHeight;
+      for (const p of parts) {
+        const w = Math.round(p.c.clientWidth * dpr), h = Math.round(p.c.clientHeight * dpr);
+        if (!w || !h) continue;
+        if (p.c.width !== w || p.c.height !== h) { p.c.width = w; p.c.height = h; }
+        const sh = Math.min(vh, vw * h / w), sy = p.band * (vh - sh);
+        p.g.drawImage(v, 0, sy, vw, sh, 0, 0, w, h);
+      }
     };
     raf = requestAnimationFrame(draw);
   };
