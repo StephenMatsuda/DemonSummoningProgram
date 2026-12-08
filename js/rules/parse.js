@@ -22,7 +22,7 @@ const isDash = s => !s || /^[–—-]$/.test(s.trim());
 
 /** "A, B and C" / "A, B or C" -> [A, B, C] */
 export function splitList(s) {
-  return s.split(/,\s*|\s+and\s+|\s+or\s+/).map(x => x.trim()).filter(Boolean);
+  return s.split(/,\s*|\s+and\s+|\s+or\s+/).map(x => x.trim()).filter(x => x && !/^[–-]$/.test(x)); // a lone dash = nobody (an innate no demon has yet)
 }
 
 function canonElement(word) {

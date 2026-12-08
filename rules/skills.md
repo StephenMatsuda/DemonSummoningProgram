@@ -431,10 +431,17 @@ All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St fo
 | Tesla | Elec | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 24 | Shock on each hit, medium chance | 3 |
 | Nightmare | Dark | 1 foe | 1d8 + Ma | 1 | 4 | Frozen, low chance. Instakill rule applies | 1 |
 | Alb's Visit | Dark | 1 foe | 6d8 + Ma | 1 | 24 | Frozen, high chance. Instakill rule applies | 4 |
+| Atter | Dark | 1 foe | 1d6 + Ma | 1 | 4 | Secondary Poison, medium chance. No instakill | 1 |
+| Attergandr | Dark | 1 foe | 2d6 + Ma | 1 | 7 | Secondary Poison, medium chance. No instakill | 2 |
+| Atterdyne | Dark | 1 foe | 4d6 + Ma | 1 | 13 | Secondary Poison, medium chance. No instakill | 3 |
+| Atterbaryon | Dark | 1 foe | 6d6 + Ma | 1 | 21 | Secondary Poison, high chance. No instakill | 4 |
+| Sulfuric Acid (unique: Slime) | Dark | All foes | 2d6 + Ma | 1 | 7 | Secondary Poison (2d4), medium chance. No instakill | unique |
+| Kyrie | Light | 1 foe | 2d8 + Ma | 1 | 5 | Pierce. No instakill | 2 |
+| Kyrie Eleison | Light | 1 foe | 4d8 + Ma | 1 | 10 | Pierce. No instakill | 3 |
 
 The arrows are Thrust (Gun), so they're Ranged and get Thrust's +1 crit range. Random-target skills use their element's AoE shape, as usual. Tesla and Alb's Visit are late-game skills, at the level of Thunder Reign and Mudobarion plus the premium for their ailment.
 
-**Who learns them:** Raptorstrikes go to Onmoraki, Feng Huang, Naga, Koppa Tengu, Jack Frost, Archangel and Inugami. Dracostrikes go to Feng Huang, Naga, Koppa Tengu, King Frost and Eligor, and Power already has White Dracostrike. Tiamatstrikes go to Feng Huang, King Frost, Ose, Naga, Koppa Tengu, Power, Archangel, Eligor and Inugami. Lasso goes to Matador and Berith, Cowboy Catcher to Matador and Eligor, Nameless Shooter to Neko Shogun and Mandrake, and both Kirke skills to Halphas. Each one replaced an extra (\*) at the same level on the Demons tab.
+**Who learns them:** Kyrie and Kyrie Eleison go only to angels: Kyrie to Angel, Archangel, Principality and Virtue, Kyrie Eleison to those four and Dominion. The Atter line goes to Preta (all four) and Halphas (Attergandr, Atterdyne, Atterbaryon), and Sulfuric Acid to Slime. Raptorstrikes go to Onmoraki, Feng Huang, Naga, Koppa Tengu, Jack Frost, Archangel and Inugami. Dracostrikes go to Feng Huang, Naga, Koppa Tengu, King Frost and Eligor, and Power already has White Dracostrike. Tiamatstrikes go to Feng Huang, King Frost, Ose, Naga, Koppa Tengu, Power, Archangel, Eligor and Inugami. Lasso goes to Matador and Berith, Cowboy Catcher to Matador and Eligor, Nameless Shooter to Neko Shogun and Mandrake, and both Kirke skills to Halphas. Each one replaced an extra (\*) at the same level on the Demons tab.
 
 ### Conjured weapons (homebrew)
 

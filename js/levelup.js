@@ -107,8 +107,9 @@ export function statCategories(s) {
   if (tags.has('buff:Defense') || /^(Resist|Null|Repel|Drain) /.test(s.name) || /^(Life|Mana) (Bonus|Gain|Surge)$/.test(s.name)) out.add('Vi');
   if (tags.has('buff:Accuracy')) out.add('Ag');
   if (/taunt/i.test(`${s.name} ${text}`)) { out.add('Vi'); out.add('Ag'); }
-  if (s.kind === 'ailment' || [...tags].some(t => t.startsWith('ail:')) || /instakill|dies outright|\bcrit/i.test(text)
-    || (s.damage && ['Light', 'Dark'].includes(s.element))) out.add('Lu');
+  const noKill = /\bno instakill\b/i.test(text); // Atter and Kyrie lines: Light/Dark without the instakill rule
+  if (s.kind === 'ailment' || [...tags].some(t => t.startsWith('ail:')) || /instakill|dies outright|\bcrit/i.test(text.replace(/\bno instakill\b/gi, ''))
+    || (s.damage && ['Light', 'Dark'].includes(s.element) && !noKill)) out.add('Lu');
   if (/Pleroma$/.test(s.name)) { out.add('St'); out.add('Ma'); }
   // Weakness implants belong to Vi (HP to push the roll), weakness readings to Ag (1 Dec)
   if (/kinesis$/.test(s.name)) out.add('Vi');

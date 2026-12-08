@@ -38,6 +38,7 @@ export function skillExtras(skill) {
   if (/\bpierce\b/i.test(text)) out.flags.pierce = true;
   if (/uses st instead of ma/i.test(text) || skill.stStrike) out.flags.stStrike = true;
   if (/instakill rule applies/i.test(text)) out.flags.instakill = true;
+  if (/\bno instakill\b/i.test(text)) out.flags.noInstakill = true; // Light/Dark skills without the instakill rule (Atter, Kyrie lines)
   if ((m = /dice rolled twice if the target is (\w+)/i.exec(text))) {
     const a = ailmentName(m[1]);
     out.mods.push({ source: src, label: `Dice rolled twice (target ${a})`, extraRolls: 1, when: ctx => ctx.target.ailments.includes(a) });
@@ -50,9 +51,10 @@ export function skillExtras(skill) {
   if (/drained as both hp and mp/i.test(text)) { out.flags.drainHp = true; out.flags.drainMp = true; }
   if ((m = /loses (\d+)d(\d+) \+ (St|Ma) MP and you regain/i.exec(text))) out.flags.mpDrain = { count: +m[1], size: +m[2], stat: m[3] };
   if (/no hp damage/i.test(text)) out.flags.noDamage = true;
-  // Secondary ailments: "Secondary Poison", "Secondary Trapped, high chance", "Burning (1d4), medium chance", "Frozen, low chance"
-  const sec = /secondary (\w+)(?:,\s*(low|medium|high) chance)?/i.exec(text);
-  if (sec && !/secondary ailment/i.test(text)) out.secondary.push({ ailment: ailmentName(sec[1]) || sec[1], bonus: CHANCE[(sec[2] || 'medium').toLowerCase()] });
+  // Secondary ailments: "Secondary Poison", "Secondary Poison (2d4), medium chance" (dice for a unique skill, which
+  // has no tier to take them from), "Secondary Trapped, high chance", "Burning (1d4), medium chance", "Frozen, low chance"
+  const sec = /secondary (\w+)(?: \((\d+)d(\d+)\))?(?:,\s*(low|medium|high) chance)?/i.exec(text);
+  if (sec && !/secondary ailment/i.test(text)) out.secondary.push({ ailment: ailmentName(sec[1]) || sec[1], bonus: CHANCE[(sec[4] || 'medium').toLowerCase()], ...(sec[2] ? { dice: { count: +sec[2], size: +sec[3] } } : {}) });
   const el = /\b(Burning|Shock|Frozen)(?:\s*\((\d+)d(\d+)\))?(?: on each hit)?,\s*(low|medium|high) chance/.exec(text);
   if (el) out.secondary.push({ ailment: el[1], bonus: CHANCE[el[4]], dice: el[2] ? { count: +el[2], size: +el[3] } : null, eachHit: /on each hit/.test(text) });
   if (/secondary ailment, (low|medium|high) chance[^.]*\. roll d6 for which/i.test(text)) {
@@ -200,6 +202,7 @@ export function innateEffects(innate) {
   if (/^(Its|Your) attacks, magic included, can crit against foes with lower Ag/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Target has lower Ag', canCrit: true, autoWhen: ctx => ctx.target.ag != null && ctx.target.ag < ctx.attacker.stats.Ag }); return out; }
   if (/^(Its|Your) attacks always crit against a target that is Asleep or has Mirage/.test(effect)) { out.mods.push({ source: name, label: 'Always crits on a sleeping or Mirage target', critAlways: true, canCrit: true, when: ctx => ctx.target.ailments.includes('Sleep') || ctx.target.ailments.includes('Mirage') }); return out; }
   if (/^(Its|Your) weakness hits and crits can instakill/.test(effect)) { out.flags.instakillAny = true; return out; }
+  if (/^Draining skills recover twice the HP and MP/i.test(effect)) { out.flags.drainTwice = true; return out; } // Bloody Vampiric
   if (/^While (its|your) Accuracy and Evasion are raised/.test(effect)) { out.mods.push({ source: name, label: '+1 crit range (Accuracy and Evasion raised)', critRange: 1, when: ctx => (ctx.attacker.buffs.Accuracy || 0) >= 1 }); return out; }
   if (/^While (it has|you have) an ailment, (its|your) Ice skills deal double damage/.test(effect)) { out.mods.push({ source: name, label: 'Double damage (has an ailment)', double: true, when: ctx => ctx.element === 'Ice' && ctx.attacker.ailments.length > 0 }); return out; }
   if (/^Each time (it uses|you use) a physical skill, (its player|you) may make it a (Dark|Light)/.test(effect) || /^The same as Absolute Wicker, but the hit becomes (Light|Dark)/.test(effect)) {

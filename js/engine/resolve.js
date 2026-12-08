@@ -102,7 +102,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   }
 
   if (!damaging) {
-    if (extras.flags.mpDrain) return mpDrain(out, extras.flags.mpDrain, attacker, target, active, mode, line);
+    if (extras.flags.mpDrain) return mpDrain(out, extras.flags.mpDrain, attacker, target, active, mode, line, own.flags.drainTwice ? 2 : 1);
     if (extras.flags.implant) return implant(out, extras.flags.implant, attacker, switches, mode, line);
     out.reference.push(['support', 'recovery'].includes(skill.kind) && !extras.flags.deathRoll ? 'No roll: it always works. Tap Use to spend the MP and apply it.' : (skill.effect || skill.extra || 'Settle it at the table.'));
     out.notes.push(skill.effect || skill.extra || 'No roll needed');
@@ -134,7 +134,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   }
   const critFrom = Math.max(2, 20 - critParts.reduce((s, p) => s + p.value, 0));
   const critAlways = active.some(m => m.critAlways);
-  const instakillEl = ((element === 'Light' || element === 'Dark') && (kind === 'magic' || extras.flags.instakill || convert)) || !!qi?.instakill;
+  const instakillEl = !extras.flags.noInstakill && (((element === 'Light' || element === 'Dark') && (kind === 'magic' || extras.flags.instakill || convert)) || !!qi?.instakill);
   const instakill = instakillEl || own.flags.instakillAny;
 
   // ---------- dice ----------
@@ -237,7 +237,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const chance = s.bonus > 0 ? ', high chance +5' : s.bonus < 0 ? ', low chance −5' : '';
       const what = s.random ? `A random ailment (d6: ${s.random.map((a, i) => `${i + 1} ${a}`).join(', ')})` : s.ailment;
       const when = s.eachHit ? ', for each hit that lands' : multi ? ', once if any hit lands' : ', if it hits';
-      const dot = s.ailment === 'Burning' && s.dice ? ` Burning deals ${s.dice.count}d${s.dice.size} Fire each round.` : s.ailment === 'Poison' ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : (s.random || []).includes('Poison') ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : s.ailment === 'Cancer' ? ' Cancer: at the end of each of its turns its Attack, Defense and Acc/Eva drop 1 stage (down to −2), then it takes 1d8 NUCLEAR. Nothing cures it.' : '';
+      const dot = s.ailment === 'Burning' && s.dice ? ` Burning deals ${s.dice.count}d${s.dice.size} Fire each round.` : s.ailment === 'Poison' ? ` Poison deals ${poisonDice(skill, false, attacker, s.dice)} each round.` : (s.random || []).includes('Poison') ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : s.ailment === 'Cancer' ? ' Cancer: at the end of each of its turns its Attack, Defense and Acc/Eva drop 1 stage (down to −2), then it takes 1d8 NUCLEAR. Nothing cures it.' : '';
       ref.push(`${what}${when}: d20 + ${attacker.stats.Lu + (s.bonus || 0)} (Lu ${attacker.stats.Lu}${chance}) against 10 + ${foe}'s Lu${target.lu != null ? ` (${10 + target.lu})` : ''}.${target.lu != null ? odds(10 + target.lu - attacker.stats.Lu - (s.bonus || 0), null) : ''}${dot}`);
     }
     if (extras.flags.deathRoll) {
@@ -306,8 +306,11 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (aff === 'Drain') out.notes.push(`Drained: the target heals ${total}`);
     if (killed) out.notes.push('Instakill: a demon is knocked out, a character is Dying. A boss spends a Death Ward instead and takes the damage.');
     // After-hit effects
-    if (extras.flags.drainHp) out.post.push({ healHp: out.damage.total });
-    if (extras.flags.drainMp) out.post.push({ gainMp: out.damage.total });
+    // Draining skills: you recover the damage dealt (twice that with Bloody Vampiric)
+    const drainX = own.flags.drainTwice ? 2 : 1;
+    if (drainX > 1 && (extras.flags.drainHp || extras.flags.drainMp)) out.notes.push(`${attacker.innate?.name || 'Bloody Vampiric'}: you recover twice the drained amount`);
+    if (extras.flags.drainHp) out.post.push({ healHp: out.damage.total * drainX });
+    if (extras.flags.drainMp) out.post.push({ gainMp: out.damage.total * drainX });
     for (const p of passive.flatMap(p => p.post)) {
       if (p.when === 'weakOrCrit' && (ctx.weak || anyCrit)) { const r = rollList(Array(p.mp.count).fill(p.mp.size)); out.post.push({ gainMp: r.total, source: p.source }); line('After', `${p.source}: regain MP`, r.total); }
     }
@@ -338,11 +341,11 @@ const times = n => (n === 1 ? 'once' : n === 2 ? 'twice' : n === 3 ? 'three time
  * Poison dice a round (Core Rules: Ailments). Dedicated poisons: d6s, 1d6 / 2d6 / 4d6 by tier. Secondary poisons
  * from attacks: d4s by the skill's tier, like Burning (1d4 to 4d4; 1 Dec). Poison Adept / Master step the die up 1 or 2.
  */
-function poisonDice(skill, dedicated, attacker) {
+function poisonDice(skill, dedicated, attacker, given = null) {
   const tier = typeof skill?.tier === 'number' ? Math.min(4, Math.max(1, skill.tier)) : 1;
-  const count = dedicated ? [1, 1, 2, 4][tier - 1] : tier;
+  const count = given ? given.count : dedicated ? [1, 1, 2, 4][tier - 1] : tier; // given: dice the skill names itself
   const steps = Math.max(0, ...(attacker?.passives || []).map(p => passiveEffects(p).stats?.poisonSteps || 0));
-  return diceText(ladderDice(count, dedicated ? 6 : 4, steps));
+  return diceText(ladderDice(count, given ? given.size : dedicated ? 6 : 4, steps));
 }
 /**
  * " You need 7+ on the d20 (70%)." `need` is the lowest d20 that reaches the target number; `autoFrom` is where the
@@ -410,7 +413,7 @@ function ailmentRoll({ ailment, randomTable, bonus = 0, dice, attacker, target, 
   r.reference = `${r.ailment}: d20 + ${r.parts.reduce((s, p) => s + p.value, 0)} vs 10 + target's Lu`;
   if (r.ailment === 'Burning' && dice) r.dot = `${dice.count}d${dice.size} Fire each round`;
   if (r.ailment === 'Burning' && dedicated) r.dot = '2d4 Fire each round';
-  if (r.ailment === 'Poison') r.dot = `${poisonDice(skill, dedicated, attacker)} each round`;
+  if (r.ailment === 'Poison') r.dot = `${poisonDice(skill, dedicated, attacker, dice)} each round`;
   if (mode === 'plan') return r;
   if (aff === 'Null') { r.landed = false; r.why = `Target is immune to ${r.ailment}`; return r; }
   if (aff === 'Weak') { r.landed = true; r.why = `Target is weak to ${r.ailment}`; return r; }
@@ -430,16 +433,17 @@ function deathRoll(rule, attacker, target, element) {
   return { ailment: 'Instant kill', natural: nat, vs: from, landed: !blocked && nat >= from, why: blocked ? `Target resists ${rule.unlessResist}` : `Kills on ${from}+${parts.length ? ` (${parts.join(', ')})` : ''}. A boss spends a Death Ward instead.` };
 }
 
-function mpDrain(out, rule, attacker, target, active, mode, line) {
+function mpDrain(out, rule, attacker, target, active, mode, line, factor = 1) {
   const dice = Array(rule.count).fill(rule.size);
+  const regain = factor > 1 ? `you regain twice that (${attacker.innate?.name || 'Bloody Vampiric'})` : 'you regain that much';
   out.reference.push(`To hit: d20 + ${attacker.stats.Ag} (Ag ${attacker.stats.Ag}) against the foe's Evasion (5 + its Ag).`,
-    `If it hits: the foe loses ${diceText(dice)} + ${attacker.stats[rule.stat]} (${rule.stat}) MP, and you regain that much. It deals no HP damage.`);
+    `If it hits: the foe loses ${diceText(dice)} + ${attacker.stats[rule.stat]} (${rule.stat}) MP, and ${regain}. It deals no HP damage.`);
   if (mode === 'plan') return finish(out, mode);
   const x = rollList(dice);
   const total = x.total + attacker.stats[rule.stat];
   line('MP drain', `${diceText(dice)} + ${rule.stat}`, total);
-  out.post.push({ gainMp: total });
-  out.notes.push(`The target loses ${total} MP and you regain that much, if it hits.`);
+  out.post.push({ gainMp: total * factor });
+  out.notes.push(`The target loses ${total} MP and ${factor > 1 ? `you regain ${total * factor}` : 'you regain that much'}, if it hits.`);
   return finish(out, mode);
 }
 
