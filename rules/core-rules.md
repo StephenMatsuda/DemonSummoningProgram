@@ -32,7 +32,7 @@ Every roll is d20 + one stat against a target number (TN). Meet or beat it to su
 | Out-of-combat check | d20 + relevant stat | Set by the GM, from 5 to 40 |
 
 - **Critical:** a St-based attack crits on a natural 20: basic attacks, physical skills, and St-based elemental skills such as Raptorstrikes and Dracostrikes. For every 3 points of Lu you have over the target, the range widens by 1 (outlucking it by 6 crits on 18–20). Ma-based skills never crit on their own, only through effects such as Omagatoki: Critical or innates like Speed Star.
-- **Sure hits:** there are no automatic misses: a natural 1 still hits if the total reaches the target number. A d20 in your crit range always hits, whatever the total. The same goes for a Light or Dark skill whose d20 lands in your crit range. At equal Ag an attack hits 80% of the time, so misses stay rare unless Sukukaja or Sukunda gets stacked.
+- **Sure hits:** there are no automatic misses: a natural 1 still hits if the total reaches the target number. A d20 in your crit range always hits, whatever the total. The same goes for a skill with Instakill whose d20 lands in its instakill range. At equal Ag an attack hits 80% of the time, so misses stay rare unless Sukukaja or Sukunda gets stacked.
 - **Stat scale:** stats start at 1–5. By level 30 a stat that gets every free point sits around 40, a spread build's best stats around 20, and the others around 8–14. Enemies spread their points, so a stacked stat leaves them far behind on that stat's rolls.
 
 ### Out-of-combat checks
@@ -181,7 +181,7 @@ Damage is the skill's dice + St or Ma. Weaknesses and crits roll the dice again 
 - **Crit:** roll the dice twice, the same as a weakness. A crit on a weakness rolls them three times. The stat is added once per hit, never rolled again.
 - **Ailments** have their own affinities, separate from the elements: a combatant can be Weak, Resist or Null to each of SMT V's six (Charm, Seal, Confusion, Poison, Sleep and Mirage) and the three elemental ones (Burning, Shock and Frozen). Demon cards list them.
 
-**Light and Dark (SMT V: Vengeance style):** Hama and Mudo skills deal normal damage. When one hits a weakness and its d20 lands in your crit range, the target is killed outright: a demon is knocked out, a character is Dying. As with crits, the range widens by 1 for every 3 points of Lu you have over the target. Bosses can be instakilled, but each has 1–3 Death Wards per fight. When an instakill would land, the boss spends a Death Ward and takes the hit's damage instead.
+**Instakill:** some skills can kill outright, with a low, medium or high chance. When such a skill hits a weakness and its d20 lands in its instakill range, the target is killed outright: a demon is knocked out, a character is Dying. The range is a 20 at low chance, 19–20 at medium and 18–20 at high, and like a crit range it widens by 1 for every 3 points of Lu you have over the target. Light and Dark deal damage like any other element; the Hama and Mudo spells have Instakill, medium chance at 1 foe and low chance at all foes. Bosses can be instakilled, but each has 1–3 Death Wards per fight. When an instakill would land, the boss spends a Death Ward and takes the hit's damage instead.
 
 **Skill tiers**
 
@@ -256,7 +256,7 @@ Mud and Shroud still can't be cured by items.
 | Item | Effect | Price |
 | --- | --- | --- |
 | Fire, Ice, Elec or Force Shard | 2d6 damage of that element to everyone inside that element's tier 1 shape | 200 Macca |
-| Light or Dark Shard | 2d6 Light or Dark damage to everyone inside that element's tier 1 shape. The Light and Dark instakill rule applies | 250 Macca |
+| Light or Dark Shard | 2d6 Light or Dark damage to everyone inside that element's tier 1 shape. Instakill, low chance | 250 Macca |
 
 - A shard rolls to hit like magic, d20 + Ag. No stat is added to its damage, and affinities and Press Turn work as usual.
 - Its shape is the tier 1 shape of its element: Fire is a circle 1, Ice, Force and Dark are a 3-long cone, and Elec and Light are a 6-long wide line. Friendly fire applies.
@@ -305,7 +305,7 @@ The player side gets 1 icon per player each round, shared by everyone. Turn orde
 | Result of the action | Icon cost |
 | --- | --- |
 | Normal hit, heal, buff, item, Talk | Spend 1 icon (a half icon first, if any) |
-| Weakness hit or crit | Flip a full icon to half (no icon lost). If none are full, spend a half |
+| Weakness hit, crit, or extra damage on a Burning, Shocked or Frozen target | Flip a full icon to half (no icon lost). If none are full, spend a half |
 | Pass | Flip a full icon to half. If none are full, spend a half |
 | Switch character or demon | Free (see Demons) |
 | Miss or Null | Lose 2 icons |

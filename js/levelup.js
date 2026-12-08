@@ -11,6 +11,7 @@
 import { PHYS, ELEMENTS, AILMENTS, AILMENT_ALIASES, BUFF_WORDS, HIDDEN_ELEMENTS, HIDDEN_AILMENTS } from './rules/constants.js';
 import { slotsFor, maxHp, maxMp, rollGrowth, LOOP, innateOf, improvesDefense } from './model.js';
 import { rollDie } from './engine/dice.js';
+import { instakillChance } from './engine/effects.js';
 
 export function tierCap(level) {
   return level >= 20 ? 4 : level >= 10 ? 3 : level >= 5 ? 2 : 1;
@@ -107,9 +108,9 @@ export function statCategories(s) {
   if (tags.has('buff:Defense') || /^(Resist|Null|Repel|Drain) /.test(s.name) || /^(Life|Mana) (Bonus|Gain|Surge)$/.test(s.name)) out.add('Vi');
   if (tags.has('buff:Accuracy')) out.add('Ag');
   if (/taunt/i.test(`${s.name} ${text}`)) { out.add('Vi'); out.add('Ag'); }
-  const noKill = /\bno instakill\b/i.test(text); // Atter and Kyrie lines: Light/Dark without the instakill rule
-  if (s.kind === 'ailment' || [...tags].some(t => t.startsWith('ail:')) || /instakill|dies outright|\bcrit/i.test(text.replace(/\bno instakill\b/gi, ''))
-    || (s.damage && ['Light', 'Dark'].includes(s.element) && !noKill)) out.add('Lu');
+  // Instakill: its own "Instakill, … chance", or the Hama and Mudo spells (instakillChance)
+  if (s.kind === 'ailment' || [...tags].some(t => t.startsWith('ail:')) || /instakill|dies outright|\bcrit/i.test(text)
+    || (s.damage && s.kind !== 'passive' && instakillChance(s))) out.add('Lu');
   if (/Pleroma$/.test(s.name)) { out.add('St'); out.add('Ma'); }
   // Weakness implants belong to Vi (HP to push the roll), weakness readings to Ag (1 Dec)
   if (/kinesis$/.test(s.name)) out.add('Vi');

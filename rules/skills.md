@@ -105,11 +105,11 @@ Fire, Ice, Elec and Force share one pattern: four tiers, each for 1 foe or all f
 | 3 | Maragidyne | Mabufudyne | Maziodyne | Mazandyne | All foes | 4d6 + Ma | 15 |
 | 4 | Maragibarion | Mabufubarion | Maziobarion | Mazanbarion | All foes | 6d6 + Ma | 25 |
 
-**Secondary ailments:** every Agi spell carries Burning (medium chance, Burning dice by tier), every Bufu spell Frozen (low chance) and every Zio spell Shock (low chance), single and all foes, tiers 1–4. The same goes for Fire Breath (Burning), Ice Breath (Frozen), Shockbound and Thunder Reign (Shock), and the Fire, Ice and Storm Raptorstrikes and Dracostrikes. Pierce skills and uniques keep their own effects unless the GM adds it. Zan spells carry nothing.
+**Secondary ailments:** every Agi spell carries Burning (medium chance, Burning dice by tier), every Bufu spell Frozen (low chance) and every Zio spell Shock (low chance), single and all foes, tiers 1–4. The same goes for Fire Breath (Burning), Ice Breath (Frozen), Shockbound and Thunder Reign (Shock). Pierce skills and uniques keep their own effects unless the GM adds it. Zan spells carry nothing.
 
 ### Light and Dark
 
-Same dice and MP as the elements above. Light and Dark skip tier 3 in SMT V: the -barion spells are severe, so they sit at tier 4. Tier 3 is homebrew (Hamadyne, Mudodyne, Mahamadyne and Mamudodyne), so every tier has a spell. A weakness hit whose d20 lands in the crit range kills instantly.
+Same dice and MP as the elements above. Light and Dark skip tier 3 in SMT V: the -barion spells are severe, so they sit at tier 4. Tier 3 is homebrew (Hamadyne, Mudodyne, Mahamadyne and Mamudodyne), so every tier has a spell. Every Hama and Mudo spell has Instakill (see the core rules): medium chance at 1 foe, low chance at all foes.
 
 | Tier | Light | Dark | Target | Damage | MP |
 | --- | --- | --- | --- | --- | --- |
@@ -267,9 +267,9 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 | Ice Age | Ice | 1 foe | 4d8 + Ma | 1 | 15 | Pierce | 3 |
 | Hell Burner (unique: Hell Biker) | Fire | All foes | 4d6 + Ma | 1 | 18 | – | unique |
 | Hell Exhaust (unique: Hell Biker) | Force | All foes | 2d6 + Ma | 1 | 12 | Removes the targets' buffs | unique |
-| White Dracostrike | Light | 1 foe | 2d8 + St | 1 | 7 | Uses St instead of Ma. Instakill rule applies | 2 |
-| God's Bow (unique: White Rider, cut for now) | Light | 1 foe | 4d8 + Ma | 1 | 15 | Instakill rule applies | unique |
-| Death Flies (unique: Beelzebub) | Dark | All foes | 6d6 + Ma | 1 | 35 | Instakill rule applies | unique |
+| White Dracostrike | Light | 1 foe | 2d8 + St | 1 | 6 | Uses St instead of Ma | 2 |
+| God's Bow (unique: White Rider, cut for now) | Light | 1 foe | 4d8 + Ma | 1 | 15 | Instakill, medium chance | unique |
+| Death Flies (unique: Beelzebub) | Dark | All foes | 6d6 + Ma | 1 | 35 | Instakill, low chance | unique |
 | Judgment Light (SMT IV version) | Light | All foes | No damage | – | 18 | Every foe that isn't Resist, Null, Repel or Drain to Light is killed on a d20 of 16+. Lu widens this like a crit range. Bosses spend a Death Ward | 3 |
 
 ### Almighty, ailment and support
@@ -385,7 +385,7 @@ Qi lets a melee fighter strike from a distance. A combatant can hold several Qi 
 | Skill | Effect | Tier |
 | --- | --- | --- |
 | Jian Qi | Your single-target melee Slash skills, your Slash skills that hit random adjacent foes, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Force damage: it counts as Force for the Force affinity, Force Block and Force Pleroma. Everything else stays physical: Tetrakarn, Charge, St and crits. Used at range, a random-target skill sends each hit to a random foe you can see | 2 |
-| Divine Jian Qi | Your single-target melee Slash skills, your Slash skills that hit random adjacent foes, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Light damage: it counts as Light for the Light affinity, Light Block, Light Pleroma and the instakill rule. Everything else stays physical: Tetrakarn, Charge, St and crits. Used at range, a random-target skill sends each hit to a random foe you can see. You can hold it next to Jian Qi | 2 |
+| Divine Jian Qi | Your single-target melee Slash skills, your Slash skills that hit random adjacent foes, and your basic attack if it's Slash, can be used at range. Used at range, the hit deals Light damage: it counts as Light for the Light affinity, Light Block and Light Pleroma. Everything else stays physical: Tetrakarn, Charge, St and crits. Used at range, a random-target skill sends each hit to a random foe you can see. You can hold it next to Jian Qi | 2 |
 
 ### Heavy Weight (homebrew)
 
@@ -400,11 +400,11 @@ Heavy Weight turns a single-target Bludgeon strike into a cone. The cone works l
 
 Dracostrikes are SMT V skills: elemental hits that use St instead of Ma, like White Dracostrike above. Raptorstrikes are their homebrew lesser versions, one tier down. Skills marked (homebrew) come from no SMT game.
 
-**Ailment chances:** a low, medium or high chance gives −5, +0 or +5 on the ailment roll.
+**Ailment chances:** a low, medium or high chance gives −5, +0 or +5 on the ailment roll. Instakill chances set the instakill range instead (see the core rules).
 
 ### Dracostrikes, Raptorstrikes and Tiamatstrikes
 
-All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St for 4 MP, and a Dracostrike 2d8 + St for 7 MP. A Tiamatstrike, their homebrew greater version, hits d4 times for 1d4 + St per hit, for 14 MP. They count as magic of their element, but since they use St they can crit, and the Light and Dark ones use the instakill rule.
+All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St for 3 MP, and a Dracostrike 2d8 + St for 6 MP. A Tiamatstrike, their homebrew greater version, hits d4 times for 1d4 + St per hit, for 12 MP. The Wind ones cost 4, 7 and 14 MP. They count as magic of their element, but since they use St they can crit.
 
 | Element | Raptorstrike (homebrew, tier 1) | Dracostrike (SMT V, tier 2) | Tiamatstrike (homebrew, tier 3) |
 | --- | --- | --- | --- |
@@ -429,15 +429,15 @@ All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St fo
 | Burning Barrage | Thrust (Gun) | A random foe per hit | 1d4 per hit + St | d4 + 1 | 7 | Burning (1d4) on each hit, medium chance | 2 |
 | Heraclean Arrow | Thrust (Gun) | 1 foe | 5d8 + St | 1 | 14 | Burning (3d4), high chance | 3 |
 | Tesla | Elec | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 24 | Shock on each hit, medium chance | 3 |
-| Nightmare | Dark | 1 foe | 1d8 + Ma | 1 | 4 | Frozen, low chance. Instakill rule applies | 1 |
-| Alb's Visit | Dark | 1 foe | 6d8 + Ma | 1 | 24 | Frozen, high chance. Instakill rule applies | 4 |
-| Atter | Dark | 1 foe | 1d6 + Ma | 1 | 4 | Secondary Poison, medium chance. No instakill | 1 |
-| Attergandr | Dark | 1 foe | 2d6 + Ma | 1 | 7 | Secondary Poison, medium chance. No instakill | 2 |
-| Atterdyne | Dark | 1 foe | 4d6 + Ma | 1 | 13 | Secondary Poison, medium chance. No instakill | 3 |
-| Atterbaryon | Dark | 1 foe | 6d6 + Ma | 1 | 21 | Secondary Poison, high chance. No instakill | 4 |
-| Sulfuric Acid (unique: Slime) | Dark | All foes | 2d6 + Ma | 1 | 7 | Secondary Poison (2d4), medium chance. No instakill | unique |
-| Kyrie | Light | 1 foe | 2d8 + Ma | 1 | 5 | Pierce. No instakill | 2 |
-| Kyrie Eleison | Light | 1 foe | 4d8 + Ma | 1 | 10 | Pierce. No instakill | 3 |
+| Nightmare | Dark | 1 foe | 1d8 + Ma | 1 | 3 | Frozen, low chance | 1 |
+| Alb's Visit | Dark | 1 foe | 6d8 + Ma | 1 | 22 | Frozen, high chance | 4 |
+| Atter | Dark | 1 foe | 1d6 + Ma | 1 | 4 | Secondary Poison, medium chance | 1 |
+| Attergandr | Dark | 1 foe | 2d6 + Ma | 1 | 7 | Secondary Poison, medium chance | 2 |
+| Atterdyne | Dark | 1 foe | 4d6 + Ma | 1 | 13 | Secondary Poison, medium chance | 3 |
+| Atterbaryon | Dark | 1 foe | 6d6 + Ma | 1 | 21 | Secondary Poison, high chance | 4 |
+| Sulfuric Acid (unique: Slime) | Dark | All foes | 2d6 + Ma | 1 | 7 | Secondary Poison (2d4), medium chance | unique |
+| Kyrie | Light | 1 foe | 2d8 + Ma | 1 | 5 | Pierce | 2 |
+| Kyrie Eleison | Light | 1 foe | 4d8 + Ma | 1 | 10 | Pierce | 3 |
 
 The arrows are Thrust (Gun), so they're Ranged and get Thrust's +1 crit range. Random-target skills use their element's AoE shape, as usual. Tesla and Alb's Visit are late-game skills, at the level of Thunder Reign and Mudobarion plus the premium for their ailment.
 

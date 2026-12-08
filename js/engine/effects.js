@@ -3,7 +3,7 @@
 //
 // A "mod" changes a roll. Fields (all optional):
 //   toHit, critRange, diceSteps, extraRolls, pleroma (fraction of dice), double (like Charge),
-//   canCrit, critAlways, critRolls (total rolls on a crit), instakillOnCrit
+//   canCrit, critAlways, critRolls (total rolls on a crit)
 //   when(ctx) -> boolean: whether it applies to this roll
 // `kind`: 'auto' (always applied when `when` is true) or 'switch' (the player turns it on).
 
@@ -37,8 +37,7 @@ export function skillExtras(skill) {
   if (/\bcan crit\b/i.test(text)) out.mods.push({ source: src, label: 'Can crit', canCrit: true });
   if (/\bpierce\b/i.test(text)) out.flags.pierce = true;
   if (/uses st instead of ma/i.test(text) || skill.stStrike) out.flags.stStrike = true;
-  if (/instakill rule applies/i.test(text)) out.flags.instakill = true;
-  if (/\bno instakill\b/i.test(text)) out.flags.noInstakill = true; // Light/Dark skills without the instakill rule (Atter, Kyrie lines)
+  if ((m = /\binstakill, (low|medium|high) chance/i.exec(text))) out.flags.instakill = m[1].toLowerCase(); // God's Bow, Death Flies
   if ((m = /dice rolled twice if the target is (\w+)/i.exec(text))) {
     const a = ailmentName(m[1]);
     out.mods.push({ source: src, label: `Dice rolled twice (target ${a})`, extraRolls: 1, when: ctx => ctx.target.ailments.includes(a) });
@@ -75,16 +74,30 @@ export function skillExtras(skill) {
   return out;
 }
 
+// Instakill (Core Rules): on a weakness hit, a d20 in the instakill range kills outright. The range is 20 at low
+// chance, 19–20 at medium, 18–20 at high, and widens by 1 for every 3 Lu the attacker has over the target.
+export const KILL_WIDTH = { low: 0, medium: 1, high: 2 };
+const fromStandardTable = skill => /magic skills/i.test(skill.source || '') && !/more skills/i.test(skill.source || '') && skill.kind === 'magic' && !skill.stStrike;
+
+/**
+ * A skill's instakill chance ('low' | 'medium' | 'high' | null): its own "Instakill, … chance", or the standard
+ * Hama and Mudo spells (Skills tab: medium chance at 1 foe, low at all foes).
+ */
+export function instakillChance(skill, extras = null) {
+  const own = (extras || skillExtras(skill)).flags.instakill;
+  if (own) return own;
+  if (['Light', 'Dark'].includes(skill.element) && fromStandardTable(skill) && !skill.unique && !skill.gmOnly) return /all foes/i.test(skill.target || '') ? 'low' : 'medium';
+  return null;
+}
+
 /** The secondary ailment standard Fire, Ice and Elec spells carry (Skills tab, "Secondary ailments"). */
 export function elementalSecondary(skill, rulesText) {
-  if (!rulesText || skill.unique || skill.gmOnly) return null;
+  if (!rulesText || skill.unique || skill.gmOnly || skill.stStrike) return null; // the strikes carry none (2026-12-08)
   const byElement = { Fire: ['Burning', 0], Ice: ['Frozen', -5], Elec: ['Shock', -5] };
   const hit = byElement[skill.element];
   if (!hit) return null;
-  const fromStandardTable = /magic skills/i.test(skill.source) && !/more skills/i.test(skill.source) && skill.kind === 'magic';
   const named = new RegExp(`\\b${skill.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(rulesText);
-  const strike = skill.stStrike && /raptorstrikes and dracostrikes/i.test(rulesText);
-  if (!(fromStandardTable || named || strike)) return null;
+  if (!(fromStandardTable(skill) || named)) return null;
   return { ailment: hit[0], bonus: hit[1], dice: hit[0] === 'Burning' && typeof skill.tier === 'number' ? { count: skill.tier, size: 4 } : null };
 }
 
@@ -116,7 +129,6 @@ export function passiveEffects(skill) {
     const type = m[1], random = !!m[2], as = m[3];
     out.mods.push({
       source: name, kind: 'switch', label: `Use it at range: ${as} damage`, affinityAs: as,
-      instakill: as === 'Light' || as === 'Dark',
       when: ctx => {
         if (ctx.element !== type || !isPhysicalHit(ctx) || ctx.ranged) return false;
         const t = ctx.basicAttack ? '1 foe' : (ctx.skill.target || '');
@@ -201,7 +213,8 @@ export function innateEffects(innate) {
   }
   if (/^(Its|Your) attacks, magic included, can crit against foes with lower Ag/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Target has lower Ag', canCrit: true, autoWhen: ctx => ctx.target.ag != null && ctx.target.ag < ctx.attacker.stats.Ag }); return out; }
   if (/^(Its|Your) attacks always crit against a target that is Asleep or has Mirage/.test(effect)) { out.mods.push({ source: name, label: 'Always crits on a sleeping or Mirage target', critAlways: true, canCrit: true, when: ctx => ctx.target.ailments.includes('Sleep') || ctx.target.ailments.includes('Mirage') }); return out; }
-  if (/^(Its|Your) weakness hits and crits can instakill/.test(effect)) { out.flags.instakillAny = true; return out; }
+  // Crippling Blow: the Instakill rule on every hit, weakness or not
+  if ((m = /^(?:Its|Your) attacks have Instakill, (low|medium|high) chance, and it works on every hit/.exec(effect))) { out.flags.instakillAny = m[1].toLowerCase(); return out; }
   if (/^Draining skills recover twice the HP and MP/i.test(effect)) { out.flags.drainTwice = true; return out; } // Bloody Vampiric
   if (/^While (its|your) Accuracy and Evasion are raised/.test(effect)) { out.mods.push({ source: name, label: '+1 crit range (Accuracy and Evasion raised)', critRange: 1, when: ctx => (ctx.attacker.buffs.Accuracy || 0) >= 1 }); return out; }
   if (/^While (it has|you have) an ailment, (its|your) Ice skills deal double damage/.test(effect)) { out.mods.push({ source: name, label: 'Double damage (has an ailment)', double: true, when: ctx => ctx.element === 'Ice' && ctx.attacker.ailments.length > 0 }); return out; }

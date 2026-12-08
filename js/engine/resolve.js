@@ -3,7 +3,7 @@
 // The same function also gives the "what to roll" reference without rolling (mode: 'plan').
 
 import { d20, rollDie, ladderDice, diceText, rollList, rollHits } from './dice.js';
-import { skillExtras, elementalSecondary, passiveEffects, innateEffects, isPhysicalHit } from './effects.js';
+import { skillExtras, elementalSecondary, passiveEffects, innateEffects, isPhysicalHit, instakillChance, KILL_WIDTH } from './effects.js';
 import { PHYS } from '../rules/constants.js';
 
 const TECHNICAL = { Burning: ['Force', 'Nuclear'], Shock: [...PHYS, 'Nuclear'], Frozen: [...PHYS, 'Nuclear'] };
@@ -134,8 +134,14 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   }
   const critFrom = Math.max(2, 20 - critParts.reduce((s, p) => s + p.value, 0));
   const critAlways = active.some(m => m.critAlways);
-  const instakillEl = !extras.flags.noInstakill && (((element === 'Light' || element === 'Dark') && (kind === 'magic' || extras.flags.instakill || convert)) || !!qi?.instakill);
-  const instakill = instakillEl || own.flags.instakillAny;
+  // ---------- instakill range (Core Rules, Instakill) ----------
+  // The skill's own chance works on a weakness hit; an innate like Crippling Blow works on every hit.
+  const killChance = convert || qi ? null : instakillChance({ ...skill, element }, extras);
+  const anyKill = own.flags.instakillAny || null;
+  const killLu = target.lu != null && attacker.stats.Lu > target.lu ? Math.floor((attacker.stats.Lu - target.lu) / 3) : 0;
+  const killFromOf = chance => (chance ? Math.max(2, 20 - KILL_WIDTH[chance] - killLu) : null);
+  const killFrom = killFromOf(killChance), anyKillFrom = killFromOf(anyKill);
+  const sureFrom = Math.min(canCrit ? critFrom : 21, killFrom ?? 21, anyKillFrom ?? 21); // a d20 from here always hits
 
   // ---------- dice ----------
   let { count, size } = skill.damage;
@@ -194,7 +200,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (allFoes) ref.push('Everyone in the shape: roll to hit and damage separately for each foe.');
     // 2. To hit
     const hitWhy = hitParts.map((p, i) => (i === 0 ? `${p.label} ${p.value}` : `${p.label} ${sign(p.value)}`)).join(', ');
-    ref.push(`To hit${multi ? ', for each hit' : ''}: d20 + ${hitBonus} (${hitWhy}) against ${evasion != null ? `Evasion ${evasion}` : `${foe}'s Evasion (5 + its Ag)`}.${evasion != null ? odds(evasion - hitBonus, canCrit || instakill ? critFrom : null) : ''}`);
+    ref.push(`To hit${multi ? ', for each hit' : ''}: d20 + ${hitBonus} (${hitWhy}) against ${evasion != null ? `Evasion ${evasion}` : `${foe}'s Evasion (5 + its Ag)`}.${evasion != null ? odds(evasion - hitBonus, sureFrom <= 20 ? sureFrom : null) : ''}`);
     // Pleroma: a share of the dice's highest possible roll, once per roll of the dice, on every hit (3 Dec)
     const pl = bestPleroma(active);
     // 3. Crit range
@@ -204,10 +210,14 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const n = critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active);
       const nWeak = ctx.weak ? null : critRollCount(baseRolls + 1, true, critRollsMod, zealot, active);
       const zealotDice = diceText(diceCrit) !== diceText(diceNormal) ? ` ${diceText(diceCrit)}` : '';
-      ref.push(`Crit on ${range}${critWhy}: ${critAlways ? 'this skill always crits. A crit' : 'the hit always lands and'} rolls its damage dice${zealotDice} ${times(n)}${nWeak ? ` (${times(nWeak)} on a weakness)` : ''}.${instakill ? ' On a weakness it also kills outright.' : ''}`);
-    } else if (instakill) {
-      ref.push(`On ${range}${critWhy}: the hit always lands, and on a weakness it kills outright. This skill can't crit.`);
+      ref.push(`Crit on ${range}${critWhy}: ${critAlways ? 'this skill always crits. A crit' : 'the hit always lands and'} rolls its damage dice${zealotDice} ${times(n)}${nWeak ? ` (${times(nWeak)} on a weakness)` : ''}.`);
     } else ref.push("This skill can't crit.");
+    // Instakill: its own range on the same d20
+    const killRange = from => (from === 20 ? 'a natural 20' : `a d20 of ${from}–20`);
+    const killWhy = killLu ? ` (Lu ${attacker.stats.Lu} vs ${target.lu} +${killLu})` : '';
+    const killLuNote = target.lu == null ? ' The range grows by 1 for every 3 Lu you have over the target.' : '';
+    if (killChance) ref.push(`Instakill, ${killChance} chance: on a weakness, ${killRange(killFrom)}${killWhy} kills outright and always hits.${killLuNote} A boss spends a Death Ward instead.`);
+    if (anyKill) ref.push(`${attacker.innate?.name || 'Innate'}: Instakill, ${anyKill} chance, on every hit: ${killRange(anyKillFrom)}${killWhy} kills outright and always hits.${killLuNote} A boss spends a Death Ward instead.`);
     // 4. Damage
     const now = diceText(diceNormal);
     const stepWhy = stepParts.map(p => (/[+−-]\d/.test(p.label) ? p.label : `${p.label} ${sign(p.value)}`)).join(', ');
@@ -244,8 +254,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
       const d = extras.flags.deathRoll;
       ref.push(`If it hits, roll another d20: on ${d.natural ? 'a 20' : `${d.from}+`} it kills outright${d.lu ? ', widened by 1 for every 3 Lu you have over the target' : ''}. A boss spends a Death Ward instead.`);
     }
-    if (convert) ref.push(`${convert.source}: this hit counts as ${element} for the foe's ${element} affinity, ${element} Block and ${element} Pleroma${['Light', 'Dark'].includes(element) ? ', and the Light and Dark instakill rule' : ''}. Everything else stays physical: Tetrakarn, Charge, and its dice + St, so it can still crit.`);
-    if (qi) ref.push(`Used at range (${qi.source}): this hit counts as ${hitAs} for the foe's ${hitAs} affinity, ${hitAs} Block and ${hitAs} Pleroma${qi.instakill ? ', and the Light and Dark instakill rule' : ''}. Everything else stays physical: Tetrakarn, Charge, and its dice + St, so it can still crit.`);
+    if (convert) ref.push(`${convert.source}: this hit counts as ${element} for the foe's ${element} affinity, ${element} Block and ${element} Pleroma. Everything else stays physical: Tetrakarn, Charge, and its dice + St, so it can still crit.`);
+    if (qi) ref.push(`Used at range (${qi.source}): this hit counts as ${hitAs} for the foe's ${hitAs} affinity, ${hitAs} Block and ${hitAs} Pleroma. Everything else stays physical: Tetrakarn, Charge, and its dice + St, so it can still crit.`);
   }
   if (mode === 'plan') return finish(out, mode);
 
@@ -260,11 +270,11 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     const total = nat + hitBonus;
     let crit = false, hit;
     const inCritRange = nat >= critFrom;
-    if ((canCrit || instakill) && inCritRange) hit = true;
+    if (nat >= sureFrom) hit = true; // crit range, or the instakill range
     else hit = evasion == null ? null : total >= evasion; // null: the player compares with the target
     if (hit !== false && canCrit && (inCritRange || critAlways)) crit = true;
     if (hit !== false && sleeping && !anyHit) crit = true; // a hit on a sleeper counts as a crit (first hit wakes it)
-    const isKill = hit !== false && ((instakillEl && ctx.weak && inCritRange) || (own.flags.instakillAny && (ctx.weak || crit)));
+    const isKill = hit !== false && ((killFrom != null && ctx.weak && nat >= killFrom) || (anyKillFrom != null && nat >= anyKillFrom));
     const h = { natural: nat, total, hit, crit, instakill: isKill, dice: [] };
     if (hit !== false) {
       anyHit = true; anyCrit = anyCrit || crit; killed = killed || isKill;

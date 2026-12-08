@@ -98,7 +98,7 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Forager (homebrew) | Tsuchigumo, Pyro Jack | When you defeat an enemy, you may learn one of that enemy's skills that isn't unique. If your slots are full, it replaces one |
 | One-Foot Hop | Ippon-Datara | While on the field, every Taunting ally gets +4 Evasion, you included |
 | Guardian Beast | Shiisaa | When you Resist or Null a hit, a d20 roll of 16+ counters with 2d8 + Ma Elec. A natural 20 also instakills |
-| Crippling Blow | Matador | Your weakness hits and crits can instakill, using the Light and Dark rule |
+| Crippling Blow | Matador | Your attacks have Instakill, low chance, and it works on every hit, weakness or not |
 | Curious Dance | Ame-no-Uzume | When you're switched out, your buffs and debuffs move to whoever comes in |
 | Trickery | Oni | While on the field, allies get +4 on innate trigger rolls |
 | Speed Star | Hell Biker | Your attacks, magic included, can crit against foes with lower Ag |
@@ -111,8 +111,8 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Pandemonic Feast (homebrew) | Mermaid, Yakshini, Cherub | While on the field, every multi-hit skill on your side steps its dice up 1 |
 | Virus Carrier (homebrew) | Halphas | When one of your ailment rolls lands, you get back the MP that skill cost |
 | Thrust Enhancer | Zhu Tun She | While on the field, all allies' Thrust damage, the basic Attack included, steps its dice up 1 |
-| Absolute Wicker (homebrew) | Daemon | Each time you use a physical skill, you may make it a Dark skill instead. It then counts as Dark for the Dark affinity, Dark Block, Dark Pleroma and the instakill rule. Everything else stays physical: Tetrakarn, Charge, and the skill's dice + St, reach and hits, so it can still crit |
-| Absolute Purity (homebrew) | Unicorn | Each time you use a physical skill, you may make it a Light skill instead. It then counts as Light for the Light affinity, Light Block, Light Pleroma and the instakill rule. Everything else stays physical: Tetrakarn, Charge, and the skill's dice + St, reach and hits, so it can still crit |
+| Absolute Wicker (homebrew) | Daemon | Each time you use a physical skill, you may make it a Dark skill instead. It then counts as Dark for the Dark affinity, Dark Block and Dark Pleroma. Everything else stays physical: Tetrakarn, Charge, and the skill's dice + St, reach and hits, so it can still crit |
+| Absolute Purity (homebrew) | Unicorn | Each time you use a physical skill, you may make it a Light skill instead. It then counts as Light for the Light affinity, Light Block and Light Pleroma. Everything else stays physical: Tetrakarn, Charge, and the skill's dice + St, reach and hits, so it can still crit |
 | Helmsman | Turdak | When the next player in seat order attacks while they have Mirage, roll a d20: on 16+ Mirage's −5 doesn't apply to that attack |
 | Lightning Speed | Hayataro | While your Accuracy and Evasion are raised (+1 stage or more), your attacks get +1 crit range |
 | Bloody Vampiric | – | Draining skills recover twice the HP and MP |

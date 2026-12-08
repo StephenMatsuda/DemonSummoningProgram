@@ -275,8 +275,17 @@ function parseSkillTables(blocks, data, issues, { gmOnly = false, file = 'skills
       continue;
     }
     // Strike table: "Element | Raptorstrike (homebrew, tier 1) | Dracostrike (SMT V, tier 2) | Tiamatstrike (homebrew, tier 3)"
-    // Dice and MP from the text above it: Raptor 1d8 + St for 4 MP, Draco 2d8 + St for 7, Tiamat d4 hits of 1d4 + St for 14.
+    // Dice: Raptor 1d8 + St, Draco 2d8 + St, Tiamat d4 hits of 1d4 + St. MP from the text above the table
+    // ("… 1d8 + St for 3 MP …", "The Wind ones cost 4, 7 and 14 MP"; 2026-12-08: cheaper since they lost their extras).
     if (H[0] === 'element' && (b.headers.length === 3 || b.headers.length === 4) && /strike/i.test(b.headers[1])) {
+      const about = blocks.find(x => x.type === 'text' && /A Raptorstrike deals/i.test(x.text))?.text || '';
+      const mpIn = (re, fallback) => { const m = re.exec(about); return m ? +m[1] : fallback; };
+      const strikeMp = {
+        raptor: mpIn(/Raptorstrike deals [^.]*?for (\d+) MP/i, 3), draco: mpIn(/Dracostrike \d+d\d+ \+ St for (\d+) MP/i, 6),
+        tiamat: mpIn(/Tiamatstrike[^.]*?for (\d+) MP/i, 12),
+      };
+      const wind = /The Wind ones cost (\d+), (\d+) and (\d+) MP/i.exec(about);
+      const windMp = wind ? { raptor: +wind[1], draco: +wind[2], tiamat: +wind[3] } : strikeMp;
       for (const o of objs) {
         const elem = canonElement(o['Element']);
         b.headers.slice(1).forEach(h => {
@@ -284,11 +293,11 @@ function parseSkillTables(blocks, data, issues, { gmOnly = false, file = 'skills
           const kindOf = /tiamat/i.test(h) ? 'tiamat' : /draco/i.test(h) ? 'draco' : 'raptor';
           const name = cleanName(o[h]).name;
           if (!name) return;
-          const spec = { raptor: { dice: '1d8 + St', mp: 4 }, draco: { dice: '2d8 + St', mp: 7 }, tiamat: { dice: '1d4 per hit + St', mp: 14, hits: 'd4' } }[kindOf];
+          const spec = { raptor: { dice: '1d8 + St' }, draco: { dice: '2d8 + St' }, tiamat: { dice: '1d4 per hit + St', hits: 'd4' } }[kindOf];
           addSkill(data, newSkill({
             name, kind: 'magic', element: elem, target: '1 foe',
             damage: parseDamage(spec.dice), damageText: spec.dice, hits: parseHits(spec.hits || '1'),
-            mp: spec.mp, tier, homebrew: /homebrew/i.test(h), stStrike: true,
+            mp: (elem === 'Force' ? windMp : strikeMp)[kindOf], tier, homebrew: /homebrew/i.test(h), stStrike: true,
             extra: 'Uses St instead of Ma, so it can crit', source: `${file}: ${pathText}`, gmOnly,
           }), issues);
         });
@@ -694,7 +703,7 @@ function parseConditions(core, gm, data) {
     if (phys) aff.physical = `A physical element: ${phys[1].replace(/^each has its own affinity, and all three /, 'it ').replace(/\buse St\b/, 'uses St').replace(/\bwork with\b/, 'works with')}.`;
     const pierce = /(Pierce is a skill keyword[^.]*\.)/.exec(t);
     if (pierce) aff.pierce = pierce[1];
-    if (/^Light and Dark \(/.test(t)) aff.lightDark = t.replace(/^Light and Dark \([^)]*\):\s*/, '');
+    if (/^Instakill:/.test(t)) aff.lightDark = t; // shown in the Light and Dark boxes: the Hama and Mudo spells carry it
   }
   data.affinityInfo = aff;
   // Burning's row says "(dice below)": the "**Burning dice** are ..." paragraph is that part

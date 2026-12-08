@@ -122,7 +122,11 @@ export function useItem(item, target, data) {
     const dmg = rollList(Array(e.shard.count).fill(e.shard.size));
     lines.push(`To hit: d20 ${hit.total} + Ag (whoever throws it) vs each target's Evasion`);
     lines.push(`${diceText(Array(e.shard.count).fill(e.shard.size))} ${e.shard.element} damage: ${dmg.total} (no stat added)`);
-    if (['Light', 'Dark'].includes(e.shard.element)) lines.push('The Light and Dark instakill rule applies.');
+    const kill = /\binstakill, (low|medium|high) chance/i.exec(item.effect || '');
+    if (kill) {
+      const from = 20 - { low: 0, medium: 1, high: 2 }[kill[1].toLowerCase()];
+      lines.push(`Instakill, ${kill[1].toLowerCase()} chance: against a foe Weak to it, ${from === 20 ? 'a natural 20' : `a d20 of ${from}–20`} kills outright and always hits (the range grows by 1 for every 3 Lu the thrower has over the target). A boss spends a Death Ward instead.${hit.total >= from ? ' This d20 is in that range.' : ''}`);
+    }
     lines.push("Everyone inside the element's tier 1 shape is hit, allies too.");
     return { lines };
   }

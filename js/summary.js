@@ -2,7 +2,7 @@
 // The full rules text stays available next to it ("More").
 
 import { reachOf } from './engine/reach.js';
-import { skillExtras, elementalSecondary, passiveEffects } from './engine/effects.js';
+import { skillExtras, elementalSecondary, passiveEffects, instakillChance } from './engine/effects.js';
 import { PHYS } from './rules/constants.js';
 
 const POWER = n => (n >= 6 ? 'Severe' : n >= 4 ? 'Heavy' : n >= 2 ? 'Medium' : 'Low');
@@ -100,7 +100,8 @@ export function summarize(s, data = null) {
   // The conjured weapons: magic that can crit, but without Thrust's bigger crit range (Skills tab)
   if (s.kind === 'magic' && PHYS.includes(s.element) && /can crit/i.test(s.extra || '')) parts.push('Can crit.');
   if (x.flags.pierce) parts.push('Pierces resistances (not Repel).');
-  if (['Light', 'Dark'].includes(s.element) && s.kind === 'magic' && s.damage && !x.flags.noInstakill) parts.push('Can kill outright on a weakness.');
+  const kill = s.damage ? instakillChance(s, x) : null;
+  if (kill) parts.push(`Can kill outright on a weakness (${kill} chance).`);
   if (x.flags.deathRoll) parts.push(x.flags.deathRoll.natural ? 'Small chance to kill outright.' : 'Can kill outright (16+).');
   if (x.flags.lowHpDice) parts.push('Weaker below half HP.');
   if (/above half (your|the target's) hp/i.test(s.damageText || '')) parts.push(/target/i.test(s.damageText) ? 'Stronger the healthier the target.' : 'Stronger the healthier you are.');
