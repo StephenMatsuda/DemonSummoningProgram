@@ -33,7 +33,7 @@ export function showAdmin({ data, adminCode, onExit }) {
         <div class="lvl">Synced ${ago(p.lastSync)} · save v${p.version}${s.pendingLevels ? ` · ${s.pendingLevels} level-up waiting` : ''}</div></div>
       </button>
       ${open ? `<div class="panel col admin-detail">
-        <div class="mono small">${esc(c.origin)} · St ${c.stats.St} Vi ${c.stats.Vi} Ma ${c.stats.Ma} Ag ${c.stats.Ag} Lu ${c.stats.Lu}</div>
+        <div class="mono small">${esc(c.origin)}${c.boundDemon ? ` (${esc(c.boundDemon)})` : ''} · St ${c.stats.St} Vi ${c.stats.Vi} Ma ${c.stats.Ma} Ag ${c.stats.Ag} Lu ${c.stats.Lu}</div>
         <div class="small"><b>Skills:</b> ${esc(c.skills.join(', '))}</div>
         ${c.ailments.length ? `<div class="small"><b>Ailments:</b> ${esc(c.ailments.join(', '))}</div>` : ''}
         ${demons.map(d => `<div class="small"><b>${esc(d.name)}</b> Lv ${d.level} · HP ${d.hp}/${maxHp(d, data)} · MP ${d.mp}/${maxMp(d, data)}${d.down ? ' · DOWN' : ''}<br><span class="dim">${esc(d.skills.join(', '))}</span></div>`).join('')}

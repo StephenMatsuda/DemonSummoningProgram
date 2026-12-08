@@ -613,7 +613,9 @@ function parseOrigins(blocks, data) {
     const anyOne = /^any one of (.+?), plus (.+)$/i.exec(start);
     const level = +(o['Level'] || 1) || 1;
     data.origins.set(name.toLowerCase(), {
-      name, origin: o['Origin'] || name, level, named: !!o['Level'], stats: parseStatLine(o['St / Vi / Ma / Ag / Lu']),
+      // "Nahobino (Puck)": a Nahobino's own demon, in brackets after the origin
+      name, origin: (o['Origin'] || name).replace(/\s*\(.*\)\s*$/, ''), boundDemon: (/\(([^)]+)\)\s*$/.exec(o['Origin'] || '') || [])[1]?.trim() || '',
+      level, named: !!o['Level'], stats: parseStatLine(o['St / Vi / Ma / Ag / Lu']),
       attack: canonElement(o['Basic attack'].split(/[\s(]/)[0]), attackText: o['Basic attack'],
       gunAttack: /gun/i.test(o['Basic attack']),
       skills: anyOne ? null : splitList(start), skillChoice: anyOne ? { oneOf: splitList(anyOne[1]), plus: splitList(anyOne[2]) } : null,

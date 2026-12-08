@@ -419,3 +419,16 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
   color: #fff; text-shadow: 0 0 3px #F2E6CB, 0 0 8px rgba(216, 201, 165, .95), 0 1px 2px rgba(0, 0, 0, .7); } /* the beige glow of the title */
 /* Pressed: a quick glow, then the button acts (FLASH_MS in login-v3.js) */
 .v3home .v3-bar.flash img, .v3home .v3-band.flash { filter: brightness(1.2) drop-shadow(0 0 4px #F2E6CB) drop-shadow(0 0 10px rgba(216, 201, 165, .9)); }
+
+/* A Nahobino's name glitching to their demon's (dom.js flickerName) */
+.nb-name { display: inline-block; }
+.nb-name.flick { color: #FF9CB2; text-shadow: 0 0 6px rgba(167, 28, 64, .9), 2px 0 0 rgba(0, 178, 178, .6); }
+@media (prefers-reduced-motion: no-preference) {
+  .nb-name.flick { animation: nb-flick 1.05s steps(1) both; }
+}
+@keyframes nb-flick {
+  0% { opacity: 1; transform: none; } 4% { opacity: .2; transform: translateX(-2px) skewX(-8deg); }
+  8% { opacity: 1; transform: translateX(2px); } 12% { opacity: .5; transform: none; } 16% { opacity: 1; }
+  80% { opacity: 1; transform: none; } 84% { opacity: .3; transform: translateX(2px) skewX(6deg); }
+  88% { opacity: 1; transform: translateX(-1px); } 92% { opacity: .6; transform: none; } 100% { opacity: 1; }
+}

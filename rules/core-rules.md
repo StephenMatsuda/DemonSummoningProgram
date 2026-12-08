@@ -103,7 +103,7 @@ Characters and demons share one stat block, so a demon card and a character shee
 
 **Building a character at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The character picks 1 weakness and 2 resists from Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks the basic attack: SLASH, THRUST or BLUDGEON (1d6 + St, Melee), or a gun (THRUST, 1d4 + St, Ranged). The templates don't set it. A level-1 character with Vi 3 has 23 HP.
 
-**Origin:** each player picks Human, Nahobino, Fiend (a demon-human hybrid), Demon or Animal. Origin is flavor only and gives no mechanical benefit. Animal is allowed but tough: animals can't really talk, so negotiating is mostly out for them. Wherever these rules say character, they mean a player character, whatever the origin, never a demon. A basic build for each origin follows below.
+**Origin:** each player picks Human, Nahobino, Fiend (a demon-human hybrid), Demon or Animal. Origin is flavor only and gives no mechanical benefit. A Nahobino names the demon fused with them, any name they like; now and then the app shows that name in place of theirs. Animal is allowed but tough: animals can't really talk, so negotiating is mostly out for them. Wherever these rules say character, they mean a player character, whatever the origin, never a demon. A basic build for each origin follows below.
 
 ### Character templates
 
@@ -133,14 +133,14 @@ Each template is a ready level-1 build: the stat spread already uses the 8 point
 
 Four players' own characters have ready level-5 builds. The app offers each one only to a player who types that exact name when creating a character, and it creates the character at level 5 as written here, with no further picks. A level-5 build has 21 stat points: the 13 of creation, plus four level-ups that each gave 1 free point and 1 loop point (St, Vi, Ma and Ag), so the next loop point goes to Lu. The skills are the 5 each character has now, filling their 5 slots. HP follows the current formula (10 + Vi × 3 + level × 4).
 
-**Edmund Graves** fills the role the other three leave open: he controls the fight. Tarot Reading shows the party where to hit, for Mina's Raptorstrikes and Mr. Black's implants. Fogna and Tarunda make foes miss and hit softer, which keeps Tony standing while he draws the hits. Agi and Hama are his own damage. Bizarro Eye lets his high Lu carry both his magic attack rolls and his ailment rolls, so one stat runs the whole kit. Puck, the trickster of English folklore, is bound to his soul. That's flavor only: Puck isn't a demon he summons and has no card.
+**Edmund Graves** fills the role the other three leave open: he controls the fight. Tarot Reading shows the party where to hit, for Mina's Raptorstrikes and Mr. Black's implants. Fogna and Tarunda make foes miss and hit softer, which keeps Tony standing while he draws the hits. Agi and Hama are his own damage. Bizarro Eye lets his high Lu carry both his magic attack rolls and his ailment rolls, so one stat runs the whole kit. Puck, the trickster of English folklore, is the demon fused with him.
 
 | Template | Origin | Level | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Skills | Innate | Plays as |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Mr. Black | Animal | 5 | 3 / 3 / 5 / 5 / 5 | 39 / 25 | Slash (claws) | Kirke Potion, Makinesis, Force Pleroma, Mudo, Scratch Dance | Paw-to-Paw Combat | Tony's talking cat: a Force and Dark caster who implants weaknesses |
 | Tony | Human | 5 | 3 / 5 / 4 / 7 / 2 | 45 / 23 | Bludgeon | Taunt, Sukukaja, Dia, Counter, Leg Breaker | Expert Pizza Carrier | Evasive pizza boy who draws the hits and patches up the party |
 | Mina | Nahobino | 5 | 5 / 3 / 2 / 4 / 7 | 39 / 19 | Thrust (gun) | Fire Raptorstrike, Ice Raptorstrike, Storm Raptorstrike, Wind Raptorstrike, White Raptorstrike | Rainbow Feathers | Lucky striker with a Raptorstrike for every element but Dark |
-| Edmund Graves | Human | 5 | 2 / 3 / 7 / 2 / 7 | 39 / 29 | Bludgeon (walking stick) | Tarot Reading, Agi, Hama, Fogna, Tarunda | Bizarro Eye | Old antiques dealer and occult scholar who reads foes, then blinds and weakens them |
+| Edmund Graves | Nahobino (Puck) | 5 | 2 / 3 / 7 / 2 / 7 | 39 / 29 | Bludgeon (walking stick) | Tarot Reading, Agi, Hama, Fogna, Tarunda | Bizarro Eye | Old antiques dealer and occult scholar who reads foes, then blinds and weakens them |
 
 | Template | Weak | Resist |
 | --- | --- | --- |

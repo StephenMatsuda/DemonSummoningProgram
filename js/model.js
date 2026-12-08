@@ -1,7 +1,7 @@
 // Characters and demons: what's stored in a save, and the values worked out from it.
 //
 // A combatant in the save:
-//   { id, kind:'character'|'demon', name, demon (roster name, demons only), origin (character only),
+//   { id, kind:'character'|'demon', name, demon (roster name, demons only), origin and boundDemon (character only; a Nahobino's own demon's name),
 //     level, stats:{St,Vi,Ma,Ag,Lu}, hp, mp, skills:[names], innate, attackType, gunAttack,
 //     baseAffinities:{Fire:'Weak'}, baseAilments:{Charm:'Resist'}, buffs:{Attack,Defense,Accuracy},
 //     ailments:[], ongoing:{charge,concentrate,criticalEye,hygeianCup,taunt,tetrakarn,makarakarn},
@@ -100,13 +100,13 @@ function freshState() {
 }
 
 /** A new player character from character creation. */
-export function createCharacter({ name, origin, stats, weak, resists, skills, innate, attackType, gunAttack, level = 1, loop = 0 }, data) {
+export function createCharacter({ name, origin, boundDemon, stats, weak, resists, skills, innate, attackType, gunAttack, level = 1, loop = 0 }, data) {
   const og = data.origins.get(origin.toLowerCase());
   const baseAffinities = {};
   if (weak) baseAffinities[weak] = 'Weak';
   for (const r of resists || []) baseAffinities[r] = 'Resist';
   const c = {
-    id: newId(), kind: 'character', name, origin: og.origin || og.name, level, stats: { ...stats },
+    id: newId(), kind: 'character', name, origin: og.origin || og.name, ...(boundDemon ? { boundDemon } : {}), level, stats: { ...stats },
     skills: skills.slice(0, slotsFor(level)), innate: innate || og.innate, attackType: attackType || og.attack, gunAttack: attackType ? !!gunAttack : og.gunAttack,
     baseAffinities, baseAilments: {}, loop, ...freshState(),
   };
@@ -209,4 +209,17 @@ export { STATS };
 export function actionsFirst(names, data) {
   const passive = n => data.skills.get(String(n).toLowerCase())?.kind === 'passive';
   return [...names].sort((a, b) => passive(a) - passive(b));
+}
+
+/**
+ * Older saves: a character whose named build now has a demon of its own (Edmund Graves: Nahobino with Puck) takes
+ * that origin and demon. Returns true when something changed.
+ */
+export function catchUpNamedBuild(account, data) {
+  const c = account?.character;
+  if (!c || c.boundDemon) return false;
+  const nt = [...data.origins.values()].find(o => o.named && o.boundDemon && o.name.toLowerCase() === (c.name || '').toLowerCase());
+  if (!nt) return false;
+  c.origin = nt.origin; c.boundDemon = nt.boundDemon;
+  return true;
 }

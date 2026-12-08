@@ -47,7 +47,7 @@ export function showCreate({ name, data, onDone, onBack }) {
   // Level-1 templates in table order (Human has two: Hero and Wizard); named level-5 ones only for their own name
   const origins = [...data.origins.values()].filter(o => !o.named);
   const namedFor = n => [...data.origins.values()].find(o => o.named && o.name.toLowerCase() === (n || '').trim().toLowerCase()) || null;
-  const state = { step: 0, name, originIdx: Math.max(0, origins.findIndex(o => o.name === 'Nahobino')), useNamed: false, stats: null, weak: null, resists: [], attack: null, innate: null, skills: [], kind: 'physical', search: '', innateSearch: '' };
+  const state = { step: 0, name, originIdx: Math.max(0, origins.findIndex(o => o.name === 'Nahobino')), useNamed: false, demonName: '', stats: null, weak: null, resists: [], attack: null, innate: null, skills: [], kind: 'physical', search: '', innateSearch: '' };
   const applyTemplate = () => {
     const og = origins[state.originIdx];
     state.stats = { ...og.stats };
@@ -68,6 +68,7 @@ export function showCreate({ name, data, onDone, onBack }) {
   const steps = ['Name', 'Origin', 'Stats', 'Affinities', 'Basic attack', 'Innate skill', 'Skills'];
   const valid = () => {
     if (state.step === 0) return state.name.trim().length > 0 && state.name.length <= NAME_MAX;
+    if (state.step === 1 && needsDemonName() && !state.demonName.trim()) return false;
     if (state.step === 1 && state.useNamed) return !!namedFor(state.name);
     if (state.step === 2) return spent() === POINTS;
     if (state.step === 3) return state.weak && state.resists.length === 2;
@@ -77,6 +78,14 @@ export function showCreate({ name, data, onDone, onBack }) {
     return true;
   };
   const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
+  // A Nahobino names the demon fused with them (any name). A named build that already has one (Edmund: Puck) needs none.
+  const needsDemonNameFor = nt => nt ? nt.origin === 'Nahobino' && !nt.boundDemon : origins[state.originIdx].origin === 'Nahobino';
+  const needsDemonName = () => state.step === 1 && needsDemonNameFor(state.useNamed ? namedFor(state.name) : null);
+  const demonNameUi = () => !needsDemonName() ? '' : `<div class="panel col" style="margin-top:12px">
+    <label class="label" for="cc-demon">Your demon's name</label>
+    <input id="cc-demon" class="field" maxlength="${NAME_MAX}" value="${esc(state.demonName)}" data-in="demonName" autocomplete="off" placeholder="Any name you like">
+    <div class="note">The demon fused with you. Now and then your name flickers to show it.</div></div>`;
+  const boundDemon = nt => nt?.boundDemon || (needsDemonNameFor(nt) ? state.demonName.trim().replace(/\s+/g, ' ') : '');
 
   const body = () => {
     const og = origins[state.originIdx];
@@ -95,10 +104,10 @@ export function showCreate({ name, data, onDone, onBack }) {
           <div class="small">Basic attack: ${colorElements(nt.attackText)}</div>
           <div class="small">Weak ${colorElements(nt.weak.join(', ').toUpperCase())} · Resist ${colorElements(nt.resist.join(', ').toUpperCase())}</div>
           <div class="chips">${(nt.skills || []).map(n => `<span class="chip">${skillName(n, data)}</span>`).join('')}</div>
-          <div><span class="label">Innate skill</span><div><b>${esc(nt.innate)}</b></div></div>`
+          <div><span class="label">Innate skill</span><div><b>${esc(nt.innate)}</b></div></div>${nt.boundDemon ? `<div><span class="label">Demon fused with you</span><div><b>${esc(nt.boundDemon)}</b></div></div>` : ''}`
           : '<div class="note">Your name has a ready-made build. Tap it to use it, or pick an origin below to build from level 1.</div>'}
         </div>`;
-        return namedUi + html`
+        return namedUi + (state.useNamed ? demonNameUi() : '') + html`
         <div class="label">Origin</div>
         <input type="range" min="0" max="${origins.length - 1}" step="1" value="${state.originIdx}" data-in="origin" aria-label="Origin" style="width:100%;accent-color:var(--accent);height:36px">
         <div class="origin-pick">${raw(origins.map((o, i) => `<button class="btn ${i === state.originIdx ? 'on' : ''}" data-act="originBtn" data-i="${i}">${esc(o.name)}</button>`).join(''))}</div>
@@ -107,7 +116,7 @@ export function showCreate({ name, data, onDone, onBack }) {
           <div class="note">Origin is flavor only. Picking it fills in its template: stats, affinities, innate skill and starting skills, all of which you can change in the next steps.</div>
           <div class="mono" style="font-size:13px">${STATS.map(s => `${STAT_NAMES[s]} ${og.stats[s]}`).join(' · ')}</div>
           <div><span class="label">Innate skill</span><div><b>${og.innate}:</b> ${og.innateEffect}</div></div>
-        </div>`;
+        </div>` + (state.useNamed ? '' : demonNameUi());
       }
       case 2: return html`
         <div class="row" style="justify-content:space-between"><div class="label">Stats</div><div class="mono"><span id="cc-left">${POINTS - spent()}</span> of ${POINTS} points left</div></div>
@@ -173,13 +182,14 @@ export function showCreate({ name, data, onDone, onBack }) {
         if (state.step === 1 && state.useNamed) {
           const nt = namedFor(state.name);
           // Each level-up put a loop point in St, Vi, Ma, Ag…: the loop index is the number of level-ups
-          onDone({ name: state.name.trim(), origin: nt.name, stats: { ...nt.stats }, weak: nt.weak[0] || null, resists: nt.resist.slice(0, 2), innate: nt.innate, skills: (nt.skills || []).slice(), attackType: nt.attack, gunAttack: nt.gunAttack, level: nt.level, loop: (nt.level - 1) % STATS.length });
+          onDone({ name: state.name.trim(), origin: nt.name, boundDemon: boundDemon(nt), stats: { ...nt.stats }, weak: nt.weak[0] || null, resists: nt.resist.slice(0, 2), innate: nt.innate, skills: (nt.skills || []).slice(), attackType: nt.attack, gunAttack: nt.gunAttack, level: nt.level, loop: (nt.level - 1) % STATS.length });
           return;
         }
         if (state.step < steps.length - 1) { state.step++; render(); return; }
-        onDone({ name: state.name.trim(), origin: origins[state.originIdx].name, stats: state.stats, weak: state.weak, resists: state.resists, innate: state.innate, skills: state.skills, attackType: ATTACKS[state.attack].type, gunAttack: ATTACKS[state.attack].gun });
+        onDone({ name: state.name.trim(), origin: origins[state.originIdx].name, boundDemon: boundDemon(null), stats: state.stats, weak: state.weak, resists: state.resists, innate: state.innate, skills: state.skills, attackType: ATTACKS[state.attack].type, gunAttack: ATTACKS[state.attack].gun });
       },
       name: el => { state.name = el.value; refreshNext(); },
+      demonName: el => { state.demonName = el.value; refreshNext(); },
       useNamed: () => { state.useNamed = !state.useNamed; render(); },
       origin: el => { state.originIdx = +el.value; state.useNamed = false; applyTemplate(); render(); },
       originBtn: el => { state.originIdx = +el.dataset.i; state.useNamed = false; applyTemplate(); render(); },

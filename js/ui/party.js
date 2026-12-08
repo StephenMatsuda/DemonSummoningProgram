@@ -1,7 +1,7 @@
 // Party screen (from the user's sketch): the player's name, the character's card with the bag and Macca
 // to its right, then 6 demon slots (2 open at the start). A circle on each card marks who is on the field.
 
-import { mount, html, raw, esc, demonPic, characterPic } from './dom.js';
+import { mount, html, raw, esc, demonPic, characterPic, flickerName } from './dom.js';
 import { maxHp, maxMp, bagLabel } from '../model.js';
 
 export function showParty({ account, data, onOpen, onBag, onField, onLogout, onLevelUp, onOffer, onFusion, onNotes }) {
@@ -13,7 +13,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
     return `<div class="card ${state}" data-act="open" data-id="${x.id}" role="button" tabindex="0" aria-label="${esc(x.name)}, level ${x.level}">
       ${isChar ? characterPic(x) : demonPic(x.demon || x.name)}
       <div class="info">
-        <div class="name">${esc(x.name)}</div>
+        <div class="name">${isChar ? flickerName(x.name, x.boundDemon) : esc(x.name)}</div>
         <div class="lvl">Lv ${x.level}</div>
         <div class="bars">
           <div class="bar" title="HP ${x.hp}/${hpMax}"><i style="width:${pct(x.hp, hpMax)}%"></i></div>
@@ -35,7 +35,7 @@ export function showParty({ account, data, onOpen, onBag, onField, onLogout, onL
   mount(html`
     <div class="screen party">
       <div class="topbar"><h1>DSP</h1><button class="btn ghost" data-act="logout">Log out</button></div>
-      <div class="player-name">${account.name}</div>
+      <div class="player-name">${raw(flickerName(account.name, c.boundDemon))}</div>
       ${account.pendingLevels > 0 ? raw(`<button class="btn levelup-banner" data-act="levelup">LEVEL UP${account.pendingLevels > 1 ? ` ×${account.pendingLevels}` : ''} · tap to continue</button>`) : ''}
       ${(account.skillOffers || []).length ? raw(`<button class="btn levelup-banner" data-act="offer">NEW SKILL OFFERED · tap to see</button>`) : ''}
       ${(account.fusionOffers || []).length ? raw(`<button class="btn levelup-banner" data-act="fusion">FUSION · pick inherited skills</button>`) : ''}

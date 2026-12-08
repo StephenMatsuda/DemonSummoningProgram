@@ -2,10 +2,10 @@
 
 import { loadRules } from './rules/parse.js';
 import { listAccounts, loadAccount, saveAccount, hasBooted, markBooted } from './store.js';
-import { createCharacter, createAccount, renameOldSkills } from './model.js';
+import { createCharacter, createAccount, renameOldSkills, catchUpNamedBuild } from './model.js';
 import { unlockFor } from './commands.js';
 import { playBoot } from './ui/boot.js';
-import { showLogin } from './ui/login.js';
+import { showLogin, NAME_MAX } from './ui/login.js';
 import { showLoginV3, wantsV3 } from './ui/login-v3.js'; // test start screen, ?look=3 only
 import { showCreate } from './ui/create.js';
 import { showParty } from './ui/party.js';
@@ -77,9 +77,26 @@ function create(name) {
 }
 
 /** An account is open: start syncing with the mailbox and show the party. */
-function enter() {
+async function enter() {
+  if (catchUpNamedBuild(app.account, app.data)) save();
   startSync({ getAccount: () => app.account, data: app.data, onResult: onSync });
   party();
+  await askDemonName();
+}
+
+// A Nahobino made before demon names existed (or whose save lost it) names their demon once; the party screen waits.
+async function askDemonName() {
+  const c = app.account?.character;
+  while (c && c.origin === 'Nahobino' && !c.boundDemon && app.screen === 'party') {
+    await dialog({
+      title: 'Name your demon',
+      body: `<p>You're a Nahobino: a demon is fused with you. Give it a name, any name you like. Now and then your name flickers to show it.</p>
+        <input id="demon-name" class="field" maxlength="${NAME_MAX}" autocomplete="off" placeholder="Your demon's name">`,
+      buttons: [{ label: 'Done', value: true, primary: true }],
+    });
+    const n = (dialog.values['demon-name'] || '').trim().replace(/\s+/g, ' ').slice(0, NAME_MAX);
+    if (n) { c.boundDemon = n; save(); party(); }
+  }
 }
 
 async function onSync({ popups, deleted }) {

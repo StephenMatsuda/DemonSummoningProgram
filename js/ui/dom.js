@@ -177,3 +177,25 @@ export function characterPic(c, cls = 'pic') {
   if (c.image) return `<img class="${cls}" src="${esc(c.image)}" alt="">`;
   return placeholderPic(c.name, cls);
 }
+
+// ---------- a Nahobino's name flickering to their demon's ----------
+
+/** A character's name; for a Nahobino with a named demon, a span that now and then flickers to that name. */
+export function flickerName(name, demon) {
+  return demon ? `<span class="nb-name" data-own="${esc(name)}" data-alt="${esc(demon)}">${esc(name)}</span>` : esc(name);
+}
+
+// One timer for the whole app: every 8 to 16 seconds, every Nahobino name on screen glitches to the demon's name
+// for under a second, then back. With reduced motion the names only swap, without the jitter.
+const FLICK = { every: [8000, 16000], show: 900 };
+(function flickerLoop() {
+  setTimeout(() => {
+    for (const el of document.querySelectorAll('.nb-name:not(.flick)')) {
+      el.classList.add('flick');
+      setTimeout(() => { el.textContent = el.dataset.alt; }, 120);
+      setTimeout(() => { el.textContent = el.dataset.own; }, FLICK.show);
+      setTimeout(() => el.classList.remove('flick'), FLICK.show + 150);
+    }
+    flickerLoop();
+  }, FLICK.every[0] + Math.random() * (FLICK.every[1] - FLICK.every[0]));
+})();

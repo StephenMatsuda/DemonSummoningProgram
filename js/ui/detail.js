@@ -3,7 +3,7 @@
 // then the condition grid (each box has an "i" for what it does). Tapping a skill or a stat opens its panel as a sheet over the screen.
 
 import { shortReach } from '../engine/reach.js';
-import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName } from './dom.js';
+import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName, flickerName } from './dom.js';
 import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
 import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
@@ -42,7 +42,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       <div class="screen detail">
         <div class="topbar">
           <button class="btn icon-btn ghost" data-act="back" aria-label="Back">‹</button>
-          <h1>${c.name} <span class="dim">Lv ${c.level}</span></h1>
+          <h1>${raw(flickerName(c.name, c.boundDemon))} <span class="dim">Lv ${c.level}</span></h1>
           <button class="btn" data-act="rest">Rest</button>
         </div>
         ${c.down ? raw(`<div class="down-banner">${isChar ? 'DYING: an ally must revive you before the end of the next enemy round.' : 'KNOCKED OUT: switch in someone else. A rest or a revive brings it back.'}</div>`) : ''}
