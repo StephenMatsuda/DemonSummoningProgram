@@ -373,7 +373,7 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
 .skill-option.stacked > .opt-head { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 10px; }
 .opt-head .opt-tag { margin-left: auto; text-align: right; }
 .skill-option.stacked > .opt-sum { max-width: none; text-align: left; }
-.innate-option > small, .innate-option > b { overflow-wrap: break-word; text-align: left; }
+.innate-option > small, .innate-option > b { overflow-wrap: break-word; text-align: left; max-width: 100%; letter-spacing: normal; } /* full width: the 40 % cap above is for short tags */
 /* Level-up cards: the info line drops under the name when it doesn't fit */
 .offer-head { flex-wrap: wrap; justify-content: space-between; column-gap: 10px; row-gap: 2px; }
 .offer-head > .offer-name { flex: 0 1 auto; }
