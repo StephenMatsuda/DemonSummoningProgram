@@ -32,10 +32,10 @@ export const RAIN = {
     { size: 22, alpha: 0.90, speed: 110, share: 0.40 },
     { size: 34, alpha: 1.00, speed: 160, share: 0.20 },
   ],
-  // Darker on some screens (2026-12-06): the open background is dimmed (the see-through boxes stay bright), picked by
-  // the screen's name (its class). 0 = none, 1 = black. It eases in and out when you change screens.
-  darken: { detail: 0.65, party: 0.65, notes: 0.65, bag: 0.65, v3home: 0.65 }, // 65 %: the user's pick of 35 / 50 / 65; detail = character and demon sheets; v3home = test start screen (?look=3)
-  darkenFade: 0.4,          // seconds to ease to the new screen's darkness
+  // Darker background (2026-12-06, every screen since 2026-12-08): the open background is dimmed (the see-through boxes
+  // stay bright). 0 = none, 1 = black.
+  darken: 0.65,             // 65 % darker on every screen (user, 2026-12-08; 65 % was their pick of 35 / 50 / 65)
+  darkenFade: 0.4,          // seconds to ease in when the background first appears
   hold: 3.5,               // seconds a character stays at full strength after it appears
   fade: 3.5,                // then seconds to fade out
   glitch: 0.06,             // chance per character per second to flicker into another character for a moment
@@ -127,10 +127,7 @@ let wins = [];
 // boxes copy the undimmed picture, so they stay as bright as on every other screen (user, 2026-12-06).
 function applyDarkness() {
   if (!canvas) return;
-  const scr = document.querySelector('#app > .screen');
-  let d = 0;
-  if (scr) for (const [name, v] of Object.entries(RAIN.darken)) if (scr.classList.contains(name)) d = v;
-  canvas.style.filter = d ? `brightness(${1 - d})` : '';
+  canvas.style.filter = RAIN.darken ? `brightness(${1 - RAIN.darken})` : '';
 }
 
 /** Starts the background (once) and hooks the current screen's windows up to it. Call after every screen. */
