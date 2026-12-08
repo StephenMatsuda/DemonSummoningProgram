@@ -96,7 +96,10 @@ export function elementalSecondary(skill, rulesText) {
   const byElement = { Fire: ['Burning', 0], Ice: ['Frozen', -5], Elec: ['Shock', -5] };
   const hit = byElement[skill.element];
   if (!hit) return null;
-  const named = new RegExp(`\\b${skill.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(rulesText);
+  // Other skills only when the "Secondary ailments" paragraph names them (not anywhere in the Skills tab: Trisagion
+  // and Ice Age are named in tables but keep only their own effects)
+  const para = (/\*\*Secondary ailments:\*\*[^\n]*/.exec(rulesText) || [''])[0];
+  const named = new RegExp(`\\b${skill.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(para);
   if (!(fromStandardTable(skill) || named)) return null;
   return { ailment: hit[0], bonus: hit[1], dice: hit[0] === 'Burning' && typeof skill.tier === 'number' ? { count: skill.tier, size: 4 } : null };
 }

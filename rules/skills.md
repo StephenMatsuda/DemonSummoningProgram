@@ -105,7 +105,7 @@ Fire, Ice, Elec and Force share one pattern: four tiers, each for 1 foe or all f
 | 3 | Maragidyne | Mabufudyne | Maziodyne | Mazandyne | All foes | 4d6 + Ma | 15 |
 | 4 | Maragibarion | Mabufubarion | Maziobarion | Mazanbarion | All foes | 6d6 + Ma | 25 |
 
-**Secondary ailments:** every Agi spell carries Burning (medium chance, Burning dice by tier), every Bufu spell Frozen (low chance) and every Zio spell Shock (low chance), single and all foes, tiers 1–4. The same goes for Fire Breath (Burning), Ice Breath (Frozen), Shockbound and Thunder Reign (Shock). Pierce skills and uniques keep their own effects unless the GM adds it. Zan spells carry nothing.
+**Secondary ailments:** every Agi spell carries Burning (medium chance, Burning dice by tier), every Bufu spell Frozen (low chance) and every Zio spell Shock (low chance), single and all foes, tiers 1–4. Pierce skills and uniques keep their own effects unless the GM adds it. Zan spells carry nothing.
 
 ### Light and Dark
 
