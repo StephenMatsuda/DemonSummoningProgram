@@ -93,7 +93,7 @@ export function summarize(s, data = null) {
     if (m.extraRolls) {
       const a = m.label.replace(/.*target /, '').replace(')', '');
       const adj = { Poison: 'poisoned', Charm: 'charmed', Sleep: 'sleeping', Confusion: 'confused', Mirage: 'blinded', Burning: 'burning', Frozen: 'frozen', Shock: 'shocked' }[a] || a.toLowerCase();
-      parts.push(`Double dice against a ${adj} target.`);
+      parts.push(`Double dice against a ${adj} target${/\(extra damage\)/i.test(s.extra || '') ? ', counting as a weakness hit for Press Turn' : ''}.`);
     }
   }
   if (s.kind === 'physical' && s.element === 'Thrust' && !x.mods.some(m => m.critRange)) parts.push('High crit rate (Thrust).');

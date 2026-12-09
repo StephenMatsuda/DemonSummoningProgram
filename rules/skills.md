@@ -87,7 +87,7 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 | Hades Blast | All foes | 6d8 + St | 1 | 15 | – | 3 |
 | God's Hand | 1 foe | 12d8 + St | 1 | 20 | – | 4 |
 | Gigantomachia | All foes | 9d8 + St | 1 | 25 | – | 4 |
-| Hysterical Slap | 1 foe | 1d4 per hit + St | 2 | 5 | Dice rolled twice if the target is Charmed | 2 |
+| Hysterical Slap | 1 foe | 1d4 per hit + St | 2 | 5 | Dice rolled twice if the target is Charmed (extra damage) | 2 |
 | Rampage | A random foe per hit | 1d6 per hit + St | d4 + 1 | 8 | −5 to hit | 2 |
 
 ## Magic skills
