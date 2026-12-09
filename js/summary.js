@@ -98,7 +98,7 @@ export function summarize(s, data = null) {
   }
   if (s.kind === 'physical' && s.element === 'Thrust' && !x.mods.some(m => m.critRange)) parts.push('High crit rate (Thrust).');
   // The conjured weapons: magic that can crit, but without Thrust's bigger crit range (Skills tab)
-  if (s.kind === 'magic' && PHYS.includes(s.element) && /can crit/i.test(s.extra || '')) parts.push('Can crit.');
+  if (s.kind === 'magic' && PHYS.includes(s.element) && /can crit/i.test(s.extra || '')) parts.push('Magic attack (uses Ma) that can crit.');
   if (x.flags.pierce) parts.push('Pierces resistances (not Repel).');
   const kill = s.damage ? instakillChance(s, x) : null;
   if (kill) parts.push(`Can kill outright on a weakness (${kill} chance).`);
