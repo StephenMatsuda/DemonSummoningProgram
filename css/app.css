@@ -432,3 +432,47 @@ button.el-box { color: inherit; font: inherit; cursor: pointer; }
   80% { opacity: 1; transform: none; } 84% { opacity: .3; transform: translateX(2px) skewX(6deg); }
   88% { opacity: 1; transform: translateX(-1px); } 92% { opacity: .6; transform: none; } 100% { opacity: 1; }
 }
+
+/* ===== Party screen version 3 (party-v3.js): TEST ONLY, shown with ?look=3 and not in GM mode (2026-12-09) =====
+   The user's red and beige design, placed in the mock's own pixels (--u = one mock pixel on screen). Text is EB Garamond
+   SemiBold (SIL Open Font License, fonts/OFL-EBGaramond.txt), white with the title's beige glow. */
+@font-face {
+  font-family: "DSP Garamond";
+  src: url("../fonts/EBGaramond-SemiBold.ttf") format("truetype");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+.screen.v3party { position: relative; padding: 0; overflow: hidden; --gar: "DSP Garamond", Georgia, serif; font-size-adjust: none; } /* Garamond has a small x-height: the app-wide size adjust would blow it up by a fifth */
+.v3party .v3p-lower { position: absolute; inset: 0; }
+.v3party .v3p-piece { position: absolute; display: block; pointer-events: none; }
+.v3party .v3p-tap { position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 3; }
+.v3party .v3p-tap:focus-visible { outline: none; }
+.v3party.pending .v3p-player, .v3party.pending .v3p-brl, .v3party.pending .v3p-brr { visibility: hidden; }
+.v3party .v3p-brl { transform-origin: 0 100%; }   /* the brackets shrink toward their corners */
+.v3party .v3p-brr { transform-origin: 100% 0; }
+.v3party .v3p-player { position: absolute; transform: translate(-50%, -50%); font: 600 calc(var(--u) * var(--nm, 96)) / 1 var(--gar); white-space: nowrap;
+  color: #fff; text-shadow: 0 0 3px #F2E6CB, 0 0 8px rgba(216, 201, 165, .95), 0 1px 2px rgba(0, 0, 0, .7); }
+.v3party .v3p-banners { position: absolute; left: calc(var(--u) * 36); width: calc(var(--u) * 1053); display: flex; flex-direction: column; gap: calc(var(--u) * 12); z-index: 4; }
+.v3party .v3p-banners .btn { margin: 0; min-height: 0; height: calc(var(--u) * 84); font-size: calc(var(--u) * 34); padding: 0 8px; }
+/* Level numbers and the HP/MP numbers inside the white tracks */
+.v3party .v3p-lv { position: absolute; transform: translateY(-100%); font: 600 1em/1 var(--gar); font-variant-numeric: lining-nums; color: #fff; white-space: nowrap;
+  text-shadow: 0 0 3px rgba(255, 255, 255, .9), 0 0 9px rgba(255, 255, 255, .6); }
+.v3party .v3p-fill { position: absolute; background: #00B2B2; pointer-events: none; }
+.v3party .v3p-num { position: absolute; font: 600 1em/1 var(--gar); font-variant-numeric: lining-nums; color: #062019; white-space: nowrap; pointer-events: none; }
+.v3party .v3p-para { position: absolute; background: #A81B41; pointer-events: none; }
+.v3party .v3p-cpic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.v3party .v3p-cpic.ph { background: none; border-radius: 0; font: 600 calc(var(--u) * 120) var(--gar); color: rgba(255, 255, 255, .55); }
+/* The wheel: pictures in their masked windows (turned to their places), the art over them, the names over that */
+.v3party .v3p-wheel { position: absolute; transform-origin: 50.02% 49.96%; transition: transform .65s cubic-bezier(.45, 0, .2, 1); will-change: transform; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .v3party .v3p-wheel { transition: none; } }
+.v3party .v3p-wedge { position: absolute; inset: 0; transform-origin: 50.02% 49.96%;
+  -webkit-mask-image: url(../images/home/v3/party/p-window.png); mask-image: url(../images/home/v3/party/p-window.png);
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 0; mask-position: 0 0; }
+.v3party .v3p-pic { position: absolute; overflow: hidden; }
+.v3party .v3p-wheel-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v3party .v3p-names { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  filter: drop-shadow(0 0 2px #F2E6CB) drop-shadow(0 0 6px rgba(216, 201, 165, .9)); }
+.v3party .v3p-nm { font-family: var(--gar); font-weight: 600; fill: #fff; text-anchor: middle; }
+/* Pressed: a quick glow, then the button acts (FLASH_MS in login-v3.js) */
+.v3party .v3p-piece.flash, .v3party .v3p-wedge.flash { filter: brightness(1.2) drop-shadow(0 0 4px #F2E6CB) drop-shadow(0 0 10px rgba(216, 201, 165, .9)); }
+.v3party .v3p-banners .btn.flash { filter: brightness(1.2) drop-shadow(0 0 4px #F2E6CB) drop-shadow(0 0 10px rgba(216, 201, 165, .9)); }
+.v3party .btn { font-size-adjust: 0.5; } /* the banners and the Notes button keep the app's usual text size */

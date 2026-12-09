@@ -44,6 +44,13 @@ const place = ([l, t, r, b]) => `left:${px(l)};top:${px(t)};width:${px(r - l)};h
 
 export const wantsV3 = () => new URLSearchParams(location.search).get('look') === '3';
 
+/** A pressed button glows for a moment, then acts (a second tap meanwhile does nothing). Also used by party-v3.js. */
+export function flash(el, then, also = null) {
+  if (el.classList.contains('flash')) return;
+  el.classList.add('flash'); also?.classList.add('flash');
+  setTimeout(() => { el.classList.remove('flash'); also?.classList.remove('flash'); then(); }, FLASH_MS);
+}
+
 /** Same job as showLogin (login.js), in the version 3 look. */
 export function showLoginV3({ onOpen, onNew, onAdmin }) {
   const accounts = listAccounts();
@@ -91,13 +98,6 @@ export function showLoginV3({ onOpen, onNew, onAdmin }) {
     }
     watchBars();
     startGlitch();
-  };
-
-  // A pressed button glows for a moment, then acts (a second tap meanwhile does nothing)
-  const flash = (el, then, also = null) => {
-    if (el.classList.contains('flash')) return;
-    el.classList.add('flash'); also?.classList.add('flash');
-    setTimeout(() => { el.classList.remove('flash'); also?.classList.remove('flash'); then(); }, FLASH_MS);
   };
 
   const submit = async value => {

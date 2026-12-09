@@ -9,6 +9,7 @@ import { showLogin, NAME_MAX } from './ui/login.js';
 import { showLoginV3, wantsV3 } from './ui/login-v3.js'; // test start screen, ?look=3 only
 import { showCreate } from './ui/create.js';
 import { showParty } from './ui/party.js';
+import { showPartyV3 } from './ui/party-v3.js'; // test party screen, ?look=3 only (not in GM mode)
 import { mount, toast, dialog, esc } from './ui/dom.js';
 import { showDetail } from './ui/detail.js';
 import { showBag } from './ui/bag.js';
@@ -115,7 +116,7 @@ async function onSync({ popups, deleted }) {
 
 function party() {
   app.screen = 'party';
-  showParty({
+  (wantsV3() && !app.account.gm ? showPartyV3 : showParty)({
     account: app.account, data: app.data,
     onOpen: id => { app.screen = 'detail'; showDetail({ account: app.account, data: app.data, id, save, rulesText: app.rulesText, onBack: party }); },
     onBag: () => { app.screen = 'bag'; showBag({ account: app.account, data: app.data, save, onBack: party }); },
