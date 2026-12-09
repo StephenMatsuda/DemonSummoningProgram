@@ -69,7 +69,7 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 | Toxic Sting | 1 foe | 2d4 + St | 1 | 4 | Secondary Poison | 1 |
 | Dream Needle | 1 foe | 2d4 + St | 1 | 4 | Secondary Sleep | 1 |
 | Madness Needle | 1 foe | 2d4 + St | 1 | 4 | Secondary Confusion | 1 |
-| Venom Chaser | 1 foe | 2d4 + St | 1 | 5 | Dice rolled twice if the target is Poisoned | 1 |
+| Venom Chaser | 1 foe | 2d4 + St | 1 | 5 | Dice rolled twice if the target is Poisoned (extra damage) | 1 |
 
 ### Bludgeon (the most dice)
 

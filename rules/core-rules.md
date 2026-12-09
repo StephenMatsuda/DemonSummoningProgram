@@ -305,7 +305,7 @@ The player side gets 1 icon per player each round, shared by everyone. Turn orde
 | Result of the action | Icon cost |
 | --- | --- |
 | Normal hit, heal, buff, item, Talk | Spend 1 icon (a half icon first, if any) |
-| Weakness hit, crit, or extra damage (on a Burning, Shocked or Frozen target, or Hysterical Slap on a Charmed one) | Flip a full icon to half (no icon lost). If none are full, spend a half |
+| Weakness hit, crit, or extra damage (on a Burning, Shocked or Frozen target, or Hysterical Slap on a Charmed one or Venom Chaser on a Poisoned one) | Flip a full icon to half (no icon lost). If none are full, spend a half |
 | Pass | Flip a full icon to half. If none are full, spend a half |
 | Switch character or demon | Free (see Demons) |
 | Miss or Null | Lose 2 icons |
@@ -391,7 +391,7 @@ An ailment lands on d20 + Lu + skill bonus vs. 10 + the target's Lu. A target We
 | Shock | Elec | Can't act. It recovers by itself after it has missed one turn. A melee attacker that hits it rolls d20, and on 16+ is Shocked too | Physical (Slash, Thrust, Bludgeon) |
 | Frozen | Ice | Can't act, and its Evasion drops to 5. It thaws by itself after it has missed one turn | Physical (Slash, Thrust, Bludgeon) |
 
-**Extra damage:** when one of the listed attacks hits a target with that ailment, the hit rolls its dice one extra time, stacking with weakness and crits. It counts as a weakness hit for Press Turn (half icon). Hysterical Slap does the same against a Charmed target.
+**Extra damage:** when one of the listed attacks hits a target with that ailment, the hit rolls its dice one extra time, stacking with weakness and crits. It counts as a weakness hit for Press Turn (half icon). Hysterical Slap does the same against a Charmed target and Venom Chaser against a Poisoned one.
 
 **Burning dice** are d4s by the tier of the skill that inflicted it: tier 1 deals 1d4 a round, tier 2 2d4, tier 3 3d4, tier 4 4d4, and the dedicated Scorch and Mascorch 2d4. Only the strongest Burning on a target counts.
 
