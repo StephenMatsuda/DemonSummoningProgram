@@ -24,6 +24,7 @@ export function reachOf(s, data, c = null) {
   const own = data?.shapes?.get(s.name.toLowerCase());
   if (own) return own.replace(/,\s*1 foe$/i, '');
   if (s.basicAttack) return c?.gunAttack ? 'Ranged' : 'Melee';
+  if (s.stStrike) return 'Melee'; // Raptor-, Draco- and Tiamatstrikes (2026-12-13)
   if (TETRA_MAKARA.test(s.name)) return 'Radius 3';
   const t = (s.target || '').toLowerCase();
   if (/line of sight/.test(t)) return 'Everyone who can see you';

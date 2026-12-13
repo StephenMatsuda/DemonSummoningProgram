@@ -342,7 +342,7 @@ Fights can use a square grid, kept light. One field is about 1.5 m, and a diagon
 | Skill | Reach |
 | --- | --- |
 | Basic attack | Melee, or Ranged with a gun |
-| Single-target physical skill | Melee. Gun skills are Ranged |
+| Single-target physical skill, Raptorstrike, Dracostrike or Tiamatstrike | Melee. Gun skills are Ranged |
 | Single-target magic or ailment skill | Ranged |
 | All-foes skill | AoE, shaped by element or physical type, and tier |
 | Random-target skill | Its element's AoE shape, hitting random foes inside it. Physical ones hit random adjacent foes |

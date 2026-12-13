@@ -2,7 +2,7 @@
 
 Every skill has its own dice formula. Physical skills add St, magic adds Ma, and multi-hit skills add the stat to every hit, so their dice per hit stay small: St or Ma does most of the work. MP costs are first-pass numbers for playtesting.
 
-**On the combat map:** single-target physical skills are Melee (Gun skills are Ranged), single-target magic and ailment skills are Ranged, and all-foes skills are AoEs. Shapes and the rest are in the core rules under Combat map. All-foes skills in the standard tables cost +25% MP over their single-target tier, rounded up. Skills with an extra effect keep their own cost.
+**On the combat map:** single-target physical skills are Melee (Gun skills are Ranged), as are Raptorstrikes, Dracostrikes and Tiamatstrikes, single-target magic and ailment skills are Ranged, and all-foes skills are AoEs. Shapes and the rest are in the core rules under Combat map. All-foes skills in the standard tables cost +25% MP over their single-target tier, rounded up. Skills with an extra effect keep their own cost.
 
 **Tiers:** every skill has a tier from 1 to 4, shown in its table. Magic damage skills take the tier of their dice (1, 2, 4 or 6 dice), and all-foes skills keep the tier of their dice count. Physical skills roll more dice than magic of their tier (see Physical skills), so every table lists the tier. A level-up can offer tier 1 from level 1, tier 2 from level 5, tier 3 from level 10 and tier 4 from level 20. Character creation may pick any tier 1 or 2 skill. Unique skills have no tier: only the GM hands them out.
 
@@ -404,7 +404,7 @@ Dracostrikes are SMT V skills: elemental hits that use St instead of Ma, like Wh
 
 ### Dracostrikes, Raptorstrikes and Tiamatstrikes
 
-All of them hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St for 3 MP, and a Dracostrike 2d8 + St for 6 MP. A Tiamatstrike, their homebrew greater version, hits d4 times for 1d4 + St per hit, for 12 MP. The Wind ones cost 4, 7 and 14 MP. They count as magic of their element, but since they use St they can crit.
+All of them are Melee, hit 1 foe and use St instead of Ma. A Raptorstrike deals 1d8 + St for 3 MP, and a Dracostrike 2d8 + St for 6 MP. A Tiamatstrike, their homebrew greater version, hits d4 times for 1d4 + St per hit, for 12 MP. The Wind ones cost 4, 7 and 14 MP. They count as magic of their element, but since they use St they can crit.
 
 | Element | Raptorstrike (homebrew, tier 1) | Dracostrike (SMT V, tier 2) | Tiamatstrike (homebrew, tier 3) |
 | --- | --- | --- | --- |
