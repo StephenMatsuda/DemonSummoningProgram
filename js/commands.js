@@ -8,6 +8,7 @@
 //   /rest "player" [who]                    /get "player"                /set "player" (edited save)
 //   /msg "player" text                      /players                     /help
 //   /deleteaccount "player"   (admin screen asks first, then the mailbox moves the account to its Deleted tab)
+//   /unlock "player" psy|nuclear|all
 
 import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount, cleanBag, addDemon, renameOldSkills } from './model.js';
 import { rest, changeHp, changeMp } from './apply.js';
@@ -27,6 +28,7 @@ export const HELP = [
   ['/mp "player" ±n [who]', 'Gives or takes MP from the character or a named demon ("demon Name" if the character has the same name)'],
   ['/skill "player" [who] skill', 'Offers a unique skill to the character or a named demon ("demon Name" if the character has the same name)'],
   ['/slot "player"', 'Opens the next demon slot'],
+  ['/unlock "player" psy|nuclear|all', 'Unlocks a hidden element for the player, without giving a skill'],
   ['/bag "player" n', 'Sets how many items the bag holds'],
   ['/rest "player" [who]', 'Rests the character or a named demon (everyone if nobody is named; "demon Name" if the character has the same name)'],
   ['/gm "player"', 'GM mode: no limit on demons, every item in the bag without end (never used up), and every demon (GM-only ones too) at its card level'],
@@ -39,7 +41,7 @@ export const HELP = [
   ['/help', 'Lists all commands'],
 ];
 
-const NEEDS_PLAYER = ['level', 'demon', 'demonlevel', 'fusion', 'fusiondemon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'gm', 'get', 'set', 'msg', 'deleteaccount'];
+const NEEDS_PLAYER = ['level', 'demon', 'demonlevel', 'fusion', 'fusiondemon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'gm', 'get', 'set', 'msg', 'deleteaccount', 'unlock'];
 
 /** Splits '/cmd "player" rest' into parts. */
 export function splitCommand(text) {
@@ -216,6 +218,12 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
       markBoth(args.who);
       break;
     }
+    case 'unlock': {
+      const w = r.toLowerCase();
+      args.elements = /^(all|both)$/.test(w) ? HIDDEN_ELEMENTS : /^psy(chic)?$/.test(w) ? ['Psy'] : /^nuc(lear|e)?$/.test(w) ? ['Nuclear'] : null;
+      if (!args.elements) return { ok: false, error: 'Say which: /unlock "Name" psy, nuclear or all.' };
+      break;
+    }
     case 'slot': case 'gm': break;
     case 'bag': {
       const n = int(r);
@@ -370,6 +378,13 @@ export function applyCommand(account, text, data) {
       account.skillOffers = [...(account.skillOffers || []), { id: c.id, skill: args.skill }];
       unlockFor(account, { skills: [args.skill] }, data);
       out.popups.push(`A new skill is on offer for ${c.name}: ${args.skill}.`);
+      break;
+    }
+    case 'unlock': {
+      account.unlocked = account.unlocked || {};
+      const added = args.elements.filter(e => !account.unlocked[e]);
+      for (const e of added) account.unlocked[e] = true;
+      if (added.length) out.popups.push(`Unlocked: ${added.join(' and ').toUpperCase()}.`);
       break;
     }
     case 'slot': if (!account.gm) { account.slotsOpen = Math.min(6, account.slotsOpen + 1); out.popups.push('A new demon slot has opened.'); } break;
