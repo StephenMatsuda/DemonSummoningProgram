@@ -158,11 +158,11 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const reference = plan.reference.length ? `<div class="reference"><div class="label">What to roll</div><ol class="roll-steps">${plan.reference.map(r => `<li>${colorElements(r)}</li>`).join('')}</ol></div>` : '';
   const enough = c.mp >= cost;
 
-  // Rainbow Feathers: after a roll that landed, a button per weakness hit (the app usually can't know the affinity).
+  // Rainbow Feathers: after a roll that landed, a button per weakness, crit or extra-damage hit (the app usually can't know the affinity).
   const wmp = own.flags.weaknessMp;
   const landed = state.result ? state.result.hits.filter(h => h.hit !== false).length : 0;
   const weakLeft = wmp && state.result && landed ? (wmp.perHit ? landed : 1) - (state.result.weakTaps || 0) : 0;
-  const weakUi = weakLeft > 0 ? `<button class="btn" data-weak>Hit a weakness: +${wmp.count}d${wmp.size} MP${wmp.perHit && landed > 1 ? ` (tap once per weakness hit, ${weakLeft} left)` : ''}</button>` : '';
+  const weakUi = weakLeft > 0 ? `<button class="btn" data-weak>Weakness, crit or extra damage: +${wmp.count}d${wmp.size} MP${wmp.perHit && landed > 1 ? ` (tap once per such hit, ${weakLeft} left)` : ''}</button>` : '';
 
   // Dice stay at the table: Use only spends the MP and applies what needs no dice. The app rolls only if asked.
   const xf = skillExtras(skill).flags;
@@ -241,7 +241,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
     if (!roll) {
       if (resolved.post.some(p => p.healHp || p.gainMp)) res.notes.push('If it hits, add what it drains to your HP or MP with the + buttons above.');
       if (own.flags.markOnImplant && imp?.random) res.notes.push(`${innateOf(c, data).name}: tap Mark under Conditions and set the element you rolled.`);
-      if (own.flags.weaknessMp && skill.damage) res.notes.push(`${innateOf(c, data).name}: for each hit that strikes a weakness, roll ${own.flags.weaknessMp.count}d${own.flags.weaknessMp.size} and add it to your MP.`);
+      if (own.flags.weaknessMp && skill.damage) res.notes.push(`${innateOf(c, data).name}: for each hit that strikes a weakness, crits or deals extra damage, roll ${own.flags.weaknessMp.count}d${own.flags.weaknessMp.size} and add it to your MP.`);
     }
     c.mp -= res.mpCost;
     const applied = [];

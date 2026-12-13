@@ -36,7 +36,7 @@ export function showBag({ account, data, save, onBack }) {
     const party = essence?.kind === 'affinity' || eff?.stat?.who === 'character' ? [account.character]
       : eff?.stat?.who === 'demon' ? allCombatants(account).filter(p => p.kind === 'demon') : allCombatants(account);
     if (!party.some(p => p.id === view.target)) view.target = party[0]?.id || account.character.id;
-    const needsTarget = !!essence || (eff && !eff.shard);
+    const needsTarget = !!essence || (eff && !eff.shard && !eff.reveal);
     const target = party.find(p => p.id === view.target);
     // How many of the open item are still in the bag: the panel stays open after the last one is used, to show what it did
     const left = () => (account.bag.items[view.open] > 0 ? account.bag.items[view.open] : 0);

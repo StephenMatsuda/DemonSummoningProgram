@@ -207,9 +207,9 @@ export function innateEffects(innate) {
     out.flags.endTurnNoDamage = { kind: m[1] === 'Accuracy and Evasion' ? 'Accuracy' : m[1], stages: +m[2] };
     return out;
   }
-  // Rainbow Feathers: MP per weakness hit. The app rarely knows the target's affinities, so the skill panel
+  // Rainbow Feathers: MP per weakness hit, crit or extra damage. The app rarely knows the target's affinities, so the panel
   // offers a button after the roll; the reveal itself is for the GM.
-  if ((m = /^When you strike a weakness, you regain (\d+)d(\d+) MP( for each hit that struck it)?/.exec(effect))) {
+  if ((m = /^When you strike a weakness, crit or deal extra damage, you regain (\d+)d(\d+) MP( for each hit that did)?/.exec(effect))) {
     out.flags.weaknessMp = { count: +m[1], size: +m[2], perHit: !!m[3] };
     if (/the GM reveals all of the target's affinities/i.test(effect)) out.reminder = `${name}: the GM reveals all of the target's affinities.`;
     return out;

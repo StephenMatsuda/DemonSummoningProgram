@@ -226,7 +226,7 @@ Healing is dice + Ma, like magic damage. It never crits and costs 1 icon like an
 
 **Money:** Macca is the demons' currency, and every deal with a demon uses it. In the current setting, humans pay in Dollars. Mammon is the main salesman: he turns up to trade and takes only Macca. Any other merchant is whoever the party happens to meet, and takes whatever currency suits them. When someone is willing to swap Dollars for Macca, the GM sets the rate.
 
-**Using items:** for now there are heal, cure, shard, essence, incense and balm items. In a fight, the combatant on the field uses an item from its player's bag, and it costs 1 icon like any other action. Incenses and balms are used outside fights. Heal and cure items always work and reach anyone on the field, like support skills. Each player's bag holds 5 items in total at the start, and the GM can enlarge it later. Prices are SMT V's where it sells the item.
+**Using items:** for now there are heal, cure, shard, scope, essence, incense and balm items. In a fight, the combatant on the field uses an item from its player's bag, and it costs 1 icon like any other action. Incenses and balms are used outside fights. Heal and cure items always work and reach anyone on the field, like support skills. Each player's bag holds 5 items in total at the start, and the GM can enlarge it later. Prices are SMT V's where it sells the item.
 
 **Heal items**
 
@@ -260,6 +260,12 @@ Mud and Shroud still can't be cured by items.
 
 - A shard rolls to hit like magic, d20 + Ag. No stat is added to its damage, and affinities and Press Turn work as usual.
 - Its shape is the tier 1 shape of its element: Fire is a circle 1, Ice, Force and Dark are a 3-long cone, and Elec and Light are a 6-long wide line. Friendly fire applies.
+
+**Scope items**
+
+| Item | Effect | Price |
+| --- | --- | --- |
+| Spyscope | Reveals the whole affinity chart of 1 foe you can see | 100 Macca |
 
 **Essence items**
 

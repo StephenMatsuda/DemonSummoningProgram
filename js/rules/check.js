@@ -35,7 +35,7 @@ export function effectGaps(data) {
     const who = `${inn.name} (${inn.players.join(', ')})`;
     const e = innateEffects(inn);
     if (e.flags.endTurnNoDamage) players.push(`${who}: applied with a button under the innate on the detail screen, because the app can't see when a turn ends or whether damage was dealt. The stage's 3 rounds are counted at the table, like every buff.`);
-    else if (e.flags.weaknessMp) players.push(`${who}: the MP comes from a "Hit a weakness" button after a roll, because the app rarely knows the target's affinities.${e.reminder ? ' The affinity reveal is only a reminder line for the GM.' : ''}`);
+    else if (e.flags.weaknessMp) players.push(`${who}: the MP comes from a "Weakness, crit or extra damage" button after a roll, because the app rarely knows the target's affinities.${e.reminder ? ' The affinity reveal is only a reminder line for the GM.' : ''}`);
     else if (e.mods.some(m => m.kind === 'switch')) players.push(`${who}: a switch on the skill panel, because the app can't see who else is on the field.`);
     else if (e.reminder) players.push(e.reminder);
   }

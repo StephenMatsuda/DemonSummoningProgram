@@ -110,6 +110,7 @@ export function itemEffect(item) {
   // Incenses (demons) and balms (player characters): "1 demon gains +1 St for good"
   if ((m = /^1 (demon|player character) gains \+(\d+) (St|Vi|Ma|Ag|Lu) for good/.exec(t))) e.stat = { who: m[1] === 'demon' ? 'demon' : 'character', stat: m[3], amount: +m[2] };
   if (/^(\d+)d(\d+) (?:\w+ or \w+ )?damage/.test(t)) e.shard = { count: 2, size: 6, element: item.element };
+  if (/^Reveals the whole affinity chart/.test(t)) e.reveal = true; // Spyscope: the GM tells, nothing to roll
   return e;
 }
 
@@ -130,6 +131,7 @@ export function useItem(item, target, data) {
     lines.push("Everyone inside the element's tier 1 shape is hit, allies too.");
     return { lines };
   }
+  if (e.reveal) return { lines: ["Name the foe: the GM reveals its whole affinity chart."] };
   if (!target) return { lines: ['Pick who gets it.'] };
   if (e.stat) {
     if (target.kind !== e.stat.who) return { lines: [`Only ${e.stat.who === 'demon' ? 'a demon' : 'a player character'} can use this.`], blocked: true };
