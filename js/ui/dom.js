@@ -156,6 +156,11 @@ const PIC_FRAMES = {
   'andras': [0.5, 0.25, 1], 'apsaras': [0.5, 0.3, 1], 'flaemis': [0.5, 0.26, 1], 'hastur': [0.5, 0.33, 1], 'ippon-datara': [0.5, 0.2, 1],
   'jack-frost': [0.5, 0.35, 1], 'krishna': [0.5, 0.39, 1], 'leanan-sidhe': [0.5, 0.18, 1], 'legion': [0.5, 0.45, 1], 'makami': [0.5, 0.33, 1],
   'seraph': [0.5, 0.35, 1], 'shiisaa': [0.5, 0.45, 1], 'shiki-ouji': [0.5, 0.33, 1],
+  // Added 2026-12-14
+  'ame-no-uzume': [0.5, 0.25, 1], 'beelzebub': [0.45, 0.45, 1], 'berith': [0.5, 0.3, 1], 'daisoujou': [0.5, 0.35, 1], 'dominion': [0.5, 0.4, 1],
+  'eligor': [0.5, 0.32, 1], 'feng-huang': [0.5, 0.35, 1], 'hell-biker': [0.55, 0.3, 1], 'incubus': [0.5, 0.34, 1], 'inugami': [0.5, 0.2, 1],
+  'kelpie': [0.5, 0.25, 1], 'kikuri-hime': [0.5, 0.2, 1], 'king-frost': [0.5, 0.4, 1], 'koppa-tengu': [0.5, 0.3, 1], 'mothman': [0.5, 0.25, 1],
+  'naga': [0.38, 0.5, 1], 'nekomata': [0.5, 0.2, 1], 'oni': [0.5, 0.32, 1], 'ose': [0.55, 0.5, 1], 'yakshini': [0.5, 0.25, 1],
 };
 
 /** Called when a demon picture has loaded: crops it to its square and shows it. */
