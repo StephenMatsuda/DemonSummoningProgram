@@ -161,6 +161,7 @@ const PIC_FRAMES = {
   'eligor': [0.5, 0.32, 1], 'feng-huang': [0.5, 0.35, 1], 'hell-biker': [0.55, 0.3, 1], 'incubus': [0.5, 0.34, 1], 'inugami': [0.5, 0.2, 1],
   'kelpie': [0.5, 0.25, 1], 'kikuri-hime': [0.5, 0.2, 1], 'king-frost': [0.5, 0.4, 1], 'koppa-tengu': [0.5, 0.3, 1], 'mothman': [0.5, 0.25, 1],
   'naga': [0.38, 0.5, 1], 'nekomata': [0.5, 0.2, 1], 'oni': [0.5, 0.32, 1], 'ose': [0.55, 0.5, 1], 'yakshini': [0.5, 0.25, 1],
+  'power': [0.5, 0.3, 1], 'principality': [0.45, 0.25, 1],
 };
 
 /** Called when a demon picture has loaded: crops it to its square and shows it. */
