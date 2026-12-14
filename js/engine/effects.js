@@ -199,6 +199,12 @@ export function innateEffects(innate) {
     out.mods.push({ source: name, label: `${name}: dice rolled one extra time (marked element)`, extraRolls: 1, markUse: true, when: ctx => !!ctx.attacker.ongoing?.marked && ctx.attacker.ongoing.marked === ctx.element && !ctx.heal });
     return out;
   }
+  // Roaring Mist: the one-element form of the line above
+  if ((m = /^Your (\w+) dice step up 1 for every 2 hits/.exec(effect))) {
+    const own = canon(m[1]);
+    out.mods.push({ source: name, kind: 'switch', label: 'Hits allies landed earlier this round (pairs)', count: 2, diceStepsPer: 1, when: ctx => ctx.element === own });
+    return out;
+  }
   if (/^\+2 to hit and \+1 crit range against the target the previous ally attacked/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Target is the one the previous ally attacked', toHit: 2, critRange: 1 }); return out; }
   if (/^Your dice step up 1 while another Paw-to-Paw (demon|combatant)/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Another Paw-to-Paw combatant on the field', stepLabel: 'Paw-to-Paw', diceSteps: 1 }); return out; }
   // Expert Pizza Carrier: a stage at the end of a turn without damage. The app can't see the turn end,
@@ -249,8 +255,9 @@ export function innateEffects(innate) {
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field`, toHit: 2, critRange: 1, when: ctx => ctx.target.ailments.length > 0 });
   } else if (/^While on the field, anyone with an ailment takes dice 1 step bigger, and all ailment rolls get \+3/.test(effect)) {
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field`, diceSteps: 1, ailmentBonus: 3, when: ctx => ctx.target.ailments.length > 0 || ctx.ailmentRoll });
-  } else if (/^While on the field, allies' Light attacks can crit/.test(effect)) {
-    out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field`, canCrit: true, when: ctx => ctx.element === 'Light' });
+  } else if ((m = /^While on the field, allies' (Light|Force|magic) attacks can crit/.exec(effect))) {
+    const what = m[1];
+    out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field`, canCrit: true, when: ctx => what === 'magic' ? ctx.skill.kind === 'magic' : ctx.element === what });
   } else if ((m = /^While on the field, (.+?) allies step their dice up 2 on weakness hits/.exec(effect))) {
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field (${m[1]} allies)`, diceSteps: 2, when: ctx => ctx.weak });
   } else if (/^While on the field, every multi-hit skill on your side steps its dice up 1/.test(effect)) {

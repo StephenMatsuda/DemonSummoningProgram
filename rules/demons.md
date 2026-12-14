@@ -88,7 +88,7 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Catastrophic Gales, Carpet Bolting, Lighted Wheel | Andras, Naga, Throne | Your Force, Elec or Light dice step up 1 for every 2 hits allies landed earlier this round, max +2 |
 | Focused Assault | Preta, Archangel | +2 to hit and +1 crit range against the target the previous ally attacked |
 | Faithful Companion | Makami, Inugami | The next player in seat order steps their dice up 2 on weakness hits |
-| Paw-to-Paw Combat | Cait Sith, Nekomata, Neko Shogun, Ose | Your dice step up 1 while another Paw-to-Paw combatant, demon or player character, is on the field |
+| Paw-to-Paw Combat | Cait Sith, Nekomata, Neko Shogun, Ose, Flauros | Your dice step up 1 while another Paw-to-Paw combatant, demon or player character, is on the field |
 | Deathly Affliction | Slime | While on the field, allies get +2 to hit and +1 crit range against foes with ailments |
 | Burden of Talent | Leanan Sidhe | While on the field, anyone with an ailment takes dice 1 step bigger, and all ailment rolls get +3 |
 | Ward Off Evil | Mandrake | While on the field, allies get +5 on shake-off rolls |
@@ -100,7 +100,7 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Guardian Beast | Shiisaa | When you Resist or Null a hit, a d20 roll of 16+ counters with 2d8 + Ma Elec. A natural 20 also instakills |
 | Crippling Blow | Matador | Your attacks have Instakill, low chance, and it works on every hit, weakness or not |
 | Curious Dance | Ame-no-Uzume | When you're switched out, your buffs and debuffs move to whoever comes in |
-| Trickery | Oni | While on the field, allies get +4 on innate trigger rolls |
+| Trickery | Oni, Thoth | While on the field, allies get +4 on innate trigger rolls |
 | Speed Star | Hell Biker | Your attacks, magic included, can crit against foes with lower Ag |
 | Scales of Dominion | Dominion | While on the field, allies' Light attacks can crit |
 | Seven-Headed Beast | Mother Harlot | While on the field, at the end of a round where an ally switched in, 11+ on a d20 gives all allies 1d8 MP. While you're on the field, allies can't be Trapped |
@@ -113,8 +113,14 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Thrust Enhancer | Zhu Tun She | While on the field, all allies' Thrust damage, the basic Attack included, steps its dice up 1 |
 | Absolute Wicker (homebrew) | Daemon | Each time you use a physical skill, you may make it a Dark skill instead. It then counts as Dark for the Dark affinity, Dark Block and Dark Pleroma. Everything else stays physical: Tetrakarn, Charge, and the skill's dice + St, reach and hits, so it can still crit |
 | Absolute Purity (homebrew) | Unicorn | Each time you use a physical skill, you may make it a Light skill instead. It then counts as Light for the Light affinity, Light Block and Light Pleroma. Everything else stays physical: Tetrakarn, Charge, and the skill's dice + St, reach and hits, so it can still crit |
-| Helmsman | Turdak | When the next player in seat order attacks while they have Mirage, roll a d20: on 16+ Mirage's −5 doesn't apply to that attack |
+| Helmsman | Turdak, Rakshasa | When the next player in seat order attacks while they have Mirage, roll a d20: on 16+ Mirage's −5 doesn't apply to that attack |
 | Lightning Speed | Hayataro | While your Accuracy and Evasion are raised (+1 stage or more), your attacks get +1 crit range |
+| Breath of Abundance | Quetzalcoatl | While on the field, allies' Force attacks can crit |
+| Divine Decree | Lahmu | While on the field, allies' magic attacks can crit |
+| Roaring Mist | Nyami Nyami | Your Ice dice step up 1 for every 2 hits allies landed earlier this round, max +2 |
+| Skyward Withdrawal | Onyankopon | When you're switched out, your buffs and debuffs move to whoever comes in |
+| Myopic Pressure | Tzitzimitl | When switched in, everyone else gets Sukunda |
+| Wisdom Unleashed | Anansi | While on the field, when an ally reveals a weakness, the whole party regains 1d8 MP |
 | Bloody Vampiric | – | Draining skills recover twice the HP and MP |
 
 ## Player character innates
@@ -132,7 +138,7 @@ These belong to the players' own characters. Players can pick them in character 
 1. **"In the active party" means "on the field".** These innates only work while their demon is the combatant out front, so fielding a demon gives the party something the character can't, which sharpens the character-or-demon gamble.
 2. **Omagatoki stays parked.** Fickle Personality, Pandemonic Feast and Virus Carrier only worked during Omagatoki in V, so they got homebrewed effects that work without it. Forager got a homebrewed effect too.
 3. **Switch-in triggers fire once per fight per demon.** Switching is free, so Trumpeter and similar demons could otherwise be cycled every turn.
-4. **Paw-to-Paw needs a partner.** It only works while a second cat (Cait Sith, Nekomata, Neko Shogun, Ose, or the player character Mr. Black) is on the field. Since everyone fields one combatant, that partner has to come from another player, which rewards planning stocks together. White Rider and Four Horsemen are cut for now.
+4. **Paw-to-Paw needs a partner.** It only works while a second cat (Cait Sith, Nekomata, Neko Shogun, Ose, Flauros, or the player character Mr. Black) is on the field. Since everyone fields one combatant, that partner has to come from another player, which rewards planning stocks together. White Rider and Four Horsemen are cut for now.
 5. **Ma-based crits exist, but only through innates and Omagatoki.** Ma-based skills never crit on their own. Speed Star, Scales of Dominion, Omagatoki: Critical and the conjured weapons (Cast, Summon and Conjure Dagger, Cast and Conjure Hammer on the Skills tab) are the ways they can, so the base rule stays clean.
 6. **Forager demons grow by fighting.** Tsuchigumo and Pyro Jack can pick up skills from enemies they defeat, so they're the one way to learn skills outside the level list and fusion.
 7. **Element demons are party buffers.** With skill potential parked, their Enhancer innates hand out Pleroma, which gives Erthys, Aeros, Aquans and Flaemis a reason to be fielded instead of only fused.
