@@ -229,7 +229,7 @@ Breaks and Walls come from Persona, Spirit Drain from SMT and Lost Wall from Met
 
 ## More skills from the roster
 
-These are the extra SMT V skills our 60 demons learn. "Unique" means only that demon learns it. **Pierce** is a keyword: the hit ignores Resist, Null and Drain, but Repel still works.
+These are the extra SMT V skills our demons learn. "Unique" means only that demon learns it. **Pierce** is a keyword: the hit ignores Resist, Null and Drain, but Repel still works.
 
 ### Physical
 
@@ -252,6 +252,9 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 | Crusher Onslaught | Bludgeon | All foes | 3d6 + St | 1 | 6 | −5 to hit | 2 |
 | Hell Spin (unique: Hell Biker) | Bludgeon | All foes | 6d8 + St | 1 | 15 | – | unique |
 | Carnage Fang (unique: Hayataro) | Thrust | 1 foe | 5d8 + St | 1 | 12 | Crits roll the dice three times | unique |
+| Purple Smoke (unique: Lahmu) | Bludgeon | 1 foe | 1d8 per hit + St | 3 | 8 | Secondary Confusion | unique |
+| Severing Bite (unique: Flauros) | Slash | 1 foe | 6d8 + St | 1 | 12 | +2 crit range | unique |
+| Akashic Arts (unique: Satanael) | Slash | 1 foe | 8d8 + St | 1 | 20 | +2 crit range | unique |
 
 ### Magic
 
@@ -271,6 +274,9 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 | God's Bow (unique: White Rider, cut for now) | Light | 1 foe | 4d8 + Ma | 1 | 15 | Instakill, medium chance | unique |
 | Death Flies (unique: Beelzebub) | Dark | All foes | 6d6 + Ma | 1 | 35 | Instakill, low chance | unique |
 | Judgment Light (SMT IV version) | Light | All foes | No damage | – | 18 | Every foe that isn't Resist, Null, Repel or Drain to Light is killed on a d20 of 16+. Lu widens this like a crit range. Bosses spend a Death Ward | 3 |
+| Glacial Dragon Spiral (unique: Nyami Nyami) | Ice | 1 foe | 3d8 + Ma | 1 | 12 | Pierce | unique |
+| What Comes After Four (unique: Anansi) | Dark | 1 foe | 4d8 + Ma | 1 | 22 | Instakill, high chance | unique |
+| Glacial Blast (unique: Tzitzimitl) | Ice | A random foe per hit | 2d8 per hit + Ma | d4 + 1 | 30 | – | unique |
 
 ### Almighty, ailment and support
 
@@ -286,6 +292,13 @@ These are the extra SMT V skills our 60 demons learn. "Unique" means only that d
 | Red Capote (unique: Matador) | Support | 1 ally | Accuracy and Evasion +2 stages | 6 | unique |
 | Sun's Radiance (unique: Hayataro) | Recovery | 1 ally | Heal 4d8 + Ma and cure all ailments | 9 | unique |
 | Witness Me (unique: Hayataro) | Support | Self | Until your side's next round, the GM targets you whenever there's a choice, and your Accuracy and Evasion go up 2 stages | 8 | unique |
+| Silt of Ruin (unique: Lahmu) | Almighty | All foes | 4d6 + Ma, also casts Sukunda on all foes | 30 | unique |
+| Megido Ark (unique: Satanael) | Almighty | 1 foe | 8d8 + Ma damage. +1d8 for each other foe on the field | 35 | unique |
+| King of Tales (unique: Onyankopon) | Support | 1 ally | Attack +1 stage, and until your side's next round the GM targets them whenever there's a choice | 10 | unique |
+| Donum Magici (unique: Onyankopon) | Support | 1 ally | Their next magic attack deals double damage | 8 | unique |
+| Donum Gladi (unique: Onyankopon) | Support | 1 ally | Their next physical attack deals double damage | 8 | unique |
+| Impaler's Animus (unique: Tzitzimitl) | Support | Self | Your next attack has Pierce and rolls its damage dice one extra time | 15 | unique |
+| Crucifixion (unique: Messiah) | Recovery | All allies | Heal to full HP and cure all ailments and debuffs, for every ally on the field. Costs all your max HP: you drop to 0 HP, and your character switches in at once and gets the same | 0 | unique |
 
 ### Passives
 

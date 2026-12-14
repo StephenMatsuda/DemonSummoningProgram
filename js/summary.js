@@ -68,6 +68,7 @@ export function summarize(s, data = null) {
     return `Drains ${x.flags.mpDrain.count}d${x.flags.mpDrain.size} + ${x.flags.mpDrain.stat} MP from one foe and gives it to you. Rolls to hit.`;
   } else if (s.heal) {
     const cure = /cure/i.test(s.effect || '') ? ' and cures its ailments' : '';
+    if (x.flags.sacrificeAll) return 'Heals every ally on the field to full HP and cures ailments and debuffs. You drop to 0 HP and your character switches in.';
     if (s.heal.full) return `Heals ${targetPhrase(s) === 'all allies' || /every ally/i.test(s.effect) ? 'every ally on the field' : 'one ally'} to full HP${cure}.`;
     return `Heals ${/every ally/i.test(s.effect) ? 'every ally on the field' : 'one ally'} for ${s.heal.count}d${s.heal.size} + Ma${cure}.`;
   } else if (x.flags.implant) {

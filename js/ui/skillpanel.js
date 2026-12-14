@@ -151,7 +151,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
       ${relevantField.map(m => switchRow(`field:${m.source}`, esc(m.label), state.switches)).join('')}
     </div></details>` : '';
 
-  const allyUi = (heals || (support && !effect.self && !effect.foe)) && !effect?.allAllies ? `
+  const allyUi = (heals || (support && !effect.self && !effect.foe)) && !effect?.allAllies && !skillExtras(skill).flags.sacrificeAll ? `
     <div><div class="note">Who gets it</div><div class="chips">${party.map(p => `<button class="chip ${state.ally === p.id ? 'on' : ''}" data-ally="${p.id}">${esc(p.name)}</button>`).join('')}<button class="chip ${state.ally === 'other' ? 'on' : ''}" data-ally="other">Someone else</button></div></div>` : '';
 
   // What to roll: numbered steps in plain words, in the order they happen at the table
@@ -257,7 +257,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
     const implanted = res.implant?.element || (imp && !imp.random && !imp.pick ? imp.elements[0] : null);
     if (implanted && own.flags.markOnImplant) { c.ongoing.marked = implanted; applied.push(`${c.name}: next ${implanted} attack rolls its dice one extra time (${innateOf(c, data).name})`); }
     // Healing and support land on the chosen ally (or on everyone of ours, for all-allies skills)
-    const targets = effect?.allAllies ? [c] : state.ally === 'other' ? [] : [party.find(p => p.id === state.ally) || c];
+    const targets = effect?.allAllies || xf.sacrificeAll ? [c] : state.ally === 'other' ? [] : [party.find(p => p.id === state.ally) || c];
     // Rolled at the table: the player types the total healed, then it goes on the chosen ally
     let healEntry = null;
     if (!roll && skill.heal && !skill.heal.full) {
@@ -279,6 +279,19 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
       for (const p of who) applied.push(...applySupport(p, effect, data));
       if (state.ally === 'other' && !effect.self) applied.push('Tell the other player what it does; their phone tracks it.');
       if (effect.foe) applied.push('Lands on the foe side: the GM tracks it.');
+    }
+    // Crucifixion: the user drops to 0 HP; a demon's own character switches in and gets the same heal and cleanse.
+    if (xf.sacrificeAll) {
+      const cleanse = { buffs: {}, ongoing: [], cure: true, clearDebuffs: true };
+      applied.push(...applySupport(c, cleanse, data));
+      const me = account.character;
+      if (me && c !== me && !me.down) {
+        const before = me.hp; me.hp = maxHp(me, data);
+        applied.push(`${me.name}: HP ${before} → ${me.hp}`, ...applySupport(me, cleanse, data));
+      }
+      const before = c.hp; changeHp(c, -c.hp, data);
+      applied.push(`${c.name}: HP ${before} → 0 (sacrificed)`);
+      res.notes.push(`${me && c !== me ? `Switch ${me.name} in now. ` : ''}Tell the others: their combatant on the field is healed to full and cured.`);
     }
     // Expert Pizza Carrier: a turn without damage earns the stage at its end (a miss counts as no damage).
     const endTurn = own.flags.endTurnNoDamage;

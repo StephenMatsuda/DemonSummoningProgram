@@ -1,6 +1,6 @@
 # Demons
 
-The roster is locked: 50 early-game demons plus 14 picked for later. Every innate comes from SMT V: Vengeance, except Virtue's and Seraph's. Those two aren't in V, so they borrow the innate of a fellow angel. Unique skills are listed where V gives the demon its own exclusive skill, plus Slime's Sulfuric Acid (ours).
+The roster: 50 early-game demons, 14 picked for later and 21 added after that. The first 64 take their innates from SMT V: Vengeance, except Virtue's and Seraph's. Those two aren't in V, so they borrow the innate of a fellow angel. Unique skills are listed where V gives the demon its own exclusive skill, plus Slime's Sulfuric Acid (ours).
 
 ## Roster with innate skills
 
@@ -17,6 +17,7 @@ The roster is locked: 50 early-game demons plus 14 picked for later. Every innat
 | 3 | Cait Sith | Beast | Paw-to-Paw Combat | – |
 | 3 | Sandman | Night | Unending Nightmare | – |
 | 3 | Erthys | Element | Elec Enhancer | – |
+| 3 | Camazotz | Raptor | Xibalba Calling | – |
 | 4 | Onmoraki | Raptor | Fiery Melody | – |
 | 4 | Angel | Divine | Blessed Melody | – |
 | 4 | Agathion | Yoma | Thunderous Melody | – |
@@ -29,16 +30,20 @@ The roster is locked: 50 early-game demons plus 14 picked for later. Every innat
 | 5 | Bicorn | Wilder | Critical Melody | – |
 | 5 | Aquans | Element | Ice Enhancer | – |
 | 5 | Fortuna | Megami | Force Gestalt | – |
+| 5 | Nyami Nyami | Dragon | Roaring Mist | Glacial Dragon Spiral |
+| 5 | Hermes | Deity | Godspeed | – |
 | 6 | Archangel | Divine | Focused Assault | – |
 | 6 | Apsaras | Yoma | Ice Gestalt | – |
 | 6 | Leanan Sidhe | Femme | Burden of Talent | – |
 | 6 | Ippon-Datara | Brute | One-Foot Hop | – |
 | 6 | Flaemis | Element | Fire Enhancer | – |
 | 6 | Andras | Fallen | Catastrophic Gales | – |
+| 6 | Lucia | Femme | Kindly Defiance | – |
 | 7 | Legion | Foul | Twilit Melody | – |
 | 7 | Pyro Jack | Fairy | Forager | – |
 | 7 | Shiisaa | Holy | Guardian Beast | – |
 | 7 | Makami | Avatar | Faithful Companion | – |
+| 7 | Rakshasa | Jaki | Helmsman | – |
 | 8 | Berith | Fallen | Frontline Adaptability | – |
 | 8 | Matador | Fiend | Crippling Blow | Red Capote, Andalucia |
 | 8 | Feng Huang | Avian | Fiery Melody | – |
@@ -46,30 +51,46 @@ The roster is locked: 50 early-game demons plus 14 picked for later. Every innat
 | 8 | Incubus | Night | Unending Nightmare | – |
 | 8 | Oni | Brute | Trickery | – |
 | 8 | Inugami | Beast | Faithful Companion | – |
+| 8 | Ogun | Wargod | Smithwork | – |
 | 9 | Kikuri-Hime | Lady | Divine Benevolence | – |
 | 9 | Jack Frost | Fairy | Fickle Personality | Jack Bufula |
 | 9 | Naga | Snake | Carpet Bolting | – |
 | 9 | Mothman | Wilder | Demonic Mediation | – |
 | 9 | Ose | Fallen | Paw-to-Paw Combat | – |
+| 9 | Wendigo | Jaki | Cannibal | – |
 | 10 | Principality | Divine | Blessed Melody | – |
 | 10 | Daisoujou | Fiend | Willpower | – |
 | 10 | Kelpie | Fairy | Restorative Melody | – |
 | 10 | Yakshini | Femme | Pandemonic Feast | – |
+| 10 | Loa | Jaki | Taboo | – |
+| 10 | Robin Hood | Genma | Godspeed | – |
 | 11 | Koppa Tengu | Yoma | Gusting Melody | – |
 | 11 | King Frost | Tyrant | Ice Gestalt | King Bufula |
+| 11 | Thoth | Deity | Trickery | – |
 | 12 | Nekomata | Beast | Paw-to-Paw Combat | – |
 | 12 | Hell Biker | Fiend | Speed Star | Hell Spin, Hell Exhaust, Hell Burner |
+| 12 | Quetzalcoatl | Dragon | Breath of Abundance | – |
 | 13 | Eligor | Fallen | Phys Gestalt | – |
 | 13 | Power | Divine | Frontline Adaptability | – |
 | 14 | Virtue | Divine | Blessed Melody (borrowed) | – |
 | 14 | Hayataro | Holy | Lightning Speed | Carnage Fang, Sun's Radiance, Witness Me |
+| 16 | Lahmu | Vile | Divine Decree | Silt of Ruin, Purple Smoke |
 | 17 | Dominion | Divine | Scales of Dominion | – |
+| 17 | Anansi | Genma | Wisdom Unleashed | What Comes After Four |
+| 17 | Onyankopon | Enigma | Skyward Withdrawal | King of Tales, Donum Magici, Donum Gladi |
+| 17 | Flauros | Fallen | Paw-to-Paw Combat | Severing Bite |
+| 20 | Ose Hallel | Divine | Paw-to-Paw Combat | – |
 | 22 | Throne | Divine | Lighted Wheel | – |
 | 22 | Mother Harlot | Fiend | Seven-Headed Beast | Babylon Goblet |
+| 22 | Flauros Hallel | Divine | Paw-to-Paw Combat | – |
+| 22 | Manitou | Deity | Manidoowag | – |
 | 24 | Cherub | Divine | Pandemonic Feast | – |
 | 25 | Trumpeter | Fiend | Trumpets of Judgment | Evil Melody |
+| 25 | Tzitzimitl | Vile | Myopic Pressure | Impaler's Animus, Glacial Blast |
 | 30 | Seraph | Herald | Flame of 12,000 Angels (borrowed) | – |
+| 30 | Messiah | Herald | Shared Divinity | Crucifixion |
 | 32 | Beelzebub | Tyrant | Biondetta | Death Flies |
+| 33 | Satanael | Tyrant | Adversary | Megido Ark, Akashic Arts |
 
 A dash means no exclusive skill turned up yet. That gets checked again per card. Four levels were corrected against SMT V's real base levels: Onmoraki is 4, Kikuri-Hime 9, Mothman 9 and Koppa Tengu 11. Ose is tuned down from his V level of 44 (15 here) to 9, so he turns up from level 9 on.
 
@@ -223,3 +244,24 @@ Each demon starts with more skills the higher its base level: 2 below level 5, 3
 | Trumpeter | **25** Dekaja, Evil Melody, Maziobarion, Mazanbarion, Maragibarion, Mabufubarion, Megidolaon |
 | Seraph | **30** Maragibarion\*, Hamabarion\*, Mediarahan\*, Luster Candy\*, Mahamabarion\*, Trisagion\*, Samarecarm\*, Drain Light\* |
 | Beelzebub | **32** Mudobarion, Death Flies, Debilitate, Thunder Reign, Ice Age, Drain Dark, Boon Boost EX, Mamudobarion\* |
+| Camazotz | **3** Toxic Sting, Life Drain · **4** Mudo\* · **5** Gram Slice\* · **6** Venom Chaser\* · **7** Sukunda\* · **8** Lunge\* · **9** Mamudo\* · **10** Critical Slash\* · **11** Mudoon\* · **12** Fatal Sword\* · **13** Black Raptorstrike\* · **14** Dark Pleroma\* · **15** Mamudoon\* · **16** Dark Sword\* · **17** Black Dracostrike\* · **18** Blight\* · **19** Dark Break\* · **20** Mudodyne\* · **21** Mamudodyne\* · **22** High Dark Pleroma\* · **23** Murderous Glee\* · **24** Critical Zealot\* · **25** Black Tiamatstrike\* · **26** Null Dark\* · **27** Mudobarion\* · **28** Mamudobarion\* · **29** Repel Dark\* |
+| Nyami Nyami | **5** Glacial Dragon Spiral, Bestial Bite, Life Drain · **6** Mabufu · **7** Bufu\* · **8** Ice Raptorstrike\* · **9** Rime\* · **10** Dia\* · **11** Resist Ice\* · **12** Sukunda\* · **13** Bufula\* · **14** Marime\* · **15** Ice Pleroma\* · **16** Ice Breath\* · **17** Ice Dracostrike\* · **18** Mabufula\* · **19** Ice Block\* · **20** Fang Breaker\* · **21** Null Ice\* · **22** Mana Gain\* · **23** Bufudyne\* · **24** Mabufudyne\* · **25** High Ice Pleroma\* · **26** Ice Age\* · **27** Ice Tiamatstrike\* · **28** Ice Wall\* · **29** Ice Break\* |
+| Hermes | **5** Zio, Sukukaja, Lunge · **6** Zan\* · **7** Critical Wave\* · **8** Resist Elec\* · **9** Zionga\* · **10** Storm Raptorstrike\* · **11** Masukukaja\* · **12** Elec Pleroma\* · **13** Fatal Sword\* · **14** Zanma\* · **15** Mazionga\* · **16** Sukunda\* · **17** Storm Dracostrike\* · **18** Dragon Eye\* · **19** Port\* · **20** Ziodyne\* · **21** Maziodyne\* · **22** High Elec Pleroma\* · **23** Storm Tiamatstrike\* · **24** Dodge Master\* · **25** Brave Blade\* · **26** Null Force\* · **27** Ziobarion\* · **28** Maziobarion\* · **29** Repel Elec\* |
+| Lucia | **6** Dia, Patra, Tarot Reading · **7** Media\* · **8** Hand Reading\* · **9** Resist Confusion\* · **10** Diarama\* · **11** Me Patra\* · **12** Recarm\* · **13** Astral Reading\* · **14** Mediarama\* · **15** Dekunda\* · **16** Masukunda\* · **17** Feng Shui Reading\* · **18** Diamrita\* · **19** Pressure Point\* · **20** Diarahan\* · **21** Samarecarm\* · **22** Luster Candy\* · **23** Safeguard\* · **24** Auto Tarot Reading\* · **25** Heal Pleroma\* · **26** High Heal Pleroma\* · **27** Null Mental\* · **28** Mediarahan\* · **29** Life Surge\* |
+| Rakshasa | **7** Venom Chaser, Counter, Gram Slice · **8** Charge · **9** Critical Slash\* · **10** Poisma\* · **11** Sukukaja\* · **12** Fatal Sword\* · **13** Heat Wave\* · **14** Auto-Tarukaja\* · **15** Critical Wave\* · **16** Rend Asunder\* · **17** Slash Pleroma\* · **18** Poison Master\* · **19** Deathbound\* · **20** Bloody Glee\* · **21** Damascus Claw\* · **22** Brave Blade\* · **23** Murderous Glee\* · **24** Retaliate\* · **25** High Slash Pleroma\* · **26** Black Raptorstrike\* · **27** Critical Aura\* · **28** Black Dracostrike\* · **29** Null Slash\* |
+| Ogun | **8** Blight, Tathlum Shot, Patra · **9** Null Shock · **10** Tarukaja\* · **11** Critical Slash\* · **12** Fang Breaker\* · **13** Rakukaja\* · **14** Mighty Sword\* · **15** Heat Wave\* · **16** Slash Pleroma\* · **17** Fire Dracostrike\* · **18** Blast Arrow\* · **19** Matarukaja\* · **20** Brave Blade\* · **21** Heaven's Bow\* · **22** Charge\* · **23** Fire Pleroma\* · **24** Hades Blast\* · **25** High Slash Pleroma\* · **26** Fire Tiamatstrike\* · **27** Greater Martial Lore\* · **28** Power Stremma\* · **29** Critical Zealot\* |
+| Wendigo | **9** Mabufu, Toxic Cloud, Bufu\* · **10** Devour\* · **11** Bestial Bite\* · **12** Ice Raptorstrike\* · **13** Bufula\* · **14** Berserker God\* · **15** Rampage\* · **16** Mabufula\* · **17** Damascus Claw\* · **18** Ice Pleroma\* · **19** Ice Dracostrike\* · **20** Axel Claw\* · **21** Bloody Glee\* · **22** Brave Blade\* · **23** Ice Breath\* · **24** Mabufudyne\* · **25** Beast Eye\* · **26** Ice Tiamatstrike\* · **27** High Ice Pleroma\* · **28** Hades Blast\* · **29** Null Ice\* |
+| Loa | **10** Toxic Sting, Poison Adept, Mamudo, Mudoon · **11** Dark Block · **12** Mudo\* · **13** Toxic Cloud\* · **14** Tentarafoo\* · **15** Curse Siphon\* · **16** Dark Pleroma\* · **17** Lullaby\* · **18** Poisma\* · **19** Makajama\* · **20** Mamudoon\* · **21** Pulinpa\* · **22** Poison Master\* · **23** Dark Break\* · **24** Dustoma\* · **25** Mudodyne\* · **26** Mamudodyne\* · **27** High Dark Pleroma\* · **28** Null Dark\* · **29** Debilitate\* |
+| Robin Hood | **10** Needle Shot, Hama, Tarunda, Wild Shot · **11** Blast Arrow\* · **12** Mahama\* · **13** Light Pleroma\* · **14** Rapid Needle\* · **15** Hamaon\* · **16** White Raptorstrike\* · **17** Nameless Shooter\* · **18** Mahamaon\* · **19** Steel Needle\* · **20** Myriad Arrows\* · **21** White Dracostrike\* · **22** Heraclean Arrow\* · **23** Heaven's Bow\* · **24** Hamadyne\* · **25** Thrust Pleroma\* · **26** Mahamadyne\* · **27** High Thrust Pleroma\* · **28** High Light Pleroma\* · **29** White Tiamatstrike\* |
+| Thoth | **11** Hamaon, Megido, Mana Bonus, Resist Ice · **12** Matarunda · **13** Light Pleroma · **14** Hama\* · **15** Mahama\* · **16** Dekaja\* · **17** Patra\* · **18** Zan\* · **19** Zio\* · **20** Mahamaon\* · **21** Megidola\* · **22** Concentrate\* · **23** Makara Break\* · **24** Hamadyne\* · **25** Mahamadyne\* · **26** Mana Gain\* · **27** Makarakarn\* · **28** Trisagion\* · **29** High Light Pleroma\* |
+| Quetzalcoatl | **12** Agilao, Zanma, Fire Pleroma, Fire Block · **13** Maragion · **14** Resist Force · **15** Zan\* · **16** Mazan\* · **17** Mazanma\* · **18** Sukukaja\* · **19** Fire Breath\* · **20** Wind Breath\* · **21** Diarama\* · **22** Force Pleroma\* · **23** Recarm\* · **24** Mediarama\* · **25** Agidyne\* · **26** Zandyne\* · **27** Maragidyne\* · **28** Mazandyne\* · **29** Null Elec\* |
+| Lahmu | **16** Silt of Ruin, Purple Smoke, Bufudyne, Mudoon, Tentarafoo · **17** Mazionga · **18** Mana Surge · **19** Mamudoon\* · **20** Zionga\* · **21** Debilitate\* · **22** Dark Pleroma\* · **23** Mabufudyne\* · **24** Maziodyne\* · **25** Mudodyne\* · **26** Elec Pleroma\* · **27** Mamudodyne\* · **28** Concentrate\* · **29** Maragidyne\* |
+| Anansi | **17** What Comes After Four, Bufudyne, Makajamaon, Fire Block, Life Aid · **18** Mamudoon · **19** Mudo\* · **20** Shibaboo\* · **21** Mashibaboo\* · **22** Mudodyne\* · **23** Dekaja\* · **24** Debilitate\* · **25** Mabufudyne\* · **26** Mind Stremma\* · **27** Tetrakarn\* · **28** Mamudodyne\* · **29** High Ice Pleroma\* |
+| Onyankopon | **17** King of Tales, Donum Magici, Diamrita, Tetrakarn, Donum Gladi · **18** Mediarama · **19** Recarm\* · **20** Luster Candy\* · **21** Makarakarn\* · **22** Matarukaja\* · **23** Marakukaja\* · **24** Masukukaja\* · **25** Dekunda\* · **26** Diarahan\* · **27** Samarecarm\* · **28** High Heal Pleroma\* · **29** Hygeian Cup\* |
+| Flauros | **17** Damascus Claw, Black Dracostrike, Restore, Agidyne, Critical Aura · **18** Severing Bite · **19** Nihil Claw\* · **20** Axel Claw\* · **21** Fire Dracostrike\* · **22** Brave Blade\* · **23** Murderous Glee\* · **24** Deathbound\* · **25** Fire Pleroma\* · **26** High Slash Pleroma\* · **27** Fire Tiamatstrike\* · **28** Black Tiamatstrike\* · **29** Critical Zealot\* |
+| Ose Hallel | **20** Critical Slash, Hamadyne, Brave Blade, Murderous Glee, White Tiamatstrike, Critical Aura · **21** Deathbound\* · **22** Mahamadyne\* · **23** High Slash Pleroma\* · **24** Critical Zealot\* · **25** High Light Pleroma\* · **26** Catastrophe\* · **27** Hamabarion\* · **28** Enduring Soul\* · **29** Crimson Sword\* |
+| Flauros Hallel | **22** Damascus Claw, Trisagion, Hamadyne, Critical Aura, White Tiamatstrike, High Slash Pleroma · **23** Maragidyne\* · **24** Debilitate\* · **25** Fire Tiamatstrike\* · **26** High Fire Pleroma\* · **27** Agibarion\* · **28** High Light Pleroma\* · **29** Maragibarion\* |
+| Manitou | **22** Zandyne, Maziodyne, Mind Stremma, Mana Surge, Diarahan, Megidolaon · **23** Mazandyne\* · **24** Bufudyne\* · **25** Agidyne\* · **26** Ziodyne\* · **27** Luster Candy\* · **28** Maragidyne\* · **29** Mabufudyne\* |
+| Tzitzimitl | **25** Makajamaon, Mudobarion, Bufubarion, Impaler's Animus, Glacial Blast, Mamudobarion, Debilitate\* · **26** High Dark Pleroma\* · **27** Mabufubarion\* · **28** High Ice Pleroma\* · **29** Megidolaon\* |
+| Messiah | **30** Crucifixion, Mediarahan, Samarecarm, Megidolaon, Luster Candy, Kyrie Eleison, God's Hand, Hamabarion |
+| Satanael | **33** Megido Ark, Akashic Arts, Trisagion, High Almighty Pleroma, Megidolaon, Riot Gun, Debilitate, One-shot Kill |

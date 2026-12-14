@@ -50,6 +50,7 @@ export function skillExtras(skill) {
   if (/drained as both hp and mp/i.test(text)) { out.flags.drainHp = true; out.flags.drainMp = true; }
   if ((m = /loses (\d+)d(\d+) \+ (St|Ma) MP and you regain/i.exec(text))) out.flags.mpDrain = { count: +m[1], size: +m[2], stat: m[3] };
   if (/no hp damage/i.test(text)) out.flags.noDamage = true;
+  if (/costs all your max hp/i.test(text)) out.flags.sacrificeAll = true; // Crucifixion
   // Secondary ailments: "Secondary Poison", "Secondary Poison (2d4), medium chance" (dice for a unique skill, which
   // has no tier to take them from), "Secondary Trapped, high chance", "Burning (1d4), medium chance", "Frozen, low chance"
   const sec = /secondary (\w+)(?: \((\d+)d(\d+)\))?(?:,\s*(low|medium|high) chance)?/i.exec(text);

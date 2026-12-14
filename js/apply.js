@@ -31,7 +31,7 @@ export function supportEffect(skill) {
   if (/^concentrate$/i.test(name) || /next magic attack deals double damage/i.test(t)) e.ongoing.push('concentrate');
   if (/next physical attack gets \+3 crit range/i.test(t)) e.ongoing.push('criticalEye');
   if (/next healing skill rolls its dice twice/i.test(t)) e.ongoing.push('hygeianCup');
-  if (/^Taunt\b|the GM targets you/i.test(t) || /^taunt/i.test(name)) e.ongoing.push('taunt');
+  if (/^Taunt\b|the GM targets (you|them)/i.test(t) || /^taunt/i.test(name)) e.ongoing.push('taunt');
   if (/^Repels the next non-Almighty physical hit/.test(t)) e.ongoing.push('tetrakarn');
   if (/^Repels the next non-Almighty magic hit/.test(t)) e.ongoing.push('makarakarn');
   if ((m = /^Raises the ally's affinity/.exec(t))) e.wall = name.split(' ')[0];
