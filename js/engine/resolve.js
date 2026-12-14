@@ -57,12 +57,14 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   if (qi) {
     const asCtx = { ...ctx, element: hitAs };
     for (let i = active.length - 1; i >= 0; i--) if (active[i].pleroma) active.splice(i, 1);
-    active.push(...allMods.filter(m => m.pleroma && (!m.when || m.when(asCtx))));
+    active.push(...allMods.filter(m => m.pleroma && (m.kind !== 'switch' || switchOn(m.key) || m.autoWhen?.(asCtx)) && (!m.when || m.when(asCtx))));
   }
 
   // MP cost
   const half = active.find(m => m.halfMp);
   if (half && skill.mp) { out.mpCost = Math.ceil(skill.mp / 2); line('MP', `${half.source}: half MP, rounded up`, out.mpCost); }
+  const twice = active.find(m => m.doubleMp);
+  if (twice && out.mpCost) { out.mpCost *= 2; line('MP', `${twice.source}: double MP`, out.mpCost); }
 
   // ---------- healing ----------
   if (heal) {

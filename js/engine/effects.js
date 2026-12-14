@@ -260,6 +260,11 @@ export function innateEffects(innate) {
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field`, canCrit: true, when: ctx => what === 'magic' ? ctx.skill.kind === 'magic' : ctx.element === what });
   } else if ((m = /^While on the field, (.+?) allies step their dice up 2 on weakness hits/.exec(effect))) {
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field (${m[1]} allies)`, diceSteps: 2, when: ctx => ctx.weak });
+  } else if (/^While on the field, all allies get every Pleroma/.test(effect)) {
+    out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field (every Pleroma)`, pleroma: 0.25 });
+  } else if (/^While on the field, all MP costs and MP regain are doubled/.test(effect)) {
+    out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field (double MP cost)`, doubleMp: true });
+    out.reminder = `${name}: all MP regain is doubled too.`;
   } else if (/^While on the field, every multi-hit skill on your side steps its dice up 1/.test(effect)) {
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field`, diceSteps: 1, when: ctx => ctx.multiHit });
   } else {

@@ -343,8 +343,8 @@ Pleroma adds a share of the damage dice's highest possible roll instead of chang
 | Dodge Master | Hits on you never crit: a d20 in the attacker's crit range is a normal hit | 3 |
 | Endure | Once per fight, a hit that would drop you to 0 HP leaves you at 1 HP | 2 |
 | Enduring Soul | Once per fight, a hit that would drop you to 0 HP leaves you at full HP | 4 |
-| Counter | When a physical attack hits you, roll d20. On 16+ you hit back for 1d8 + St, which can't crit and costs no icon | 2 |
-| Retaliate | When a physical attack hits you, roll d20. On 11+ you hit back for 1d8 + St, which can't crit and costs no icon | 3 |
+| Counter | When a physical attack hits you, roll d20. On 16+ you hit back with your basic Attack, which costs no icon | 2 |
+| Retaliate | When a physical attack hits you, roll d20. On 11+ you hit back with your basic Attack, which costs no icon | 3 |
 
 **Sturdy Stance and Dodge Master** come from Metaphor: ReFantazio. Sturdy Stance is the one subtraction in the game, so it applies after everything else (weakness, crits, Charge, Resist).
 

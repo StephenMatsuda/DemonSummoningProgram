@@ -88,7 +88,7 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Catastrophic Gales, Carpet Bolting, Lighted Wheel | Andras, Naga, Throne | Your Force, Elec or Light dice step up 1 for every 2 hits allies landed earlier this round, max +2 |
 | Focused Assault | Preta, Archangel | +2 to hit and +1 crit range against the target the previous ally attacked |
 | Faithful Companion | Makami, Inugami | The next player in seat order steps their dice up 2 on weakness hits |
-| Paw-to-Paw Combat | Cait Sith, Nekomata, Neko Shogun, Ose, Flauros | Your dice step up 1 while another Paw-to-Paw combatant, demon or player character, is on the field |
+| Paw-to-Paw Combat | Cait Sith, Nekomata, Neko Shogun, Ose, Flauros, Ose Hallel, Flauros Hallel | Your dice step up 1 while another Paw-to-Paw combatant, demon or player character, is on the field |
 | Deathly Affliction | Slime | While on the field, allies get +2 to hit and +1 crit range against foes with ailments |
 | Burden of Talent | Leanan Sidhe | While on the field, anyone with an ailment takes dice 1 step bigger, and all ailment rolls get +3 |
 | Ward Off Evil | Mandrake | While on the field, allies get +5 on shake-off rolls |
@@ -121,6 +121,13 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Skyward Withdrawal | Onyankopon | When you're switched out, your buffs and debuffs move to whoever comes in |
 | Myopic Pressure | Tzitzimitl | When switched in, everyone else gets Sukunda |
 | Wisdom Unleashed | Anansi | While on the field, when an ally reveals a weakness, the whole party regains 1d8 MP |
+| Godspeed | Hermes, Robin Hood | At the end of a turn in which you dealt no damage, you gain Accuracy and Evasion +1 stage, the same as Sukukaja. A missed attack counts as no damage. The stage lasts 3 rounds and stacks with other stages up to the usual +2, so Sukukaja on yourself that turn gives +2 in total |
+| Kindly Defiance | Lucia | While on the field, when an ally resists an ailment, roll a d20: on 11+ they recover 2d6 HP |
+| Manidoowag | Manitou | While on the field, all MP costs and MP regain are doubled |
+| Smithwork | Ogun | At the start of your round, roll a d20: on 11+ one ally of your choice gets Attack +1 stage, on 5 or lower one enemy gets Attack +1 stage |
+| Adversary | Satanael | Each time you receive an ailment, you counter with 6d8 + Ma Almighty against the attacker |
+| Cannibal | Wendigo | You regain 1d6 HP each time you hit an enemy. You can't regain HP any other way |
+| Shared Divinity | Messiah | While on the field, all allies get every Pleroma |
 | Bloody Vampiric | – | Draining skills recover twice the HP and MP |
 
 ## Player character innates
@@ -138,7 +145,7 @@ These belong to the players' own characters. Players can pick them in character 
 1. **"In the active party" means "on the field".** These innates only work while their demon is the combatant out front, so fielding a demon gives the party something the character can't, which sharpens the character-or-demon gamble.
 2. **Omagatoki stays parked.** Fickle Personality, Pandemonic Feast and Virus Carrier only worked during Omagatoki in V, so they got homebrewed effects that work without it. Forager got a homebrewed effect too.
 3. **Switch-in triggers fire once per fight per demon.** Switching is free, so Trumpeter and similar demons could otherwise be cycled every turn.
-4. **Paw-to-Paw needs a partner.** It only works while a second cat (Cait Sith, Nekomata, Neko Shogun, Ose, Flauros, or the player character Mr. Black) is on the field. Since everyone fields one combatant, that partner has to come from another player, which rewards planning stocks together. White Rider and Four Horsemen are cut for now.
+4. **Paw-to-Paw needs a partner.** It only works while a second cat (Cait Sith, Nekomata, Neko Shogun, Ose, Flauros, Ose Hallel, Flauros Hallel, or the player character Mr. Black) is on the field. Since everyone fields one combatant, that partner has to come from another player, which rewards planning stocks together. White Rider and Four Horsemen are cut for now.
 5. **Ma-based crits exist, but only through innates and Omagatoki.** Ma-based skills never crit on their own. Speed Star, Scales of Dominion, Omagatoki: Critical and the conjured weapons (Cast, Summon and Conjure Dagger, Cast and Conjure Hammer on the Skills tab) are the ways they can, so the base rule stays clean.
 6. **Forager demons grow by fighting.** Tsuchigumo and Pyro Jack can pick up skills from enemies they defeat, so they're the one way to learn skills outside the level list and fusion.
 7. **Element demons are party buffers.** With skill potential parked, their Enhancer innates hand out Pleroma, which gives Erthys, Aeros, Aquans and Flaemis a reason to be fielded instead of only fused.
