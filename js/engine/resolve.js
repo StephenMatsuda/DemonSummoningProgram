@@ -138,8 +138,10 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   const critAlways = active.some(m => m.critAlways);
   // ---------- instakill range (Core Rules, Instakill) ----------
   // The skill's own chance works on a weakness hit; an innate like Crippling Blow works on every hit.
-  const killChance = convert || qi ? null : instakillChance({ ...skill, element }, extras);
-  const anyKill = own.flags.instakillAny || null;
+  const killStep = active.some(m => m.killStep); // Taboo: one level up, high stays high
+  const stepUp = c => (c && killStep ? { low: 'medium', medium: 'high', high: 'high' }[c] : c);
+  const killChance = convert || qi ? null : stepUp(instakillChance({ ...skill, element }, extras));
+  const anyKill = stepUp(own.flags.instakillAny || null);
   const killLu = target.lu != null && attacker.stats.Lu > target.lu ? Math.floor((attacker.stats.Lu - target.lu) / 3) : 0;
   const killFromOf = chance => (chance ? Math.max(2, 20 - KILL_WIDTH[chance] - killLu) : null);
   const killFrom = killFromOf(killChance), anyKillFrom = killFromOf(anyKill);
@@ -210,9 +212,10 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     const critWhy = critParts.length ? ` (${critParts.map(p => `${p.label} +${p.value}`).join(', ')})` : '';
     if (canCrit) {
       const n = critRollCount(baseRolls, ctx.weak, critRollsMod, zealot, active);
-      const nWeak = ctx.weak ? null : critRollCount(baseRolls + 1, true, critRollsMod, zealot, active);
+      const notOnWeak = !stStrike && active.some(m => m.notOnWeak); // Xibalba Calling
+      const nWeak = ctx.weak || notOnWeak ? null : critRollCount(baseRolls + 1, true, critRollsMod, zealot, active);
       const zealotDice = diceText(diceCrit) !== diceText(diceNormal) ? ` ${diceText(diceCrit)}` : '';
-      ref.push(`Crit on ${range}${critWhy}: ${critAlways ? 'this skill always crits. A crit' : 'the hit always lands and'} rolls its damage dice${zealotDice} ${times(n)}${nWeak ? ` (${times(nWeak)} on a weakness)` : ''}.`);
+      ref.push(`Crit on ${range}${critWhy}: ${critAlways ? 'this skill always crits. A crit' : 'the hit always lands and'} rolls its damage dice${zealotDice} ${times(n)}${nWeak ? ` (${times(nWeak)} on a weakness)` : ''}${notOnWeak ? ' (not on a weakness)' : ''}.`);
     } else ref.push("This skill can't crit.");
     // Instakill: its own range on the same d20
     const killRange = from => (from === 20 ? 'a natural 20' : `a d20 of ${from}–20`);

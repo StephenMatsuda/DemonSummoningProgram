@@ -123,11 +123,13 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | Wisdom Unleashed | Anansi | While on the field, when an ally reveals a weakness, the whole party regains 1d8 MP |
 | Godspeed | Hermes, Robin Hood | At the end of a turn in which you dealt no damage, you gain Accuracy and Evasion +1 stage, the same as Sukukaja. A missed attack counts as no damage. The stage lasts 3 rounds and stacks with other stages up to the usual +2, so Sukukaja on yourself that turn gives +2 in total |
 | Kindly Defiance | Lucia | While on the field, when an ally resists an ailment, roll a d20: on 11+ they recover 2d6 HP |
-| Manidoowag | Manitou | While on the field, all MP costs and MP regain are doubled |
+| Manidoowag | Manitou | While on the field, all MP costs and MP regain are doubled, for both sides |
 | Smithwork | Ogun | At the start of your round, roll a d20: on 11+ one ally of your choice gets Attack +1 stage, on 5 or lower one enemy gets Attack +1 stage |
 | Adversary | Satanael | Each time you receive an ailment, you counter with 6d8 + Ma Almighty against the attacker |
 | Cannibal | Wendigo | You regain 1d6 HP each time you hit an enemy. You can't regain HP any other way |
 | Shared Divinity | Messiah | While on the field, all allies get every Pleroma |
+| Xibalba Calling | Camazotz | Your skills with Instakill can crit on hits that aren't weakness hits |
+| Taboo | Loa | While on the field, both sides get +3 on ailment rolls, Instakill chance goes up one level, and shake-off rolls get −5 |
 | Bloody Vampiric | – | Draining skills recover twice the HP and MP |
 
 ## Player character innates

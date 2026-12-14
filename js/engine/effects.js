@@ -222,6 +222,8 @@ export function innateEffects(innate) {
   }
   if (/^(Its|Your) attacks, magic included, can crit against foes with lower Ag/.test(effect)) { out.mods.push({ source: name, kind: 'switch', label: 'Target has lower Ag', canCrit: true, autoWhen: ctx => ctx.target.ag != null && ctx.target.ag < ctx.attacker.stats.Ag }); return out; }
   if (/^(Its|Your) attacks always crit against a target that is Asleep or has Mirage/.test(effect)) { out.mods.push({ source: name, label: 'Always crits on a sleeping or Mirage target', critAlways: true, canCrit: true, when: ctx => ctx.target.ailments.includes('Sleep') || ctx.target.ailments.includes('Mirage') }); return out; }
+  // Xibalba Calling: Instakill skills can crit when the hit isn't on a weakness (there Instakill applies instead)
+  if (/^Your skills with Instakill can crit on hits that aren't weakness hits/.test(effect)) { out.mods.push({ source: name, canCrit: true, notOnWeak: true, when: ctx => !ctx.weak && !!instakillChance({ ...ctx.skill, element: ctx.element }, skillExtras(ctx.skill)) }); return out; }
   // Crippling Blow: the Instakill rule on every hit, weakness or not
   if ((m = /^(?:Its|Your) attacks have Instakill, (low|medium|high) chance, and it works on every hit/.exec(effect))) { out.flags.instakillAny = m[1].toLowerCase(); return out; }
   if (/^Draining skills recover twice the HP and MP/i.test(effect)) { out.flags.drainTwice = true; return out; } // Bloody Vampiric
@@ -260,6 +262,9 @@ export function innateEffects(innate) {
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field`, canCrit: true, when: ctx => what === 'magic' ? ctx.skill.kind === 'magic' : ctx.element === what });
   } else if ((m = /^While on the field, (.+?) allies step their dice up 2 on weakness hits/.exec(effect))) {
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field (${m[1]} allies)`, diceSteps: 2, when: ctx => ctx.weak });
+  } else if (/^While on the field, both sides get \+3 on ailment rolls, Instakill chance goes up one level/.test(effect)) {
+    out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field`, ailmentBonus: 3, killStep: 1 });
+    out.reminder = `${name}: enemies get the same bonuses, and every shake-off roll gets −5.`;
   } else if (/^While on the field, all allies get every Pleroma/.test(effect)) {
     out.fieldMods.push({ source: name, kind: 'switch', label: `${name} on the field (every Pleroma)`, pleroma: 0.25 });
   } else if (/^While on the field, all MP costs and MP regain are doubled/.test(effect)) {
