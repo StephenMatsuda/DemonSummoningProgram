@@ -8,7 +8,7 @@
 
 import { mount, esc, dialog, toast } from './dom.js';
 import { addCustomSkill, CUSTOM_KINDS, CUSTOM_SHAPES, shapeIsSized, customShapeText } from '../rules/parse.js';
-import { PHYS, AILMENTS, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from '../rules/constants.js';
+import { STATS, PHYS, AILMENTS, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from '../rules/constants.js';
 import { summarize } from '../summary.js';
 import { skillExtras } from '../engine/effects.js';
 import { reachOf } from '../engine/reach.js';
@@ -51,7 +51,7 @@ const ODDS = {
 
 const blankSlot = () => ({ k: '' });
 const blank = () => ({
-  name: '', forWho: '', kind: 'attack', type: 'Slash', stat: 'St', target: '1 foe',
+  name: '', forWho: '', kind: 'attack', type: 'Slash', stat: 'St', rolls: 'physical', target: '1 foe',
   shapeType: 'Melee', shapeSize: '2', shapeRandom: false, shapeTouched: false,
   dCount: '2', dSize: '8', perHit: false, dice: '', hits: '1', mp: '',
   extras: [blankSlot(), blankSlot(), blankSlot()], chances: [blankSlot(), blankSlot()], extra: '', extraManual: false, effect: '',
@@ -62,8 +62,8 @@ function defaultShape(f) {
   const t = f.target;
   if (f.kind === 'other') return /ally|self/i.test(t) || f.type !== 'Ailment' ? { shapeType: 'Support, ignores the map' } : { shapeType: 'Ranged' };
   if (/all foes/i.test(t)) return { shapeType: 'All foes' };
-  if (/random/i.test(t)) return { shapeType: PHYS.includes(f.type) && f.stat === 'St' ? 'Radius' : 'Circle', shapeSize: '2', shapeRandom: true };
-  return { shapeType: PHYS.includes(f.type) && f.stat === 'St' ? 'Melee' : 'Ranged' };
+  if (/random/i.test(t)) return { shapeType: PHYS.includes(f.type) && f.rolls === 'physical' ? 'Radius' : 'Circle', shapeSize: '2', shapeRandom: true };
+  return { shapeType: PHYS.includes(f.type) && f.rolls === 'physical' ? 'Melee' : 'Ranged' };
 }
 
 const buildDice = f => `${parseInt(f.dCount, 10) || 1}d${parseInt(f.dSize, 10) || 8}${f.perHit ? ' per hit' : ''} + ${f.stat}`;
@@ -98,7 +98,7 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
   const recognised = s => {
     const x = skillExtras(s), out = [];
     out.push(...x.mods.map(m => m.label));
-    const names = { pierce: 'Pierce', stStrike: 'Uses St', drainHp: 'Heals you', drainMp: 'Drains MP', noDamage: 'No HP damage', deathRoll: 'Death roll', implant: 'Weakness implant' };
+    const names = { pierce: 'Pierce', stStrike: 'Rolls like a physical hit', drainHp: 'Heals you', drainMp: 'Drains MP', noDamage: 'No HP damage', deathRoll: 'Death roll', implant: 'Weakness implant' };
     for (const [k, v] of Object.entries(x.flags)) { if (!v) continue; out.push(k === 'instakill' ? `Instakill (${v} chance)` : k === 'reads' ? `Reveals ${v === 'chart' ? 'the whole chart' : 'weaknesses'}` : names[k] || k); }
     out.push(...x.secondary.map(c => `${c.ailment || 'Random ailment'} on the target`));
     out.push(...x.notes);
@@ -134,7 +134,7 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
       who: sel(at('who'), [['the target', 'on the target'], ['all foes', 'on all foes']], s.who),
       buff: sel(at('buff'), ['Charge', 'Concentrate'], s.buff),
       dice: `${input('count', 46, 'N')} d ${input('size', 46, 'size')}`,
-      stat: sel(at('stat'), ['St', 'Ma'], s.stat),
+      stat: sel(at('stat'), STATS, s.stat),
       reads: sel(at('reads'), ['weaknesses', 'whole affinity chart'], s.reads),
     }[f])).join(' ');
     return `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${sel(at('k'), [['', '— none —'], ...Object.entries(cat).map(([k, v]) => [k, v.label])], s.k)} ${fields}</div>`;
@@ -167,7 +167,8 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
           <div class="row" style="gap:6px;align-items:end;flex-wrap:wrap">
             <label class="small">Dice <input class="field tiny" data-in="field" data-k="dCount" value="${esc(form.dCount)}" inputmode="numeric"></label>
             <label class="small">Sides <input class="field tiny" data-in="field" data-k="dSize" value="${esc(form.dSize)}" inputmode="numeric"></label>
-            <label class="small">Adds ${fsel('stat', ['St', 'Ma'], form.stat)}</label>
+            <label class="small">Adds ${fsel('stat', STATS, form.stat)}</label>
+            <label class="small">Rolls like ${fsel('rolls', [['physical', 'Physical (can crit)'], ['magic', 'Magic']], form.rolls)}</label>
             <label class="small"><input type="checkbox" data-in="field" data-k="perHit" ${form.perHit ? 'checked' : ''}> per hit</label>
           </div>
           <div id="dmg-line" class="small dim">${dmgLine()}</div>
@@ -188,7 +189,7 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
       </div></div>`, actions, { keepScroll: true });
   };
 
-  const dmgLine = () => `Damage: ${esc(buildDice(form))}${form.stat === 'St' && !PHYS.includes(form.type) ? ' (an element hit with St, like the strikes)' : form.stat === 'Ma' && PHYS.includes(form.type) ? ' (a physical type cast as magic)' : ''}`;
+  const dmgLine = () => `Damage: ${esc(buildDice(form))}${form.rolls === 'physical' && !PHYS.includes(form.type) ? ' (an element rolled like a physical hit, like the strikes)' : form.rolls === 'magic' && PHYS.includes(form.type) ? ' (a physical type cast as magic)' : ''}`;
   const extraNote = () => form.extraManual
     ? 'Edited by hand, so the picks no longer rewrite it. <button class="btn mini" data-act="rebuild">Write it from the picks again</button>'
     : 'Written from the picks. Type in it to take over; the app reads whatever it says here.';
@@ -208,12 +209,12 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
       form[key] = el.type === 'checkbox' ? el.checked : el.value;
       if (key === 'kind') {
         form.type = CUSTOM_KINDS[form.kind].types[0];
-        if (form.kind === 'attack') { form.type = 'Slash'; form.stat = 'St'; }
+        if (form.kind === 'attack') { form.type = 'Slash'; form.stat = 'St'; form.rolls = 'physical'; }
       }
-      if (key === 'type' && isAttack()) form.stat = PHYS.includes(form.type) ? 'St' : 'Ma';
+      if (key === 'type' && isAttack()) { form.stat = PHYS.includes(form.type) ? 'St' : 'Ma'; form.rolls = PHYS.includes(form.type) ? 'physical' : 'magic'; }
       if (key === 'shapeType') form.shapeTouched = true;
-      if (['kind', 'type', 'target', 'stat'].includes(key) && !form.shapeTouched) Object.assign(form, defaultShape(form));
-      if (['kind', 'type', 'target', 'shapeType', 'stat'].includes(key)) { render(); return; }
+      if (['kind', 'type', 'target', 'rolls'].includes(key) && !form.shapeTouched) Object.assign(form, defaultShape(form));
+      if (['kind', 'type', 'target', 'shapeType', 'stat', 'rolls'].includes(key)) { render(); return; }
       refresh();
     },
     slot: el => {
@@ -257,6 +258,7 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
       form = { ...blank(), ...d, shapeTouched: true };
       // Skills saved before the maker had these: fill the gaps
       if (d.kind === 'physical' || d.kind === 'magic') { form.kind = 'attack'; form.stat = d.kind === 'physical' ? 'St' : 'Ma'; }
+      if (!d.rolls) form.rolls = form.stat === 'St' ? 'physical' : 'magic'; // saved before "Rolls like" existed
       const m = /^(\d+)d(\d+)( per hit)?/.exec(d.dice || '');
       if (m) { form.dCount = m[1]; form.dSize = m[2]; form.perHit = !!m[3]; }
       form.extras = (d.extras?.length ? d.extras : form.extras).map(x => ({ ...x }));

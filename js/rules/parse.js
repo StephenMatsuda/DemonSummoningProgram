@@ -114,7 +114,7 @@ function parseTier(cell) {
 /** "1d8 + St", "1d4 per hit + St", "2d8 + Ma" */
 export function parseDamage(text) {
   if (!text) return null;
-  const m = /(\d+)d(\d+)(\s*per hit)?(?:\s*\+\s*(St|Ma))?/.exec(text);
+  const m = /(\d+)d(\d+)(\s*per hit)?(?:\s*\+\s*(St|Vi|Ma|Ag|Lu))?/.exec(text);
   if (!m) return null;
   return { count: +m[1], size: +m[2], perHit: !!m[3], stat: m[4] || null, text };
 }
@@ -786,14 +786,17 @@ export function addCustomSkill(data, def) {
   const mp = /^\d+$/.test(clean(def.mp)) ? clean(def.mp) : '0';
   const target = clean(def.target) || '1 foe';
   let heading, table;
-  const stat = legacy || (def.stat === 'St' ? 'St' : def.stat === 'Ma' ? 'Ma' : PHYS.includes(type) ? 'St' : 'Ma');
+  // The stat added to the damage can be any of the five. "Rolls like" is separate: physical skills can crit and use
+  // Charge, magic ones use Concentrate. Older saves had only St (physical) or Ma (magic).
+  const stat = legacy || (STATS.includes(def.stat) ? def.stat : PHYS.includes(type) ? 'St' : 'Ma');
+  const rolls = def.rolls === 'physical' || def.rolls === 'magic' ? def.rolls : stat === 'St' ? 'physical' : 'magic';
   if (kindKey === 'other') {
     heading = 'Almighty, ailment and support';
     table = `| Skill | Kind | Target | Effect | MP | Tier |\n| --- | --- | --- | --- | --- | --- |\n| ${tag} | ${type} | ${target} | ${clean(def.effect) || '–'} | ${mp} | unique |`;
   } else {
-    // St on a physical type is a physical skill; Ma on a physical type is that type cast as magic; every other element is
-    // magic, and St on those is the "uses St instead of Ma" kind (the strikes)
-    const physical = PHYS.includes(type) && stat === 'St';
+    // A physical type that rolls like physical is a physical skill; rolling like magic it is that type cast as magic; every
+    // other element is magic, and rolling like physical on those is the strikes' kind (can crit, uses Charge)
+    const physical = PHYS.includes(type) && rolls === 'physical';
     heading = physical ? 'Physical' : 'Magic';
     const cell = PHYS.includes(type) && !physical ? `${type} (magic)` : type;
     table = `| Skill | ${physical ? 'Type' : 'Element'} | Target | Damage | Hits | MP | Extra | Tier |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| ${tag} | ${cell} | ${target} | ${clean(def.dice) || '–'} | ${clean(def.hits) || '1'} | ${mp} | ${clean(def.extra) || '–'} | unique |`;
@@ -805,7 +808,7 @@ export function addCustomSkill(data, def) {
   const skill = data.skills.get(name.toLowerCase());
   if (!skill) return { error: "The app couldn't read that skill." };
   skill.custom = true;
-  if (kindKey === 'attack' && !PHYS.includes(type) && stat === 'St') skill.stStrike = true;
+  if (kindKey === 'attack' && !PHYS.includes(type) && rolls === 'physical') skill.stStrike = true;
   const shape = customShapeText(def);
   if (data.shapes) { if (shape) data.shapes.set(name.toLowerCase(), shape); else data.shapes.delete(name.toLowerCase()); }
   return { skill };

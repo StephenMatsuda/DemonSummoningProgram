@@ -48,7 +48,7 @@ export function skillExtras(skill) {
   if (/removes the targets' buffs/i.test(text)) out.notes.push("Removes the targets' buffs");
   if (/heal that much hp/i.test(text)) out.flags.drainHp = true;
   if (/drained as both hp and mp/i.test(text)) { out.flags.drainHp = true; out.flags.drainMp = true; }
-  if ((m = /loses (\d+)d(\d+) \+ (St|Ma) MP and you regain/i.exec(text))) out.flags.mpDrain = { count: +m[1], size: +m[2], stat: m[3] };
+  if ((m = /loses (\d+)d(\d+) \+ (St|Vi|Ma|Ag|Lu) MP and you regain/i.exec(text))) out.flags.mpDrain = { count: +m[1], size: +m[2], stat: m[3] };
   if (/no hp damage/i.test(text)) out.flags.noDamage = true;
   if (/costs all your max hp/i.test(text)) out.flags.sacrificeAll = true; // Crucifixion
   // Secondary ailments: "Secondary Poison", "Secondary Poison (2d4), medium chance" (dice for a unique skill, which

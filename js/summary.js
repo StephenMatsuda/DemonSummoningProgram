@@ -58,7 +58,8 @@ export function summarize(s, data = null) {
     const tgt = targetPhrase(s, data);
     if (range && range !== '1') parts.push(`${range} ${power.toLowerCase()} ${el} hits${tgt.startsWith('random foes') ? `, each on a ${tgt.replace(/^random foes/, 'random foe')}` : ` on ${tgt}`}.`);
     else parts.push(`${power} ${el} damage to ${tgt}.`);
-    if (x.flags.stStrike && !PHYS.includes(s.element)) parts.push('Uses St, so it can crit.');
+    if (s.damage.stat && !['St', 'Ma'].includes(s.damage.stat)) parts.push(`Adds ${s.damage.stat} to the damage${x.flags.stStrike || s.kind === 'physical' ? ', and it can crit' : ''}.`);
+    else if (x.flags.stStrike && !PHYS.includes(s.element)) parts.push('Uses St, so it can crit.');
   } else if (x.flags.dedicated || x.flags.dedicatedRandom || x.flags.dedicatedBoth) {
     const ails = x.flags.dedicatedBoth || (x.flags.dedicatedRandom ? ['Sleep, Confusion or Charm (d6)'] : [x.flags.dedicated]);
     const chance = /high chance/i.test(s.extra || '') || s.inflicts === 'Burning' ? 'High' : 'Medium';

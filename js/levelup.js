@@ -262,7 +262,7 @@ function passiveUseful(c, s, owned) {
   return true;
 }
 
-const damageStat = s => (/\bSt\b/.test(s.damageText || s.damage?.text || '') || s.stStrike ? 'St' : 'Ma');
+const damageStat = s => s.damage?.stat || (/\bSt\b/.test(s.damageText || s.damage?.text || '') || s.stStrike ? 'St' : 'Ma');
 const multiHit = s => !s.hits?.fixed || s.hits.fixed > 1;
 const isImplant = s => /kinesis$/.test(s.name);
 const implantElements = s => {

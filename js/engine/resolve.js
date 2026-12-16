@@ -173,7 +173,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   const zealot = active.find(m => m.zealot);
   const critRollsMod = active.find(m => m.critRolls);
   const hitsInfo = skill.hits || { fixed: 1 };
-  const statName = stStrike ? 'St' : 'Ma';
+  const statName = skill.damage?.stat || (stStrike ? 'St' : 'Ma'); // a unique skill can add any stat
   const statValue = attacker.stats[statName];
 
   // Extra rolls that don't depend on the hit roll
