@@ -61,18 +61,24 @@ export function summarize(s, data = null) {
     if (s.damage.stat && !['St', 'Ma'].includes(s.damage.stat)) parts.push(`Adds ${s.damage.stat} to the damage${x.flags.stStrike || s.kind === 'physical' ? ', and it can crit' : ''}.`);
     else if (x.flags.stStrike && !PHYS.includes(s.element)) parts.push('Uses St, so it can crit.');
   } else if (x.flags.dedicated || x.flags.dedicatedRandom || x.flags.dedicatedBoth) {
-    const ails = x.flags.dedicatedBoth || (x.flags.dedicatedRandom ? ['Sleep, Confusion or Charm (d6)'] : [x.flags.dedicated]);
-    const chance = /high chance/i.test(s.extra || '') || s.inflicts === 'Burning' ? 'High' : 'Medium';
+    const uniq = x.flags.dedicatedRandom ? [...new Set(x.flags.dedicatedRandom)] : [];
+    const ails = x.flags.dedicatedBoth || (x.flags.dedicatedRandom ? [`${uniq.slice(0, -1).join(', ')}${uniq.length > 1 ? ' or ' : ''}${uniq[uniq.length - 1]} (d${x.flags.dedicatedRandom.length})`] : [x.flags.dedicated]);
+    const said = /(low|medium|high) chance/i.exec(`${s.extra || ''} ${s.effect || ''}`);
+    const chance = said ? said[1][0].toUpperCase() + said[1].slice(1).toLowerCase() : /high chance/i.test(s.extra || '') || s.inflicts === 'Burning' ? 'High' : 'Medium';
     parts.push(`${chance} chance to inflict ${ails.map(a => (AILMENT_NOUN[a] || a).toLowerCase()).join(' and ')} on ${targetPhrase(s, data)}.`);
+    const dd = x.flags.dedicatedDice;
     if (s.inflicts === 'Burning') parts.push('Burns for 2d4 a round.');
     if (s.inflicts === 'Poison') parts.push('Poisons for d6s a round.');
+    if (dd && x.flags.dedicated === 'Burning') parts.push(`Burns for ${dd.count}d${dd.size} a round.`);
+    if (dd && x.flags.dedicated === 'Poison') parts.push(`Poisons for ${dd.count}d${dd.size} a round.`);
   } else if (x.flags.mpDrain) {
     return `Drains ${x.flags.mpDrain.count}d${x.flags.mpDrain.size} + ${x.flags.mpDrain.stat} MP from one foe and gives it to you. Rolls to hit.`;
   } else if (s.heal) {
     const cure = /cure/i.test(s.effect || '') ? ' and cures its ailments' : '';
     if (x.flags.sacrificeAll) return 'Heals every ally on the field to full HP and cures ailments and debuffs. You drop to 0 HP and your character switches in.';
-    if (s.heal.full) return `Heals ${targetPhrase(s) === 'all allies' || /every ally/i.test(s.effect) ? 'every ally on the field' : 'one ally'} to full HP${cure}.`;
-    return `Heals ${/every ally/i.test(s.effect) ? 'every ally on the field' : 'one ally'} for ${s.heal.count}d${s.heal.size} + Ma${cure}.`;
+    const whom = /every ally/i.test(s.effect) ? 'every ally on the field' : /^heal yourself/i.test(s.effect) ? 'you' : 'one ally';
+    if (s.heal.full) return `Heals ${targetPhrase(s) === 'all allies' || /every ally/i.test(s.effect) ? 'every ally on the field' : whom} to full HP${cure}.`;
+    return `Heals ${whom} for ${s.heal.count}d${s.heal.size} + ${s.heal.stat || 'Ma'}${cure}.`;
   } else if (x.flags.implant) {
     const imp = x.flags.implant;
     if (imp.pick) return "Makes one foe Weak to an element you pick, for every hit of it until the end of the current round. Not Null, Repel or Drain.";
@@ -80,11 +86,18 @@ export function summarize(s, data = null) {
     const who = imp.area ? 'every foe in a circle 3' : 'one foe';
     return `Makes ${who} Weak to ${els}${imp.random ? ' (rolled on the d20, sacrifice HP to push it)' : ''} for the next hit of it. Not Null, Repel or Drain.`;
   } else {
-    const stage = /^(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/.exec(s.effect || '');
-    if (stage) {
-      const what = stage[1] === 'All three' ? 'attack, defense and accuracy/evasion' : stage[1].toLowerCase();
+    if (/^(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/.test(s.effect || '')) {
       const whose = /all foes/i.test(s.target) ? "every foe's" : /all allies/i.test(s.target) ? "every ally's" : /foe/i.test(s.target) ? "one foe's" : /self/i.test(s.target) ? 'your' : "one ally's";
-      return `${stage[2] === '+' ? 'Raises' : 'Lowers'} ${whose} ${what} by ${stage[3]} stage${stage[3] > 1 ? 's' : ''}.`;
+      // A unique skill can change several stats: "Raises one ally's attack by 1 stage and lowers one ally's defense by 1 stage."
+      const groups = [];
+      for (const c of (s.effect || '').matchAll(/\b(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/g)) {
+        const verb = c[2] === '+' ? 'raises' : 'lowers';
+        const item = `${c[1] === 'All three' ? 'attack, defense and accuracy/evasion' : c[1].toLowerCase()} by ${c[3]} stage${c[3] > 1 ? 's' : ''}`;
+        const last = groups[groups.length - 1];
+        if (last && last.verb === verb) last.items.push(item); else groups.push({ verb, items: [item] });
+      }
+      const all = groups.map(g => `${g.verb} ${whose} ${g.items.join(' and ')}`).join(' and ');
+      return `${all[0].toUpperCase()}${all.slice(1)}.`;
     }
     return asStatement(firstSentences(ownEffect(s) || s.extra || '', 2), s) || 'No description.';
   }

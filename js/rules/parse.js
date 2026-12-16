@@ -186,7 +186,7 @@ function finishSkill(s) {
   const target = s.target || '';
   s.allFoes = /all foes/i.test(target);
   s.random = /random foe/i.test(target);
-  if (!s.damage && s.effect) {
+  if (!s.damage && s.effect && !/^heal\b/i.test(s.effect)) {
     const d = parseDamage(s.effect);
     if (d && (/damage|^\d+d\d+/i.test(s.effect) || (s.kind === 'magic' && d.stat))) s.damage = d;
   }

@@ -68,6 +68,23 @@ export function skillExtras(skill) {
   if (skill.inflicts) out.flags.dedicated = skill.inflicts;
   if (/rolls d6 for the ailment: 1–2 sleep, 3–4 confusion, 5–6 charm/i.test(text)) out.flags.dedicatedRandom = ['Sleep', 'Sleep', 'Confusion', 'Confusion', 'Charm', 'Charm'];
   if (/tries sleep and mirage/i.test(text)) out.flags.dedicatedBoth = ['Sleep', 'Mirage'];
+  // A unique ailment skill from the skill maker: one named ailment ("Inflicts Poison (1d6), medium chance"), several tried
+  // separately ("Tries Sleep, Mirage and Seal, each rolled separately") or one picked at random from a list of any length
+  // ("Each target rolls d4 for which ailment: 1 Sleep · 2 Confusion · 3 Charm · 4 Mud"). The chance word is read later.
+  if (!skill.inflicts && !out.flags.dedicatedRandom && !out.flags.dedicatedBoth) {
+    const names = [...AILMENTS, ...HIDDEN_AILMENTS].join('|');
+    if ((m = new RegExp(`\\binflicts (${names})(?: \\((\\d+)d(\\d+)\\))?, (?:low|medium|high) chance`, 'i').exec(text))) {
+      out.flags.dedicated = ailmentName(m[1]);
+      out.secondary = out.secondary.filter(y => y.ailment !== out.flags.dedicated); // "Burning (2d4), low chance" is the skill itself
+      if (m[2]) out.flags.dedicatedDice = { count: +m[2], size: +m[3] };
+    } else if ((m = /\btries ([A-Za-z, ]+?),? each rolled separately/i.exec(text))) {
+      const list = m[1].split(/,\s*|\s+and\s+/).map(ailmentName).filter(Boolean);
+      if (list.length) out.flags.dedicatedBoth = list;
+    } else if ((m = /rolls d\d+ for which ailment:/i.exec(text))) {
+      const table = [...text.slice(m.index).matchAll(new RegExp(`(\\d+)\\s+(${names})\\b`, 'g'))].map(x => x[2]);
+      if (table.length) out.flags.dedicatedRandom = table;
+    }
+  }
   // Weakness implants (Skills tab): "Random weakness, rolled on the d20: Fire, Ice, Elec or Force", "Weakness to Fire"
   if ((m = /random weakness, rolled on the d20: ([^.|]+)/i.exec(text))) out.flags.implant = { elements: m[1].split(/,\s*|\s+or\s+/).map(canon).filter(Boolean), random: true };
   else if (/weakness to an element you pick/i.test(text)) out.flags.implant = { elements: [...PHYS, 'Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark'], pick: true };

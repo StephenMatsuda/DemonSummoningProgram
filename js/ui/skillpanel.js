@@ -72,8 +72,14 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const attacker = attackerOf(c, data);
   const own = innateEffects(innateOf(c, data));
   const isPassive = skill.kind === 'passive';
-  const support = !skill.damage && !skill.heal && ['support', 'recovery'].includes(skill.kind) && !/^Almighty\./.test(skill.effect || '');
-  const offensive = !!skill.damage || skill.kind === 'ailment' || /loses \d+d\d+ \+ Ma MP/.test(skill.effect || '') || /killed on a d20/.test(skill.extra || '');
+  // A unique skill can carry an ailment roll whatever its kind says (the skill maker's ailment picks)
+  const xAil = skillExtras(skill).flags;
+  const ailRolls = !!(xAil.dedicated || xAil.dedicatedRandom || xAil.dedicatedBoth);
+  // A unique skill is read by what its text does, whatever kind it was filed under (an "Ailment" skill that lowers a stat)
+  const sp = skill.custom ? supportEffect(skill) : null;
+  const hasParts = !!sp && (Object.keys(sp.buffs).length > 0 || sp.clearBuffs || sp.clearDebuffs || sp.ongoing.length > 0 || sp.cure || sp.revive || sp.fullHeal || sp.wall);
+  const support = !skill.damage && !skill.heal && !ailRolls && (['support', 'recovery'].includes(skill.kind) || hasParts) && !/^Almighty\./.test(skill.effect || '');
+  const offensive = !!skill.damage || (skill.kind === 'ailment' && !support) || ailRolls || /loses \d+d\d+ \+ Ma MP/.test(skill.effect || '') || /killed on a d20/.test(skill.extra || '');
   const heals = !!skill.heal;
   const effect = support ? supportEffect(skill) : null;
   const fieldMods = allFieldMods(data);
@@ -166,7 +172,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
 
   // Dice stay at the table: Use only spends the MP and applies what needs no dice. The app rolls only if asked.
   const xf = skillExtras(skill).flags;
-  const hasDice = !!skill.damage || (skill.heal && !skill.heal.full) || skill.kind === 'ailment' || !!imp?.random || !!xf.mpDrain || !!xf.deathRoll;
+  const hasDice = !!skill.damage || (skill.heal && !skill.heal.full) || (skill.kind === 'ailment' && !support) || ailRolls || !!imp?.random || !!xf.mpDrain || !!xf.deathRoll;
   const ok = enough && !c.down ? '' : 'disabled';
   const healEntry = state.result?.healEntry ? `
     <div class="row heal-entry"><label class="note grow">Healed for (dice + Ma)<input class="field small" type="number" inputmode="numeric" data-healed placeholder="?"></label>
@@ -263,7 +269,6 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
     if (!roll && skill.heal && !skill.heal.full) {
       if (state.ally === 'other') res.notes.push('Tell them how much you healed.');
       else healEntry = targets.map(p => p.id);
-      if (effect?.cure) for (const p of targets) applied.push(...applySupport(p, { buffs: {}, ongoing: [], cure: true }, data));
     }
     if (res.heal) {
       for (const p of targets) {
@@ -272,13 +277,22 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
         else { const before = p.hp; changeHp(p, res.heal.total, data); applied.push(`${p.name}: HP ${before} → ${p.hp}`); }
       }
       if (state.ally === 'other') applied.push(`Tell them: heal ${res.heal.full ? 'to full HP' : res.heal.total}.`);
-      if (effect?.cure) for (const p of targets) applied.push(...applySupport(p, { buffs: {}, ongoing: [], cure: true }, data));
+    }
+    // A healing skill can do more than heal: cure ailments, raise stats, set up the next attack (Diamrita, or a unique skill
+    // from the skill maker). The heal itself is done above, so it isn't repeated.
+    if (heals && !xf.sacrificeAll) {
+      const more = { ...supportEffect(skill), fullHeal: false };
+      if (more.cure || more.revive || more.clearDebuffs || more.clearBuffs || more.wall || more.ongoing.length || Object.keys(more.buffs).length) {
+        for (const p of (more.self ? [c] : targets)) applied.push(...applySupport(p, more, data));
+      }
     }
     if (support && effect) {
-      const who = effect.self ? [c] : targets;
-      for (const p of who) applied.push(...applySupport(p, effect, data));
-      if (state.ally === 'other' && !effect.self) applied.push('Tell the other player what it does; their phone tracks it.');
-      if (effect.foe) applied.push('Lands on the foe side: the GM tracks it.');
+      if (effect.foe) applied.push('Lands on the foe side: the GM tracks it.'); // a debuff on a foe is not put on our own combatant
+      else {
+        const who = effect.self ? [c] : targets;
+        for (const p of who) applied.push(...applySupport(p, effect, data));
+        if (state.ally === 'other' && !effect.self) applied.push('Tell the other player what it does; their phone tracks it.');
+      }
     }
     // Crucifixion: the user drops to 0 HP; a demon's own character switches in and gets the same heal and cleanse.
     if (xf.sacrificeAll) {

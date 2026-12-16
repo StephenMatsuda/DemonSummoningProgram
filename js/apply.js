@@ -17,27 +17,31 @@ export function supportEffect(skill) {
   const target = (skill.target || '').toLowerCase();
   e.self = /^self$/.test(target);
   e.allAllies = /all allies/.test(target);
-  e.foe = /foe/.test(target) || /^remove all buffs/i.test(t);
+  e.foe = /foe/.test(target) || /\bremove all buffs/i.test(t);
   let m;
   const stage = (kind, v) => { e.buffs[kind] = (e.buffs[kind] || 0) + v; };
-  if ((m = /^(Attack|Defense) ([+−-])(\d) stage/.exec(t))) stage(m[1], (m[2] === '+' ? 1 : -1) * +m[3]);
-  if ((m = /Accuracy and Evasion ([+−-])(\d) stage/.exec(t))) stage('Accuracy', (m[1] === '+' ? 1 : -1) * +m[2]);
-  if ((m = /^All three ([+−-])(\d) stage/.exec(t))) ['Attack', 'Defense', 'Accuracy'].forEach(k => stage(k, (m[1] === '+' ? 1 : -1) * +m[2]));
+  // Every stage clause counts, so a unique skill can write "Attack +1 stage. Defense −1 stage"
+  for (const c of t.matchAll(/\b(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/gi)) {
+    const v = (c[2] === '+' ? 1 : -1) * +c[3], w = c[1].toLowerCase();
+    if (w === 'all three') ['Attack', 'Defense', 'Accuracy'].forEach(k => stage(k, v));
+    else stage(w === 'accuracy and evasion' ? 'Accuracy' : w === 'attack' ? 'Attack' : 'Defense', v);
+  }
   if ((m = /Accuracy and Evasion go up (\d) stage/.exec(t))) stage('Accuracy', +m[1]);
   if ((m = /Defense goes up (\d) stage/.exec(t))) stage('Defense', +m[1]);
-  if (/^Remove all debuffs/i.test(t)) e.clearDebuffs = true;
-  if (/^Remove all buffs/i.test(t)) e.clearBuffs = true;
+  if (/\bRemove all debuffs/i.test(t)) e.clearDebuffs = true;
+  if (/\bRemove all buffs/i.test(t)) e.clearBuffs = true;
   if (/^charge$/i.test(name) || /next physical attack deals double damage/i.test(t)) e.ongoing.push('charge');
   if (/^concentrate$/i.test(name) || /next magic attack deals double damage/i.test(t)) e.ongoing.push('concentrate');
   if (/next physical attack gets \+3 crit range/i.test(t)) e.ongoing.push('criticalEye');
   if (/next healing skill rolls its dice twice/i.test(t)) e.ongoing.push('hygeianCup');
   if (/^Taunt\b|the GM targets (you|them)/i.test(t) || /^taunt/i.test(name)) e.ongoing.push('taunt');
-  if (/^Repels the next non-Almighty physical hit/.test(t)) e.ongoing.push('tetrakarn');
-  if (/^Repels the next non-Almighty magic hit/.test(t)) e.ongoing.push('makarakarn');
-  if ((m = /^Raises the ally's affinity/.exec(t))) e.wall = name.split(' ')[0];
+  if (/Repels the next non-Almighty physical hit/.test(t)) e.ongoing.push('tetrakarn');
+  if (/Repels the next non-Almighty magic hit/.test(t)) e.ongoing.push('makarakarn');
+  // A Wall names its element in its skill name (Fire Wall); a unique one can say it in the text instead
+  if (/Raises the ally's affinity/.test(t)) e.wall = /affinity to (Slash|Thrust|Bludgeon|Fire|Ice|Elec|Force|Light|Dark)\b/.exec(t)?.[1] || name.split(' ')[0];
   if (/cure all ailments|cure its ailments|cure every ailment/i.test(t)) e.cure = true;
-  if (/^Revive .* at half/i.test(t)) e.revive = 'half';
-  if (/^Revive .* at full/i.test(t)) e.revive = 'full';
+  if (/\bRevive .* at half/i.test(t)) e.revive = 'half';
+  if (/\bRevive .* at full/i.test(t)) e.revive = 'full';
   if (/to full HP/i.test(t) && !/revive/i.test(t)) e.fullHeal = true;
   return e;
 }

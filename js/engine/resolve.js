@@ -90,10 +90,10 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   if (extras.flags.dedicated || extras.flags.dedicatedRandom || extras.flags.dedicatedBoth) {
     const bonus = /high chance/i.test(skill.extra || '') ? 5 : 0;
     const list = extras.flags.dedicatedBoth || [extras.flags.dedicated || null];
-    for (const a of list) out.ailments.push(ailmentRoll({ ailment: a, randomTable: extras.flags.dedicatedRandom, bonus: dedicatedChance(skill, a), attacker, target, active, mode, dedicated: true, skill }));
+    for (const a of list) out.ailments.push(ailmentRoll({ ailment: a, randomTable: extras.flags.dedicatedRandom, bonus: dedicatedChance(skill, a), dice: extras.flags.dedicatedDice, attacker, target, active, mode, dedicated: true, skill }));
     // What to roll, in plain words: no to-hit roll, just the ailment roll per foe
     const allFoes = skill.allFoes || /all foes/i.test(skill.target || '');
-    if (extras.flags.dedicatedRandom) out.reference.push(`Ailment${allFoes ? ', for each foe' : ''}: roll d6. 1–2 Sleep, 3–4 Confusion, 5–6 Charm.`);
+    if (extras.flags.dedicatedRandom) out.reference.push(`Ailment${allFoes ? ', for each foe' : ''}: roll d${extras.flags.dedicatedRandom.length}. ${tableText(extras.flags.dedicatedRandom)}.`);
     for (const a of out.ailments) {
       const sum = a.parts.reduce((s, p) => s + p.value, 0);
       const why = a.parts.map((p, i) => (i === 0 ? `${p.label} ${p.value}` : `${p.label} ${sign(p.value)}`)).join(', ');
@@ -405,6 +405,18 @@ function bestPleroma(active) {
   return active.filter(m => m.pleroma).sort((a, b) => b.pleroma - a.pleroma)[0] || null;
 }
 
+/** A random table as the rules write it: "1–2 Sleep, 3–4 Confusion, 5–6 Charm" (equal neighbours share a range). */
+export function tableText(list) {
+  const out = [];
+  for (let i = 0; i < list.length;) {
+    let j = i;
+    while (j + 1 < list.length && list[j + 1] === list[i]) j++;
+    out.push(`${i === j ? i + 1 : `${i + 1}–${j + 1}`} ${list[i]}`);
+    i = j + 1;
+  }
+  return out.join(', ');
+}
+
 function dedicatedChance(skill, ailment) {
   const t = `${skill.extra || ''} ${skill.effect || ''}`;
   const m = /(low|medium|high) chance/i.exec(t);
@@ -427,7 +439,7 @@ function ailmentRoll({ ailment, randomTable, bonus = 0, dice, attacker, target, 
   r.vs = target.lu != null ? 10 + target.lu : null;
   r.reference = `${r.ailment}: d20 + ${r.parts.reduce((s, p) => s + p.value, 0)} vs 10 + target's Lu`;
   if (r.ailment === 'Burning' && dice) r.dot = `${dice.count}d${dice.size} Fire each round`;
-  if (r.ailment === 'Burning' && dedicated) r.dot = '2d4 Fire each round';
+  if (r.ailment === 'Burning' && dedicated && !dice) r.dot = '2d4 Fire each round';
   if (r.ailment === 'Poison') r.dot = `${poisonDice(skill, dedicated, attacker, dice)} each round`;
   if (mode === 'plan') return r;
   if (aff === 'Null') { r.landed = false; r.why = `Target is immune to ${r.ailment}`; return r; }
