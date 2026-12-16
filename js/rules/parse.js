@@ -745,6 +745,46 @@ export function getInnate(data, name) {
 
 // ---------- entry point ----------
 
+/** The skill types the GM's skill maker offers, each shaped like one of the tables in the Skills tab. */
+export const CUSTOM_KINDS = {
+  physical: { label: 'Physical attack', heading: 'Physical', types: ['Slash', 'Thrust', 'Bludgeon'] },
+  magic: { label: 'Magic attack', heading: 'Magic', types: ['Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark', 'Psy', 'Nuclear'] },
+  other: { label: 'Almighty, ailment, support or recovery', heading: 'Almighty, ailment and support', types: ['Almighty', 'Ailment', 'Support', 'Recovery'] },
+};
+
+/**
+ * Adds one GM-made unique skill to the rules data, by writing it as a row of the matching Skills-tab table and
+ * reading that row the normal way, so it behaves exactly like the skills from the rules. Returns {skill} or {error}.
+ * def = {name, kind: physical|magic|other, type, target, dice, hits, mp, extra, effect, forWho}
+ */
+export function addCustomSkill(data, def) {
+  const clean = v => String(v ?? '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const kind = CUSTOM_KINDS[def?.kind];
+  const name = clean(def?.name).replace(/[()]/g, '');
+  if (!kind) return { error: 'Pick what kind of skill it is.' };
+  if (!name) return { error: 'Give the skill a name.' };
+  const type = kind.types.includes(def.type) ? def.type : kind.types[0];
+  const tag = `${name} (unique${clean(def.forWho) ? `: ${clean(def.forWho).replace(/[(),]/g, '')}` : ''})`;
+  const mp = /^\d+$/.test(clean(def.mp)) ? clean(def.mp) : '0';
+  const target = clean(def.target) || '1 foe';
+  const row = kind === CUSTOM_KINDS.other
+    ? `| Skill | Kind | Target | Effect | MP | Tier |\n| --- | --- | --- | --- | --- | --- |\n| ${tag} | ${type} | ${target} | ${clean(def.effect) || '–'} | ${mp} | unique |`
+    : `| Skill | ${kind === CUSTOM_KINDS.physical ? 'Type' : 'Element'} | Target | Damage | Hits | MP | Extra | Tier |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| ${tag} | ${type} | ${target} | ${clean(def.dice) || '–'} | ${clean(def.hits) || '1'} | ${mp} | ${clean(def.extra) || '–'} | unique |`;
+  const before = data.skills.get(name.toLowerCase());
+  if (before && !before.custom) return { error: `"${name}" is already a skill in the rules.` };
+  data.skills.delete(name.toLowerCase());
+  parseSkillTables(parseMarkdown(`### ${kind.heading}\n\n${row}\n`), data, [], { file: 'Custom' });
+  const skill = data.skills.get(name.toLowerCase());
+  if (!skill) return { error: "The app couldn't read that skill." };
+  skill.custom = true;
+  return { skill };
+}
+
+/** Puts every GM-made skill saved on an account (or in the GM's own list) into the rules data. */
+export function registerCustomSkills(data, defs) {
+  for (const d of defs || []) addCustomSkill(data, d);
+}
+
 export async function loadRules(fetchText) {
   const texts = {};
   for (const [k, path] of Object.entries(RULE_FILES)) texts[k] = await fetchText(path);

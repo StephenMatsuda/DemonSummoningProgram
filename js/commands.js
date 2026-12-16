@@ -15,6 +15,7 @@ import { rest, changeHp, changeMp } from './apply.js';
 import { levelUpDemon } from './levelup.js';
 import { parseEssence } from './essences.js';
 import { HIDDEN_ELEMENTS } from './rules/constants.js';
+import { addCustomSkill, registerCustomSkills } from './rules/parse.js';
 
 export const HELP = [
   ['/level "player" [n]', 'Gives n levels, or 1'],
@@ -41,7 +42,7 @@ export const HELP = [
   ['/help', 'Lists all commands'],
 ];
 
-const NEEDS_PLAYER = ['level', 'demon', 'demonlevel', 'fusion', 'fusiondemon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'gm', 'get', 'set', 'msg', 'deleteaccount', 'unlock'];
+const NEEDS_PLAYER = ['addskill', 'level', 'demon', 'demonlevel', 'fusion', 'fusiondemon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'gm', 'get', 'set', 'msg', 'deleteaccount', 'unlock'];
 
 /** Splits '/cmd "player" rest' into parts. */
 export function splitCommand(text) {
@@ -78,7 +79,7 @@ function matchSuffix(text, map) {
 export function parseCommand(text, data, { players = null, saves = {} } = {}) {
   const s = splitCommand(text);
   if (!s) return { ok: false, error: 'Commands start with / — type /help for the list.' };
-  const known = HELP.some(([h]) => h.startsWith(`/${s.name} `) || h === `/${s.name}`) || ['hp', 'mp', 'fusiondemon'].includes(s.name);
+  const known = HELP.some(([h]) => h.startsWith(`/${s.name} `) || h === `/${s.name}`) || ['hp', 'mp', 'fusiondemon', 'addskill'].includes(s.name);
   if (!known) return { ok: false, error: `Unknown command /${s.name}. Type /help.` };
   if (NEEDS_PLAYER.includes(s.name)) {
     if (!s.player) return { ok: false, error: `Put the player's name in quotes: /${s.name} "Name" …` };
@@ -232,6 +233,13 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
     }
     case 'rest': args.who = r || null; if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` }; markBoth(args.who); break;
     case 'get': break;
+    case 'addskill': {
+      // Sent by the GM screen just before /skill, so the player's phone knows a skill the rules don't list
+      try { args.def = JSON.parse(r); } catch { return { ok: false, error: '/addskill needs the skill as JSON. Use the skill maker on the GM screen.' }; }
+      const made = addCustomSkill({ skills: new Map() }, args.def);
+      if (made.error) return { ok: false, error: made.error };
+      break;
+    }
     case 'set': {
       try { args.save = JSON.parse(r); } catch { return { ok: false, error: '/set needs the edited save. Use /get first.' }; }
       if (!args.save?.character) return { ok: false, error: "That doesn't look like a save." };
@@ -372,6 +380,12 @@ export function applyCommand(account, text, data) {
       out.log.push(`${c.name}: ${name.toUpperCase()} ${args.n >= 0 ? '+' : ''}${args.n}`);
       break;
     }
+    case 'addskill': {
+      const made = addCustomSkill(data, args.def);
+      if (made.error) { out.log.push(`Couldn't add ${args.def?.name}: ${made.error}`); break; }
+      account.customSkills = [...(account.customSkills || []).filter(d => d.name.toLowerCase() !== args.def.name.toLowerCase()), args.def];
+      break;
+    }
     case 'skill': {
       const c = findWho(account, args.who);
       if (!c) { out.log.push(`Nobody called ${args.who}.`); break; }
@@ -417,6 +431,7 @@ export function applyCommand(account, text, data) {
       for (const k of Object.keys(account)) delete account[k];
       Object.assign(account, args.save, { name: keepName, version: Math.max(v, args.save.version || 0) });
       renameOldSkills(account);
+      registerCustomSkills(data, account.customSkills);
       out.popups.push('The GM updated your save.');
       break;
     }

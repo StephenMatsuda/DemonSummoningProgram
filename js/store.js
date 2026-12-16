@@ -38,3 +38,9 @@ export function removeAccount(name) {
 export function lastAccount() { return get(KEY_LAST); }
 export function hasBooted() { return get(KEY_BOOTED) === '1'; }
 export function markBooted() { set(KEY_BOOTED, '1'); }
+
+// The GM's own list of made-up unique skills. Kept on the GM's phone only; each one travels to a player inside the
+// command that offers it, and the player's save keeps its own copy (account.customSkills).
+const KEY_GM_SKILLS = 'comp.gmSkills';
+export function loadGmSkills() { try { return JSON.parse(get(KEY_GM_SKILLS) || '[]'); } catch { return []; } }
+export function saveGmSkills(list) { return set(KEY_GM_SKILLS, JSON.stringify(list)); }

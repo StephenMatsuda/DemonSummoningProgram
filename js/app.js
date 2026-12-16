@@ -4,6 +4,7 @@ import { loadRules } from './rules/parse.js';
 import { listAccounts, loadAccount, saveAccount, hasBooted, markBooted } from './store.js';
 import { createCharacter, createAccount, renameOldSkills, catchUpNamedBuild } from './model.js';
 import { unlockFor } from './commands.js';
+import { registerCustomSkills } from './rules/parse.js';
 import { playBoot } from './ui/boot.js';
 import { showLogin, NAME_MAX } from './ui/login.js';
 import { showLoginV3, wantsV3 } from './ui/login-v3.js'; // test start screen, ?look=3 only
@@ -54,6 +55,7 @@ function login() {
       const acc = loadAccount(name);
       if (!acc) { toast(`No save for ${name} on this phone.`); return; }
       app.account = renameOldSkills(acc);
+      registerCustomSkills(app.data, acc.customSkills); // skills the GM made up for this account
       await playBoot({ rosterCount: app.data.rosterCount, name: acc.name, allowSkip: true });
       enter();
     },
