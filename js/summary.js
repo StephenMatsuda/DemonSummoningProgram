@@ -13,7 +13,8 @@ const BUFF_NOUN = { Attack: 'attack', Defense: 'defense', Accuracy: 'accuracy an
 
 function hitsRange(h) {
   if (!h || h.fixed) return h?.fixed > 1 ? `${h.fixed}` : null;
-  let lo = 1 + (h.plus || 0), hi = h.die + (h.plus || 0);
+  const n = h.count || 1;
+  let lo = n + (h.plus || 0), hi = n * h.die + (h.plus || 0);
   if (h.min) lo = Math.max(lo, h.min);
   if (h.max) hi = Math.min(hi, h.max);
   return lo === hi ? `${lo}` : `${lo}–${hi}`;

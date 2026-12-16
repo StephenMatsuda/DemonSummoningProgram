@@ -198,7 +198,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (!hitsInfo.fixed) {
       const h = hitsInfo;
       const range = [h.min ? `at least ${h.min}` : '', h.max ? `at most ${h.max}` : ''].filter(Boolean).join(', ');
-      ref.push(`Hits: roll 1d${h.die}${h.plus ? ` + ${h.plus}` : ''}${range ? ` (${range})` : ''}. That's how many hits you make.${randomWhere(skill, qi)}`);
+      ref.push(`Hits: roll ${h.count || 1}d${h.die}${h.plus ? ` + ${h.plus}` : ''}${range ? ` (${range})` : ''}. That's how many hits you make.${randomWhere(skill, qi)}`);
     } else if (hitsInfo.fixed > 1) ref.push(`Hits: ${hitsInfo.fixed}.${randomWhere(skill, qi)}`);
     else if (skill.random || /random/i.test(skill.target || '')) ref.push(`Target:${randomWhere(skill, qi)}`);
     if (allFoes) ref.push('Everyone in the shape: roll to hit and damage separately for each foe.');

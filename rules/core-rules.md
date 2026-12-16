@@ -197,7 +197,7 @@ Physical skills roll more dice than this, most of all the ones with no extra eff
 
 At level 1 with Ma 4, Agi deals about 8 damage, so 2–3 hits drop a level-1 enemy with 20 HP.
 
-**Multi-hit skills** each list their own hit count. It is either fixed ("2 hits") or rolled on a real die ("d4 hits"). Ranges no die gives use a minimum or maximum, for example "d4 hits, min 2, max 3" for 2–3 hits. Roll one d20 per hit to hit and to crit. Each hit deals the skill's dice plus the stat. For Press Turn the skill counts as a miss only if every hit misses, and as a crit if any hit crits. So multi-hits crit more often, but each crit only doubles one small die.
+**Multi-hit skills** each list their own hit count. It is either fixed ("2 hits") or rolled on a real die ("d4 hits"), or on several dice added up ("2d6 hits"). Ranges no die gives use a minimum or maximum, for example "d4 hits, min 2, max 3" for 2–3 hits. Roll one d20 per hit to hit and to crit. Each hit deals the skill's dice plus the stat. For Press Turn the skill counts as a miss only if every hit misses, and as a crit if any hit crits. So multi-hits crit more often, but each crit only doubles one small die.
 
 **Real dice only:** every formula uses d4, d6, d8, d10, d12 or d20. A multi-target skill that would go below d4 stays at d4.
 

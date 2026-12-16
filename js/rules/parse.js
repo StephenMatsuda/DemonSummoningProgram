@@ -124,9 +124,10 @@ export function parseHits(text) {
   if (!text || isDash(text)) return { fixed: 1, text: '1' };
   const t = text.trim();
   if (/^\d+$/.test(t)) return { fixed: +t, text: t };
-  const m = /^d(\d+)(?:\s*\+\s*(\d+))?/.exec(t);
+  // "d4", "d4 + 1", or several dice added up: "2d6", "2d6 + 1"
+  const m = /^(\d*)d(\d+)(?:\s*\+\s*(\d+))?/.exec(t);
   if (!m) return { fixed: 1, text: t, unclear: true };
-  const h = { die: +m[1], plus: m[2] ? +m[2] : 0, text: t };
+  const h = { die: +m[2], count: m[1] ? +m[1] : 1, plus: m[3] ? +m[3] : 0, text: t };
   const mn = /min\s*(\d+)/.exec(t); if (mn) h.min = +mn[1];
   const mx = /max\s*(\d+)/.exec(t); if (mx) h.max = +mx[1];
   return h;
@@ -745,21 +746,38 @@ export function getInnate(data, name) {
 
 // ---------- entry point ----------
 
-/** The skill types the GM's skill maker offers, each shaped like one of the tables in the Skills tab. */
+/** The skill types the GM's skill maker offers. An attack takes any element; the other kinds use the third Skills table. */
 export const CUSTOM_KINDS = {
-  physical: { label: 'Physical attack', heading: 'Physical', types: ['Slash', 'Thrust', 'Bludgeon'] },
-  magic: { label: 'Magic attack', heading: 'Magic', types: ['Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark', 'Psy', 'Nuclear'] },
-  other: { label: 'Almighty, ailment, support or recovery', heading: 'Almighty, ailment and support', types: ['Almighty', 'Ailment', 'Support', 'Recovery'] },
+  attack: { label: 'Attack', types: ELEMENTS },
+  other: { label: 'Ailment, support or recovery', types: ['Ailment', 'Support', 'Recovery'] },
 };
+
+/** The map shapes the Combat map rules use, as the maker lists them. Sized ones take a number. */
+export const CUSTOM_SHAPES = ['Melee', 'Ranged', 'Circle', 'Cone', 'Wide line', 'Radius', 'All foes', 'The whole field', 'Support, ignores the map'];
+const SIZED_SHAPES = ['Circle', 'Cone', 'Wide line', 'Radius'];
+export const shapeIsSized = t => SIZED_SHAPES.includes(t);
+
+/** The shape row text the Unique skill shapes table would hold ("Cone 4", "Radius 2, random foes inside"), or ''. */
+export function customShapeText(def) {
+  const t = def?.shapeType;
+  if (!CUSTOM_SHAPES.includes(t)) return '';
+  if (t === 'Melee' || t === 'Ranged') return `${t}, 1 foe`;
+  if (!shapeIsSized(t)) return t;
+  const n = Math.max(1, parseInt(def.shapeSize, 10) || 2);
+  return `${t} ${n}${def.shapeRandom ? ', random foes inside' : ''}`;
+}
 
 /**
  * Adds one GM-made unique skill to the rules data, by writing it as a row of the matching Skills-tab table and
  * reading that row the normal way, so it behaves exactly like the skills from the rules. Returns {skill} or {error}.
- * def = {name, kind: physical|magic|other, type, target, dice, hits, mp, extra, effect, forWho}
+ * def = {name, kind: attack|other, type (element, or Ailment/Support/Recovery), stat: St|Ma, target, dice, hits, mp,
+ *        extra, effect, forWho, shapeType, shapeSize, shapeRandom}. Older saves said kind physical or magic.
  */
 export function addCustomSkill(data, def) {
   const clean = v => String(v ?? '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const kind = CUSTOM_KINDS[def?.kind];
+  const legacy = def?.kind === 'physical' ? 'St' : def?.kind === 'magic' ? 'Ma' : null;
+  const kindKey = legacy ? 'attack' : def?.kind;
+  const kind = CUSTOM_KINDS[kindKey];
   const name = clean(def?.name).replace(/[()]/g, '');
   if (!kind) return { error: 'Pick what kind of skill it is.' };
   if (!name) return { error: 'Give the skill a name.' };
@@ -767,16 +785,29 @@ export function addCustomSkill(data, def) {
   const tag = `${name} (unique${clean(def.forWho) ? `: ${clean(def.forWho).replace(/[(),]/g, '')}` : ''})`;
   const mp = /^\d+$/.test(clean(def.mp)) ? clean(def.mp) : '0';
   const target = clean(def.target) || '1 foe';
-  const row = kind === CUSTOM_KINDS.other
-    ? `| Skill | Kind | Target | Effect | MP | Tier |\n| --- | --- | --- | --- | --- | --- |\n| ${tag} | ${type} | ${target} | ${clean(def.effect) || '–'} | ${mp} | unique |`
-    : `| Skill | ${kind === CUSTOM_KINDS.physical ? 'Type' : 'Element'} | Target | Damage | Hits | MP | Extra | Tier |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| ${tag} | ${type} | ${target} | ${clean(def.dice) || '–'} | ${clean(def.hits) || '1'} | ${mp} | ${clean(def.extra) || '–'} | unique |`;
+  let heading, table;
+  const stat = legacy || (def.stat === 'St' ? 'St' : def.stat === 'Ma' ? 'Ma' : PHYS.includes(type) ? 'St' : 'Ma');
+  if (kindKey === 'other') {
+    heading = 'Almighty, ailment and support';
+    table = `| Skill | Kind | Target | Effect | MP | Tier |\n| --- | --- | --- | --- | --- | --- |\n| ${tag} | ${type} | ${target} | ${clean(def.effect) || '–'} | ${mp} | unique |`;
+  } else {
+    // St on a physical type is a physical skill; Ma on a physical type is that type cast as magic; every other element is
+    // magic, and St on those is the "uses St instead of Ma" kind (the strikes)
+    const physical = PHYS.includes(type) && stat === 'St';
+    heading = physical ? 'Physical' : 'Magic';
+    const cell = PHYS.includes(type) && !physical ? `${type} (magic)` : type;
+    table = `| Skill | ${physical ? 'Type' : 'Element'} | Target | Damage | Hits | MP | Extra | Tier |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| ${tag} | ${cell} | ${target} | ${clean(def.dice) || '–'} | ${clean(def.hits) || '1'} | ${mp} | ${clean(def.extra) || '–'} | unique |`;
+  }
   const before = data.skills.get(name.toLowerCase());
   if (before && !before.custom) return { error: `"${name}" is already a skill in the rules.` };
   data.skills.delete(name.toLowerCase());
-  parseSkillTables(parseMarkdown(`### ${kind.heading}\n\n${row}\n`), data, [], { file: 'Custom' });
+  parseSkillTables(parseMarkdown(`### ${heading}\n\n${table}\n`), data, [], { file: 'Custom' });
   const skill = data.skills.get(name.toLowerCase());
   if (!skill) return { error: "The app couldn't read that skill." };
   skill.custom = true;
+  if (kindKey === 'attack' && !PHYS.includes(type) && stat === 'St') skill.stStrike = true;
+  const shape = customShapeText(def);
+  if (data.shapes) { if (shape) data.shapes.set(name.toLowerCase(), shape); else data.shapes.delete(name.toLowerCase()); }
   return { skill };
 }
 

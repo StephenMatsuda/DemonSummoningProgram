@@ -53,10 +53,11 @@ export function rollList(list) {
   return { rolls, total: rolls.reduce((s, r) => s + r.value, 0) };
 }
 
-/** Number of hits for a skill's hit text: {fixed} or {die, plus, min, max}. */
+/** Number of hits for a skill's hit text: {fixed} or {die, count, plus, min, max}. */
 export function rollHits(hits) {
   if (!hits || hits.fixed) return { count: hits?.fixed || 1, roll: null };
-  const r = rollDie(hits.die);
+  let r = 0;
+  for (let i = 0; i < (hits.count || 1); i++) r += rollDie(hits.die); // "2d6": the dice are added up
   let n = r + (hits.plus || 0);
   if (hits.min) n = Math.max(n, hits.min);
   if (hits.max) n = Math.min(n, hits.max);
