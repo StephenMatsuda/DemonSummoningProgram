@@ -41,6 +41,12 @@ const EXTRAS = {
 // Extras with odds: the chance word is low, medium or high
 const ODDS = {
   instakill: { label: 'Instakill', f: ['chance'], def: { chance: 'medium' }, text: s => `Instakill, ${s.chance} chance` },
+  randomail: { label: 'Random ailment from a list', f: ['chance', 'list'], def: { chance: 'medium', list: ['Poison', 'Sleep', 'Confusion', 'Charm', 'Seal', 'Mirage'] },
+    text: s => {
+      const l = ALL_AILMENTS.filter(a => (s.list || []).includes(a));
+      if (l.length < 2) return l.length ? `Secondary ${l[0]}, ${s.chance} chance` : '';
+      return `Secondary ailment, ${s.chance} chance. Roll d${l.length} for which: ${l.map((a, i) => `${i + 1} ${a}`).join(' · ')}`;
+    } },
   secondary: { label: 'Ailment on the target', f: ['ailment', 'chance', 'adice'], def: { ailment: 'Confusion', chance: 'medium', adice: '' },
     text: s => {
       const dice = /^\d+d\d+$/i.test((s.adice || '').trim()) ? ` (${s.adice.trim()})` : '';
@@ -89,7 +95,7 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
     if (!/^\d+$/.test(String(form.mp).trim())) warn.push('No MP cost given: it will cost 0.');
     const k = form.name.trim().toLowerCase();
     if (data.skills.get(k) && !data.skills.get(k).custom) warn.push('A skill with this name already exists in the rules. Pick another name.');
-    if (isAttack() && form.chances.filter(c => c.k === 'secondary' && !ELEMENTAL_AILMENTS[c.ailment]).length > 1) warn.push('Only one secondary ailment is applied automatically. Handle the other at the table.');
+    if (isAttack() && form.chances.filter(c => (c.k === 'secondary' && !ELEMENTAL_AILMENTS[c.ailment]) || (c.k === 'randomail' && c.list?.length)).length > 1) warn.push('Only one secondary ailment is applied automatically. Handle the other at the table.');
     if (isAttack() && form.extra.trim() && !recognised(s).length) warn.push("The app doesn't apply this extra text by itself. You'd handle it at the table.");
     return { skill: s, warn, scratch };
   };
@@ -135,6 +141,7 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
       buff: sel(at('buff'), ['Charge', 'Concentrate'], s.buff),
       dice: `${input('count', 46, 'N')} d ${input('size', 46, 'size')}`,
       stat: sel(at('stat'), STATS, s.stat),
+      list: `<div class="row" style="gap:4px 10px;flex-wrap:wrap">${ALL_AILMENTS.map(a => `<label class="small"><input type="checkbox" ${at('list')} value="${a}" ${(s.list || []).includes(a) ? 'checked' : ''}> ${a}</label>`).join('')}</div>`,
       reads: sel(at('reads'), ['weaknesses', 'whole affinity chart'], s.reads),
     }[f])).join(' ');
     return `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${sel(at('k'), [['', '— none —'], ...Object.entries(cat).map(([k, v]) => [k, v.label])], s.k)} ${fields}</div>`;
@@ -219,7 +226,8 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
     },
     slot: el => {
       const s = form[el.dataset.g][+el.dataset.i], p = el.dataset.p;
-      s[p] = el.value;
+      if (p === 'list') s.list = el.checked ? [...(s.list || []), el.value] : (s.list || []).filter(a => a !== el.value);
+      else s[p] = el.value;
       if (p === 'k') {
         const cat = el.dataset.g === 'extras' ? EXTRAS : ODDS;
         for (const key of Object.keys(s)) if (key !== 'k') delete s[key];

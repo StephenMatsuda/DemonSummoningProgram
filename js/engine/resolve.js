@@ -250,7 +250,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
     if (es && !secs.some(s => s.ailment === es.ailment)) secs.push(es);
     for (const s of secs) {
       const chance = s.bonus > 0 ? ', high chance +5' : s.bonus < 0 ? ', low chance −5' : '';
-      const what = s.random ? `A random ailment (d6: ${s.random.map((a, i) => `${i + 1} ${a}`).join(', ')})` : s.ailment;
+      const what = s.random ? `A random ailment (d${s.random.length}: ${s.random.map((a, i) => `${i + 1} ${a}`).join(', ')})` : s.ailment;
       const when = s.eachHit ? ', for each hit that lands' : multi ? ', once if any hit lands' : ', if it hits';
       const dot = s.ailment === 'Burning' && s.dice ? ` Burning deals ${s.dice.count}d${s.dice.size} Fire each round.` : s.ailment === 'Poison' ? ` Poison deals ${poisonDice(skill, false, attacker, s.dice)} each round.` : (s.random || []).includes('Poison') ? ` Poison deals ${poisonDice(skill, false, attacker)} each round.` : s.ailment === 'Cancer' ? ' Cancer: at the end of each of its turns its Attack, Defense and Acc/Eva drop 1 stage (down to −2), then it takes 1d8 NUCLEAR. Nothing cures it.' : '';
       ref.push(`${what}${when}: d20 + ${attacker.stats.Lu + (s.bonus || 0)} (Lu ${attacker.stats.Lu}${chance}) against 10 + ${foe}'s Lu${target.lu != null ? ` (${10 + target.lu})` : ''}.${target.lu != null ? odds(10 + target.lu - attacker.stats.Lu - (s.bonus || 0), null) : ''}${dot}`);
@@ -417,8 +417,8 @@ function dedicatedChance(skill, ailment) {
 function ailmentRoll({ ailment, randomTable, bonus = 0, dice, attacker, target, active, mode, dedicated, skill }) {
   const r = { ailment, parts: [{ label: 'Lu', value: attacker.stats.Lu }] };
   if (randomTable) {
-    const d6 = rollDie(6);
-    r.ailment = randomTable[d6 - 1]; r.picked = d6;
+    const pick = rollDie(randomTable.length); // d6 for the usual six, or as many sides as a unique skill's list has
+    r.ailment = randomTable[pick - 1]; r.picked = pick;
   }
   if (bonus) r.parts.push({ label: bonus > 0 ? 'High chance' : 'Low chance', value: bonus });
   for (const m of active) if (m.ailmentBonus) r.parts.push({ label: m.source, value: m.ailmentBonus });
