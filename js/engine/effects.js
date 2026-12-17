@@ -87,8 +87,15 @@ export function skillExtras(skill) {
   }
   // Weakness implants (Skills tab): "Random weakness, rolled on the d20: Fire, Ice, Elec or Force", "Weakness to Fire"
   if ((m = /random weakness, rolled on the d20: ([^.|]+)/i.exec(text))) out.flags.implant = { elements: m[1].split(/,\s*|\s+or\s+/).map(canon).filter(Boolean), random: true };
-  else if (/weakness to an element you pick/i.test(text)) out.flags.implant = { elements: [...PHYS, 'Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark'], pick: true };
-  else if ((m = /^\s*weakness to (\w+)( on everyone inside)?/i.exec(text)) && canon(m[1])) out.flags.implant = { elements: [canon(m[1])], area: !!m[2] };
+  else if ((m = /weakness to an element you pick(?::\s*([^.|]+))?/i.exec(text))) {
+    const listed = (m[1] || '').split(/,\s*|\s+or\s+/).map(w => canon(w.trim())).filter(Boolean);
+    out.flags.implant = { elements: listed.length ? listed : [...PHYS, 'Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark'], pick: true };
+  } else if ((m = /(?:^|\.)\s*weakness to (\w+)( on everyone inside)?/i.exec(text)) && canon(m[1])) out.flags.implant = { elements: [canon(m[1])], area: !!m[2] };
+  if (out.flags.implant) {
+    // Pankinesis lasts the round; the rest are used up by one hit. Lost Wall also turns a Null into Weak.
+    out.flags.implant.lasting = /lasts for every hit/i.test(text);
+    out.flags.implant.overNull = /works on a Null too/i.test(text);
+  }
   if ((m = /reveals the target's (weaknesses|whole affinity chart)/i.exec(text)) && skill.damage) out.flags.reads = m[1].toLowerCase() === 'weaknesses' ? 'weaknesses' : 'chart';
   return out;
 }

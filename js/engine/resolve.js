@@ -488,15 +488,20 @@ export function implantBands(n) {
  * switches.implantHp: HP lost before the roll (at most HP − 1, checked by the caller).
  */
 function implant(out, rule, attacker, switches, mode, line) {
-  const after = el => `The target counts as Weak to ${el} for the next ${el} hit on it, until the end of your side's next round: neutral and Resist become Weak, Null, Repel and Drain don't change.`;
+  const changes = rule.overNull ? "neutral, Resist and Null become Weak, Repel and Drain don't change" : "neutral and Resist become Weak, Null, Repel and Drain don't change";
+  const span = el => (rule.lasting ? `every ${el} hit on it until the end of the current round` : `the next ${el} hit on it, until the end of your side's next round`);
+  const after = el => `The target counts as Weak to ${el} for ${span(el)}: ${changes}.`;
   if (rule.pick) {
-    out.reference.push('No roll: pick an element (any but Almighty). The foe is Weak to it for every hit of it until the end of this round.');
-    out.notes.push("Pick an element: the target counts as Weak to it for every hit of that element until the end of the current round. Neutral and Resist become Weak; Null, Repel and Drain don't change.");
+    const which = rule.elements.length < 9 ? `${rule.elements.slice(0, -1).join(', ')}${rule.elements.length > 1 ? ' or ' : ''}${rule.elements[rule.elements.length - 1]}` : 'any but Almighty';
+    const how = rule.lasting ? 'every hit of it until the end of this round' : "the next hit of it, until the end of your side's next round";
+    out.reference.push(`No roll: pick an element (${which}). The foe is Weak to it for ${how}.`);
+    out.notes.push(`Pick an element: the target counts as Weak to it for ${rule.lasting ? 'every hit of that element until the end of the current round' : "the next hit of that element, until the end of your side's next round"}. ${changes[0].toUpperCase()}${changes.slice(1).replace(', ', '; ')}.`);
     return finish(out, mode);
   }
   if (!rule.random) {
-    out.reference.push(`No roll: it always lands. ${rule.area ? 'Every foe in the circle is' : 'The foe is'} Weak to ${rule.elements[0]} for its next ${rule.elements[0]} hit.`);
-    out.notes.push(rule.area ? after(rule.elements[0]).replace('The target counts', 'Every foe inside counts').replace('on it', 'on it') : after(rule.elements[0]));
+    const el = rule.elements[0];
+    out.reference.push(`No roll: it always lands. ${rule.area ? 'Every foe in the circle is' : 'The foe is'} Weak to ${el} for ${rule.lasting ? `every ${el} hit until the end of this round` : `its next ${el} hit`}.`);
+    out.notes.push(rule.area ? after(el).replace('The target counts', 'Every foe inside counts') : after(el));
     return finish(out, mode);
   }
   const top = rule.elements.includes(switches.implantTop) ? switches.implantTop : rule.elements[rule.elements.length - 1];
@@ -504,7 +509,7 @@ function implant(out, rule, attacker, switches, mode, line) {
   const bands = implantBands(order.length);
   const hp = Math.max(0, Math.floor(+switches.implantHp || 0));
   out.reference.push(`Roll d20${hp ? ` + ${hp} (HP sacrificed)` : ''} for the weakness: ${order.map((e, i) => `${i ? bands[i - 1] + 1 : 1}–${bands[i]}${i === order.length - 1 ? '+' : ''} ${e}`).join(' · ')}.`,
-    'It always lands, with no to-hit roll. The foe is Weak to that element for its next hit of it.');
+    `It always lands, with no to-hit roll. The foe is Weak to that element for ${rule.lasting ? 'every hit of it until the end of this round' : 'its next hit of it'}.`);
   if (mode === 'plan') return finish(out, mode);
   const nat = d20();
   const total = nat + hp;

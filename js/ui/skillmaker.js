@@ -19,6 +19,13 @@ const TARGETS = ['1 foe', 'All foes', 'A random foe per hit', '1 ally', 'All all
 const ALL_AILMENTS = [...AILMENTS, ...HIDDEN_AILMENTS];
 const CHANCES = ['low', 'medium', 'high'];
 
+const WEAK_ELEMS = [...PHYS, 'Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark', 'Psy', 'Nuclear'];
+const WEAK_PICKS = ['weak', 'weakrand', 'weakpick'];
+const andList = (l, word = 'and') => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ${word} ${l[l.length - 1]}`);
+/** How long an implanted weakness holds, and whether it beats a Null (Pankinesis and Lost Wall wording). */
+const weakTail = s => `${s.last === 'round' ? '. It lasts for every hit of that element until the end of the current round' : ''}${s.onnull === 'yes' ? '. It works on a Null too: the Null becomes Weak' : ''}`;
+const elemsOf = s => WEAK_ELEMS.filter(e => (s.list || []).includes(e));
+
 // Extras without odds. f = the little inputs each one needs; text = the wording the engine reads.
 const EXTRAS = {
   crit: { label: 'Crit range up', f: ['n'], def: { n: '2' }, text: s => `+${s.n || 1} crit range` },
@@ -38,6 +45,13 @@ const EXTRAS = {
   nodmg: { label: 'Deals no HP damage', f: [], text: () => 'Deals no HP damage' },
   reads: { label: 'Reveals the target’s affinities', f: ['reads'], def: { reads: 'weaknesses' }, text: s => `Reveals the target's ${s.reads === 'whole affinity chart' ? 'whole affinity chart' : 'weaknesses'}` },
   nat20: { label: 'Natural 20 kills outright', f: [], text: () => 'Separate d20: on a natural 20 the target dies outright' },
+  weakafter: { label: 'Leaves the target Weak to…', f: ['wlist'], def: { list: ['Thrust'] }, table: true, last: true,
+    text: s => {
+      const l = WEAK_ELEMS.filter(e => (s.list || []).includes(e));
+      if (!l.length) return '';
+      const hit = l.length === 1 ? `${l[0]} hit` : l.every(e => PHYS.includes(e)) ? 'physical hit' : 'hit of one of those';
+      return `Afterwards the target counts as Weak to ${andList(l)} for the next ${hit}, until the end of your side's next round. Null, Repel and Drain still work`;
+    } },
 };
 // Extras with odds: the chance word is low, medium or high
 const ODDS = {
@@ -84,6 +98,16 @@ const SUP = {
   tetraja: { group: 'At the table', table: true, label: 'Stops the next instakill on each ally', f: [], text: () => "Stops the next instakill on each ally inside, until your side's next round. The hit still deals its damage" },
   casts: { group: 'At the table', table: true, label: 'Also casts another skill', f: ['skill', 'who'], def: { skill: 'Rakunda', who: 'the target' }, text: s => `Also casts ${s.skill || 'Rakunda'} on ${s.who === 'all foes' ? 'all foes' : 'the target'}` },
   port: { group: 'At the table', table: true, label: 'Teleport to an empty field you can see', f: [], text: () => 'Teleport to any empty field you can see. Costs 1 icon like any action, and you can still move your normal 4 fields that turn' },
+  weak: { group: 'Weakness', table: true, label: 'Make a foe Weak to an element', f: ['welem', 'last', 'onnull'], def: { welem: 'Fire', last: 'hit', onnull: 'no' },
+    text: (s, f) => `Weakness to ${s.welem || 'Fire'}${/all foes/i.test(f.target) ? ' on everyone inside' : ''}${weakTail(s)}` },
+  weakrand: { group: 'Weakness', label: 'Random weakness, rolled on the d20', f: ['wlist', 'last', 'onnull'], def: { list: ['Fire', 'Ice', 'Elec', 'Force'], last: 'hit', onnull: 'no' },
+    text: (s, f) => {
+      const l = elemsOf(s);
+      if (l.length === 1) return SUP.weak.text({ ...s, welem: l[0] }, f);
+      return l.length >= 2 && l.length <= 4 ? `Random weakness, rolled on the d20: ${andList(l, 'or')}${weakTail(s)}` : '';
+    } },
+  weakpick: { group: 'Weakness', table: true, label: 'Weakness to an element you pick when using it', f: ['wlist', 'last', 'onnull'], def: { list: ['Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark'], last: 'hit', onnull: 'no' },
+    text: s => { const l = elemsOf(s); return l.length ? `Weakness to an element you pick: ${andList(l, 'or')}${weakTail(s)}` : ''; } },
 };
 const listOf = s => ALL_AILMENTS.filter(a => (s.list || []).includes(a));
 const dicePart = d => (/^\d+d\d+$/i.test((d || '').trim()) ? ` (${d.trim()})` : '');
@@ -108,7 +132,15 @@ const blank = () => ({
 /** Where the shape starts for a new skill, until the GM picks one. */
 function defaultShape(f) {
   const t = f.target;
-  if (f.kind === 'other') return /all foes/i.test(t) ? { shapeType: 'All foes' } : /foe/i.test(t) ? { shapeType: 'Ranged' } : { shapeType: 'Support, ignores the map' };
+  if (f.kind === 'other') {
+    const ks = [...(f.extras || []), ...(f.chances || [])].map(s => s.k).filter(Boolean);
+    // Implants and debuffs reach anyone on the field; an implant on all foes is a circle 3, like the Greater ones
+    if (ks.length && ks.every(k => WEAK_PICKS.includes(k) || k === 'stage' || k === 'clear')) {
+      if (!/all foes/i.test(t)) return { shapeType: 'Support, ignores the map' };
+      return ks.some(k => WEAK_PICKS.includes(k)) ? { shapeType: 'Circle', shapeSize: '3' } : { shapeType: 'All foes' };
+    }
+    return /all foes/i.test(t) ? { shapeType: 'All foes' } : /foe/i.test(t) ? { shapeType: 'Ranged' } : { shapeType: 'Support, ignores the map' };
+  }
   if (/all foes/i.test(t)) return { shapeType: 'All foes' };
   if (/random/i.test(t)) return { shapeType: PHYS.includes(f.type) && f.rolls === 'physical' ? 'Radius' : 'Circle', shapeSize: '2', shapeRandom: true };
   return { shapeType: PHYS.includes(f.type) && f.rolls === 'physical' ? 'Melee' : 'Ranged' };
@@ -119,7 +151,10 @@ const buildDice = f => `${parseInt(f.dCount, 10) || 1}d${parseInt(f.dSize, 10) |
 const composeExtra = f => {
   const [A, B] = catsOf(f);
   const picks = [...f.extras.filter(s => A[s.k]).map(s => ({ c: A[s.k], s })), ...f.chances.filter(s => B[s.k]).map(s => ({ c: B[s.k], s }))];
-  if (f.kind === 'attack') return picks.map(p => p.c.text(p.s, f)).join(', ');
+  if (f.kind === 'attack') { // a whole sentence (the weakness one) goes after the comma list
+    const words = p => p.c.text(p.s, f);
+    return [picks.filter(p => !p.c.last).map(words).filter(Boolean).join(', '), ...picks.filter(p => p.c.last).map(words)].filter(Boolean).join('. ');
+  }
   picks.sort((a, b) => (b.c.first ? 1 : 0) - (a.c.first ? 1 : 0));
   return picks.map(p => p.c.text(p.s, f)).filter(Boolean).join('. ');
 };
@@ -146,7 +181,8 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
     const k = form.name.trim().toLowerCase();
     if (data.skills.get(k) && !data.skills.get(k).custom) warn.push('A skill with this name already exists in the rules. Pick another name.');
     if (isAttack() && form.chances.filter(c => (c.k === 'secondary' && !ELEMENTAL_AILMENTS[c.ailment]) || (c.k === 'randomail' && c.list?.length)).length > 1) warn.push('Only one secondary ailment is applied automatically. Handle the other at the table.');
-    if (isAttack() && form.extra.trim() && !recognised(s).length) warn.push("The app doesn't apply this extra text by itself. You'd handle it at the table.");
+    if (isAttack() && picked().some(x => x.k === 'weakafter' && !elemsOf(x.s).length)) warn.push('Tick at least one element for the weakness.');
+    if (isAttack() && form.extra.trim() && !recognised(s).length && !picked().some(x => x.c.table)) warn.push("The app doesn't apply this extra text by itself. You'd handle it at the table.");
     if (!isAttack()) warn.push(...otherWarnings(s));
     return { skill: s, warn, scratch };
   };
@@ -185,6 +221,7 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
       if (e.cure) out.push('Cures ailments');
       if (e.revive) out.push(`Revives at ${e.revive === 'full' ? 'full' : 'half'} HP`);
     }
+    if (x.implant?.random) out.push(`Which weakness, rolled on the d20 (${andList(x.implant.elements, 'or')})`);
     if (x.dedicated) out.push(`${x.dedicated} roll (d20 + Lu against 10 + the foe's Lu)`);
     if (x.dedicatedBoth) out.push(`${x.dedicatedBoth.join(' and ')}, each rolled`);
     if (x.dedicatedRandom) out.push(`A random ailment (d${x.dedicatedRandom.length}), then its roll`);
@@ -200,10 +237,15 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
     if (ails.length > 1) w.push('Only one ailment effect is applied automatically. Handle the others at the table.');
     if (ails.some(x => x.k !== 'inflict' && listOf(x.s).length < 2)) w.push('A list of ailments needs at least 2 ailments ticked. With one it is written as a plain ailment.');
     if (ails.length && !foe) w.push('Ailments land on foes: pick 1 foe or All foes as the target.');
+    const weak = p.filter(x => WEAK_PICKS.includes(x.k));
+    if (weak.length && !foe) w.push('A weakness lands on foes: pick 1 foe or All foes as the target.');
+    if (weak.length > 1) w.push('Only one weakness effect is read per skill. Handle the others at the table.');
+    if (weak.some(x => x.k === 'weakrand' && (elemsOf(x.s).length < 2 || elemsOf(x.s).length > 4))) w.push('A random weakness takes 2 to 4 elements, as on the d20.');
+    if (weak.some(x => x.k === 'weakpick' && !elemsOf(x.s).length)) w.push('Tick at least one element to pick from.');
     const side = p.filter(x => ['heal', 'fullheal', 'cure', 'revive', 'double', 'criteye', 'hygeian', 'tetra', 'wall'].includes(x.k));
     if (side.length && foe) w.push('Healing, cures and Walls work on your own side: pick an ally target.');
     if (ails.length && (has('heal') || has('fullheal'))) w.push('The app does the healing. Roll the ailment at the table.');
-    else if (ails.length && p.some(x => ['cure', 'revive', 'stage', 'double', 'criteye', 'hygeian', 'taunt', 'tetra', 'wall', 'clear'].includes(x.k))) w.push('The app rolls the ailment. The rest of this skill you handle at the table.');
+    else if (ails.length && p.some(x => ['cure', 'revive', 'stage', 'double', 'criteye', 'hygeian', 'taunt', 'tetra', 'wall', 'clear', ...WEAK_PICKS].includes(x.k))) w.push('The app rolls the ailment. The rest of this skill you handle at the table.');
     if (has('heal') || has('fullheal')) { if (has('revive')) w.push('Heal and revive together: revive first at the table, healing does not work on a downed ally.'); }
     if (form.effect.trim() && !appliedOther(s).length && !p.some(x => x.c.table)) w.push("The app doesn't apply this text by itself. You'd handle it at the table.");
     return w;
@@ -214,7 +256,7 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
     if (r.error) return `<div class="dim">${esc(r.error)}</div>`;
     const reach = reachOf(r.skill, r.scratch) || '';
     const got = isAttack() ? recognised(r.skill) : appliedOther(r.skill);
-    const table = isAttack() ? [] : picked().filter(x => x.c.table).map(x => x.c.label);
+    const table = picked().filter(x => x.c.table).map(x => x.c.label);
     return `<div class="small"><b>The app reads it as:</b> ${esc(summarize(r.skill, r.scratch))}</div>
       ${!isAttack() && form.effect.trim() ? `<div class="small dim">Text: ${esc(form.effect)}</div>` : ''}
       <div class="small dim">${esc(r.skill.target)}${reach ? ` · ${esc(reach)}` : ''} · ${esc(String(r.skill.mp ?? 0))} MP · unique${form.forWho.trim() ? ` to ${esc(form.forWho.trim())}` : ''}</div>
@@ -253,6 +295,10 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
       blk: sel(at('blk'), BLOCKABLE, s.blk),
       elem: sel(at('elem'), SIX, s.elem),
       rev: sel(at('rev'), [['half', 'at half HP'], ['full', 'at full HP']], s.rev),
+      welem: sel(at('welem'), WEAK_ELEMS, s.welem),
+      wlist: `<div class="row" style="gap:4px 10px;flex-wrap:wrap">${WEAK_ELEMS.map(e => `<label class="small"><input type="checkbox" ${at('list')} value="${e}" ${(s.list || []).includes(e) ? 'checked' : ''}> ${e}</label>`).join('')}</div>`,
+      last: sel(at('last'), [['hit', 'for the next hit of it'], ['round', 'for every hit this round']], s.last),
+      onnull: sel(at('onnull'), [['no', 'Null stays Null'], ['yes', 'Null becomes Weak too']], s.onnull),
     }[f])).join(' ');
     // The pick list, grouped when the entries have groups (the effects of an ailment, support or recovery skill do)
     const groups = {};
@@ -364,11 +410,11 @@ export function showSkillMaker({ data, players, onBack, onGive }) {
       if (p === 'k') {
         const cat = catsOf(form)[el.dataset.g === 'extras' ? 0 : 1];
         for (const key of Object.keys(s)) if (key !== 'k') delete s[key];
-        Object.assign(s, cat[s.k]?.def || {});
+        Object.assign(s, structuredClone(cat[s.k]?.def || {}));
         if (!isAttack() && !form.targetTouched) {
           // The target follows the picks until the GM chooses one: ailments land on foes, healing and the like on allies
           const ks = picked().map(x => x.k);
-          form.target = ks.some(k => ['inflict', 'several', 'randomlist'].includes(k)) ? '1 foe'
+          form.target = ks.some(k => ['inflict', 'several', 'randomlist', ...WEAK_PICKS].includes(k)) ? '1 foe'
             : ks.some(k => ['block', 'tetraja'].includes(k)) ? 'All allies'
             : ks.length && ks.every(k => ['criteye', 'hygeian', 'taunt', 'port'].includes(k)) ? 'Self'
             : ks.some(k => ['heal', 'fullheal', 'cure', 'revive', 'double', 'criteye', 'hygeian', 'tetra', 'wall'].includes(k)) ? '1 ally' : defaultTarget(form);

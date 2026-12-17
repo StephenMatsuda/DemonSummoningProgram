@@ -43,6 +43,20 @@ function targetPhrase(s, data = null) {
   return 'one foe';
 }
 
+/** "Raises one ally's attack by 1 stage and lowers one ally's defense by 1 stage." for every stage clause, or ''. */
+function stageSentence(s, text) {
+  const whose = /all foes/i.test(s.target) ? "every foe's" : /all allies/i.test(s.target) ? "every ally's" : /foe/i.test(s.target) ? "one foe's" : /self/i.test(s.target) ? 'your' : "one ally's";
+  const groups = [];
+  for (const c of (text || '').matchAll(/\b(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/g)) {
+    const verb = c[2] === '+' ? 'raises' : 'lowers';
+    const item = `${c[1] === 'All three' ? 'attack, defense and accuracy/evasion' : c[1].toLowerCase()} by ${c[3]} stage${c[3] > 1 ? 's' : ''}`;
+    const last = groups[groups.length - 1];
+    if (last && last.verb === verb) last.items.push(item); else groups.push({ verb, items: [item] });
+  }
+  const all = groups.map(g => `${g.verb} ${whose} ${g.items.join(' and ')}`).join(' and ');
+  return all ? `${all[0].toUpperCase()}${all.slice(1)}.` : '';
+}
+
 export function summarize(s, data = null) {
   if (!s) return '';
   if (s.basicAttack) return 'Your basic attack: low damage of your weapon type. Costs nothing.';
@@ -81,24 +95,16 @@ export function summarize(s, data = null) {
     return `Heals ${whom} for ${s.heal.count}d${s.heal.size} + ${s.heal.stat || 'Ma'}${cure}.`;
   } else if (x.flags.implant) {
     const imp = x.flags.implant;
-    if (imp.pick) return "Makes one foe Weak to an element you pick, for every hit of it until the end of the current round. Not Null, Repel or Drain.";
     const els = imp.elements.map(e => e.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1');
-    const who = imp.area ? 'every foe in a circle 3' : 'one foe';
-    return `Makes ${who} Weak to ${els}${imp.random ? ' (rolled on the d20, sacrifice HP to push it)' : ''} for the next hit of it. Not Null, Repel or Drain.`;
+    const span = imp.lasting ? 'for every hit of it until the end of the current round' : 'for the next hit of it';
+    const not = imp.overNull ? 'Not Repel or Drain.' : 'Not Null, Repel or Drain.';
+    const who = imp.area ? (s.custom ? 'every foe it reaches' : 'every foe in a circle 3') : 'one foe';
+    const what = imp.pick ? (imp.elements.length < 9 ? `${els}, whichever you pick,` : 'an element you pick,') : `${els}${imp.random ? ' (rolled on the d20, sacrifice HP to push it)' : ''}`;
+    // A unique skill can change stats as well
+    const also = stageSentence(s, s.effect);
+    return `Makes ${who} Weak to ${what} ${span}. ${not}${also ? ` ${also}` : ''}`;
   } else {
-    if (/^(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/.test(s.effect || '')) {
-      const whose = /all foes/i.test(s.target) ? "every foe's" : /all allies/i.test(s.target) ? "every ally's" : /foe/i.test(s.target) ? "one foe's" : /self/i.test(s.target) ? 'your' : "one ally's";
-      // A unique skill can change several stats: "Raises one ally's attack by 1 stage and lowers one ally's defense by 1 stage."
-      const groups = [];
-      for (const c of (s.effect || '').matchAll(/\b(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/g)) {
-        const verb = c[2] === '+' ? 'raises' : 'lowers';
-        const item = `${c[1] === 'All three' ? 'attack, defense and accuracy/evasion' : c[1].toLowerCase()} by ${c[3]} stage${c[3] > 1 ? 's' : ''}`;
-        const last = groups[groups.length - 1];
-        if (last && last.verb === verb) last.items.push(item); else groups.push({ verb, items: [item] });
-      }
-      const all = groups.map(g => `${g.verb} ${whose} ${g.items.join(' and ')}`).join(' and ');
-      return `${all[0].toUpperCase()}${all.slice(1)}.`;
-    }
+    if (/^(Attack|Defense|Accuracy and Evasion|All three) ([+−-])(\d) stages?/.test(s.effect || '')) return stageSentence(s, s.effect);
     return asStatement(firstSentences(ownEffect(s) || s.extra || '', 2), s) || 'No description.';
   }
   for (const m of x.mods) {

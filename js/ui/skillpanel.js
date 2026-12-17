@@ -77,7 +77,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const ailRolls = !!(xAil.dedicated || xAil.dedicatedRandom || xAil.dedicatedBoth);
   // A unique skill is read by what its text does, whatever kind it was filed under (an "Ailment" skill that lowers a stat)
   const sp = skill.custom ? supportEffect(skill) : null;
-  const hasParts = !!sp && (Object.keys(sp.buffs).length > 0 || sp.clearBuffs || sp.clearDebuffs || sp.ongoing.length > 0 || sp.cure || sp.revive || sp.fullHeal || sp.wall);
+  const hasParts = !!sp && (Object.keys(sp.buffs).length > 0 || sp.clearBuffs || sp.clearDebuffs || sp.ongoing.length > 0 || sp.cure || sp.revive || sp.fullHeal || sp.wall || !!xAil.implant);
   const support = !skill.damage && !skill.heal && !ailRolls && (['support', 'recovery'].includes(skill.kind) || hasParts) && !/^Almighty\./.test(skill.effect || '');
   const offensive = !!skill.damage || (skill.kind === 'ailment' && !support) || ailRolls || /loses \d+d\d+ \+ Ma MP/.test(skill.effect || '') || /killed on a d20/.test(skill.extra || '');
   const heals = !!skill.heal;
