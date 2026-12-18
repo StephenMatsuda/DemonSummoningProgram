@@ -52,6 +52,7 @@ The roster: 50 early-game demons, 14 picked for later and 21 added after that. T
 | 8 | Oni | Brute | Trickery | – |
 | 8 | Inugami | Beast | Faithful Companion | – |
 | 8 | Ogun | Wargod | Smithwork | – |
+| 8 | Orthrus | Beast | Faithful Companion | – |
 | 9 | Kikuri-Hime | Lady | Divine Benevolence | – |
 | 9 | Jack Frost | Fairy | Fickle Personality | Jack Bufula |
 | 9 | Naga | Snake | Carpet Bolting | – |
@@ -109,7 +110,7 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 | \[Element\] Gestalt | Fortuna, Apsaras, King Frost, Eligor | Your dice of that element step up 1 per other ally on the field with a skill of that element, max +2 |
 | Catastrophic Gales, Carpet Bolting, Lighted Wheel | Andras, Naga, Throne | Your Force, Elec or Light dice step up 1 for every 2 hits allies landed earlier this round, max +2 |
 | Focused Assault | Preta, Archangel | +2 to hit and +1 crit range against the target the previous ally attacked |
-| Faithful Companion | Makami, Inugami | The next player in seat order steps their dice up 2 on weakness hits |
+| Faithful Companion | Makami, Inugami, Orthrus | The next player in seat order steps their dice up 2 on weakness hits |
 | Paw-to-Paw Combat | Cait Sith, Nekomata, Neko Shogun, Ose, Flauros, Ose Hallel, Flauros Hallel | Your dice step up 1 while another Paw-to-Paw combatant, demon or player character, is on the field |
 | Deathly Affliction | Slime | While on the field, allies get +2 to hit and +1 crit range against foes with ailments |
 | Burden of Talent | Leanan Sidhe | While on the field, anyone with an ailment takes dice 1 step bigger, and all ailment rolls get +3 |
@@ -267,3 +268,4 @@ Each demon starts with more skills the higher its base level: 2 below level 5, 3
 | Messiah | **30** Crucifixion, Mediarahan, Samarecarm, Megidolaon, Luster Candy, Kyrie Eleison, God's Hand, Hamabarion |
 | Satanael | **33** Megido Ark, Akashic Arts, Trisagion, High Almighty Pleroma, Megidolaon, Riot Gun, Debilitate, One-shot Kill |
 | Black Frost | **15** Ice Dracostrike, Atter, Black Dracostrike, Matarunda, Blinding Strike · **16** Endure · **17** Dark Block · **18** Ice Pleroma\* · **19** Dark Pleroma\* · **20** Bufudyne\* · **21** Attergandr\* · **22** Ice Tiamatstrike\* · **23** Black Tiamatstrike\* · **24** Dark Break\* · **25** High Ice Pleroma\* · **26** Mabufudyne\* · **27** Atterdyne\* · **28** High Dark Pleroma\* · **29** Ice Age\* |
+| Orthrus | **8** Fang Breaker, Axel Claw, Fire Dracostrike · **9** Fire Breath · **10** Fire Raptorstrike\* · **11** Agi\* · **12** Critical Slash\* · **13** Sukukaja\* · **14** Heat Wave\* · **15** Rakukaja\* · **16** Bestial Bite\* · **17** Fire Pleroma\* · **18** Agilao\* · **19** Rampage\* · **20** Gram Slice\* · **21** Fatal Sword\* · **22** Maragi\* · **23** Slash Pleroma\* · **24** Damascus Claw\* · **25** Marakunda\* · **26** Fire Tiamatstrike\* · **27** Charge\* · **28** Agidyne\* · **29** High Fire Pleroma\* |

@@ -61,6 +61,7 @@ Each card is converted from the demon's stats in SMT V. Zhu Tun She, Unicorn, Ha
 | Oni | 8 | Brute | 7 / 8 / 4 / 3 / 6 | 66 / 29 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–16 · Lu 17–20 |
 | Inugami | 8 | Beast | 5 / 5 / 4 / 8 / 6 | 57 / 29 | St 1–3 · Vi 4–7 · Ma 8–10 · Ag 11–15 · Lu 16–20 |
 | Ogun | 8 | Wargod | 7 / 6 / 5 / 5 / 5 | 60 / 31 | St 1–5 · Vi 6–9 · Ma 10–13 · Ag 14–17 · Lu 18–20 |
+| Orthrus | 8 | Beast | 8 / 6 / 4 / 6 / 4 | 60 / 29 | St 1–5 · Vi 6–9 · Ma 10–12 · Ag 13–17 · Lu 18–20 |
 | Kikuri-Hime | 9 | Lady | 3 / 5 / 10 / 6 / 6 | 61 / 43 | St 1–2 · Vi 3–5 · Ma 6–12 · Ag 13–16 · Lu 17–20 |
 | Jack Frost | 9 | Fairy | 5 / 5 / 8 / 6 / 6 | 61 / 39 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–16 · Lu 17–20 |
 | Naga | 9 | Snake | 8 / 7 / 4 / 6 / 5 | 67 / 31 | St 1–5 · Vi 6–10 · Ma 11–13 · Ag 14–17 · Lu 18–20 |
@@ -192,6 +193,7 @@ Each card is converted from the demon's stats in SMT V. Zhu Tun She, Unicorn, Ha
 | Messiah | Weak Dark; Resist Phys; Null Light | Null Charm, Poison |
 | Satanael | Resist Phys; Drain Fire, Light, Dark | – |
 | Black Frost | Weak Light; Resist Fire; Null Ice; Repel Dark | Weak Mirage |
+| Orthrus | Weak Ice; Resist Dark; Null Fire | Weak Poison; Resist Confusion |
 
 ### Basic attacks
 
@@ -199,7 +201,7 @@ Every demon's basic attack uses the physical type it's most associated with. Dam
 
 | Type | Demons |
 | --- | --- |
-| Slash | Preta, Neko Shogun, Daemon, Cait Sith, Angel, Turdak, Archangel, Andras, Incubus, Naga, Mothman, Ose, Principality, Yakshini, Koppa Tengu, Nekomata, Power, Cherub, Seraph, Camazotz, Hermes, Rakshasa, Ogun, Wendigo, Flauros, Ose Hallel, Flauros Hallel, Tzitzimitl, Messiah |
+| Slash | Preta, Neko Shogun, Daemon, Cait Sith, Angel, Turdak, Archangel, Andras, Incubus, Naga, Mothman, Ose, Principality, Yakshini, Koppa Tengu, Nekomata, Power, Cherub, Seraph, Camazotz, Hermes, Rakshasa, Ogun, Wendigo, Flauros, Ose Hallel, Flauros Hallel, Tzitzimitl, Messiah, Orthrus |
 | Thrust | Zhu Tun She, Onmoraki, Unicorn, Halphas, Tsuchigumo, Bicorn, Shiisaa, Makami, Berith, Matador, Feng Huang, Inugami, Eligor, Hayataro, Robin Hood, Anansi, Satanael |
 | Bludgeon | Slime, Pixie, Kodama, Mandrake, Sandman, Erthys, Aeros, Aquans, Flaemis, Agathion, Mermaid, Fortuna, Apsaras, Leanan Sidhe, Ippon-Datara, Legion, Pyro Jack, Ame-no-Uzume, Oni, Kikuri-Hime, Jack Frost, Daisoujou, Kelpie, King Frost, Hell Biker, Virtue, Dominion, Throne, Mother Harlot, Trumpeter, Beelzebub, Nyami Nyami, Lucia, Loa, Thoth, Quetzalcoatl, Lahmu, Onyankopon, Manitou, Black Frost |
 
@@ -260,7 +262,7 @@ This is SMT V's own race chart, taken from the Megaten Fusion Tool's data and cu
 | Avatar | Makami (7) | **Avian** ← Herald · **Beast** ← Holy, Night · **Fairy** ← Divine · **Holy** ← Jirae, Femme · **Jirae** ← Yoma, Beast · **Snake** ← Fallen · **Deity** ← Megami, Genma · **Dragon** ← Fiend, Lady, Snake · **Genma** ← Wargod, Deity · **Wargod** ← Enigma · **Herald**\* ← Avian · **Kishin**\* ← Fairy · **Kunitsu**\* ← Brute · **Fury**\* ← Dragon · **no result** ← Raptor, Wilder, Tyrant, Drake, Haunt, Foul, Vile | Aquans | up: Aquans · down: Erthys, Aeros, Flaemis |
 | Holy | Unicorn (4), Shiisaa (7), Hayataro (14)† | **Avatar** ← Avian, Divine, Enigma · **Avian** ← Herald, Megami, Beast · **Beast** ← Yoma, Avatar, Fairy, Jirae, Fallen · **Fairy** ← Fiend, Genma · **Jirae** ← Femme, Night · **Deity** ← Lady · **Dragon** ← Snake · **Jaki** ← Brute · **Wargod** ← Dragon, Deity · **Kishin**\* ← Wargod · **no result** ← Raptor, Wilder, Tyrant, Drake, Haunt, Foul, Vile | Aeros | up: Flaemis · down: Erthys, Aeros, Aquans |
 | Fairy | Pixie (1), Pyro Jack (7), Jack Frost (9), Kelpie (10) | **Avian** ← Snake · **Beast** ← Holy · **Divine** ← Herald, Yoma, Night · **Femme** ← Brute, Drake, Haunt · **Haunt** ← Tyrant · **Holy** ← Wilder · **Lady** ← Femme · **Megami** ← Avian, Divine, Raptor, Enigma · **Night** ← Beast, Fallen, Dragon · **Wargod** ← Megami, Jirae, Foul · **Genma** ← Wargod, Lady, Deity · **Jaki** ← Fiend, Vile · **Deity** ← Genma · **Kishin**\* ← Avatar | Aeros | up: Erthys, Aquans · down: Aeros, Flaemis |
-| Beast | Cait Sith (3), Inugami (8), Nekomata (12) | **Avian** ← Holy · **Brute** ← Divine · **Fairy** ← Avian, Raptor, Wilder · **Fallen** ← Megami, Wargod · **Femme** ← Brute · **Foul** ← Drake · **Holy** ← Herald, Yoma, Genma · **Jirae** ← Avatar, Fallen · **Night** ← Fairy, Femme · **Snake** ← Lady · **Wargod** ← Night · **Wilder** ← Fiend, Snake, Tyrant, Haunt, Foul, Dragon, Vile · **Yoma** ← Jirae · **Avatar** ← Deity, Enigma | Erthys | up: Aeros, Flaemis · down: Erthys, Aquans |
+| Beast | Cait Sith (3), Inugami (8), Orthrus (8), Nekomata (12) | **Avian** ← Holy · **Brute** ← Divine · **Fairy** ← Avian, Raptor, Wilder · **Fallen** ← Megami, Wargod · **Femme** ← Brute · **Foul** ← Drake · **Holy** ← Herald, Yoma, Genma · **Jirae** ← Avatar, Fallen · **Night** ← Fairy, Femme · **Snake** ← Lady · **Wargod** ← Night · **Wilder** ← Fiend, Snake, Tyrant, Haunt, Foul, Dragon, Vile · **Yoma** ← Jirae · **Avatar** ← Deity, Enigma | Erthys | up: Aeros, Flaemis · down: Erthys, Aquans |
 | Jirae | Kodama (2), Tsuchigumo (5) | **Beast** ← Holy, Wilder · **Divine** ← Raptor · **Fairy** ← Yoma, Brute, Night, Foul · **Fallen** ← Divine, Snake · **Femme** ← Haunt · **Holy** ← Avatar · **Lady** ← Megami, Dragon, Enigma · **Night** ← Fiend, Tyrant, Genma · **Wargod** ← Fairy · **Yoma** ← Avian, Beast · **Deity** ← Herald · **Dragon** ← Fallen · **Jaki** ← Drake, Vile · **Brute** ← Deity · **Kishin**\* ← Wargod, Lady · **Kunitsu**\* ← Femme | Erthys | up: Erthys, Aeros · down: Aquans, Flaemis |
 | Fiend | Matador (8)†, Daisoujou (10)†, Hell Biker (12)†, Mother Harlot (22)†, Trumpeter (25)† | **Avian** ← Drake · **Beast** ← Raptor · **Drake** ← Snake, Dragon · **Fairy** ← Holy · **Fallen** ← Haunt · **Femme** ← Night · **Foul** ← Wilder · **Haunt** ← Brute · **Jirae** ← Divine · **Lady** ← Femme · **Megami** ← Lady · **Night** ← Yoma, Jirae · **Tyrant** ← Fallen, Foul, Vile, Enigma · **Wargod** ← Herald · **Wilder** ← Beast · **Dragon** ← Avatar · **Jaki** ← Fairy · **Vile** ← Megami, Tyrant · **Herald** ← Deity · **Deity** ← Genma · **Kishin**\* ← Wargod · **Kunitsu**\* ← Avian | no result | can't |
 | Jaki | Turdak (4), Rakshasa (7), Wendigo (9), Loa (10) | **Brute** ← Jirae, Drake, Foul · **Drake** ← Wilder, Fallen, Snake · **Fairy** ← Divine · **Foul** ← Brute · **Haunt** ← Yoma, Fiend, Femme, Vile · **Jirae** ← Fairy, Beast, Night · **Megami** ← Haunt · **Wilder** ← Raptor · **Vile** ← Tyrant · **no result** ← Herald, Megami, Avian, Wargod, Avatar, Holy, Lady, Dragon, Deity, Genma, Enigma | Flaemis | up: Erthys, Flaemis · down: Aeros, Aquans |

@@ -491,7 +491,7 @@ Erthys, Aeros, Aquans and Flaemis are the Element demons that fusion needs. Pyro
 | Endgame | **Beelzebub** (32), Seraph (30) |
 | Note | **Virtue and Seraph aren't in SMT V. Virtue's level comes from Nocturne (41), Seraph's from Strange Journey (89)** |
 
-**Suggested for mid and late game:** Lilim (11), Black Frost (15), Lilith (24), Shiva (32), Lucifer (33), plus Lamia, Succubus, Kurama Tengu, Orthrus, Cerberus, Alice, Mara, Loki, Thor, Odin, Cu Chulainn, Scathach and Lakshmi, levelled once we build them.
+**Suggested for mid and late game:** Lilim (11), Lilith (24), Shiva (32), Lucifer (33), plus Lamia, Succubus, Kurama Tengu, Cerberus, Alice, Mara, Loki, Thor, Odin, Cu Chulainn, Scathach and Lakshmi, levelled once we build them.
 
 ## Demon summoning program (app)
 
