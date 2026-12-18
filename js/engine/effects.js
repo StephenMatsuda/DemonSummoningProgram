@@ -188,6 +188,8 @@ export function passiveEffects(skill) {
     const count = /^High/.test(name) ? 2 : 1;
     out.post.push({ source: name, when: 'weakOrCrit', mp: { count, size: 4 } }); return out;
   }
+  // Inspiring Leader: worked out when the demon levels up (levelup.js), nothing to keep in mind at the table
+  if (name === 'Inspiring Leader') return out;
   out.reminder = `${name}: ${skill.effect || effect}`;
   return out;
 }

@@ -198,7 +198,7 @@ Dia, Diarama, Diarahan, Media and Mediarama are on the main tab. As in SMT V, ev
 | Mind Stremma | One ally's next magic attack deals double damage | 1 ally | 8 | 3 |
 | Hygeian Cup | Your next healing skill rolls its dice twice | Self | 4 | 2 |
 | Taunt | Until your side's next round, the GM targets you whenever there's a choice | Self | 3 | 1 |
-| Roar | Until your side's next round, the GM targets you whenever there's a choice, and your Defense goes up 1 stage | Self | 6 | 2 |
+| Fierce Roar | Until your side's next round, the GM targets you whenever there's a choice, and your Defense goes up 1 stage | Self | 6 | 2 |
 | Phys Block | Nulls every physical hit on your side until your side's next round | All allies | 14 | 3 |
 | Fire, Ice, Elec, Force, Light or Dark Block | Nulls every hit of that element on your side until your side's next round | All allies | 8 | 2 |
 | Tetrakarn | Repels the next non-Almighty physical hit, until your side's next round | Allies within radius 3 | 10 | 3 |
@@ -305,8 +305,9 @@ These are the extra SMT V skills our demons learn. "Unique" means only that demo
 | Skill | Effect | Tier |
 | --- | --- | --- |
 | Boon Boost EX | Your buffs and debuffs last 2 rounds longer | 3 |
+| Inspiring Leader (unique: Orthrus) | At each level-up, you can take 1 random skill instead of the skill your list gives at that level. It is an active or a passive, picked at random, and is drawn like a character's level-up offer, with no wildcard | unique |
 
-**Left out on purpose:** Omagatoki skills and race Magatsuhi skills (Fairy Banquet, Sea of Stars, Eternal Prayer, Waters of Youth, Twilight Wave, Accursed Poison, Soul Drain, Freikugel EX) are parked with Magatsuhi. Group skills like Frost Storm, Feline Fury and Bouncy Body need several demons and Magatsuhi, so they're parked too. Inspiring Leader only boosts EXP, and we level by milestones. Humble Blessing didn't turn up with an effect, so it waits. Guardian Angels and Fairies' Game are group skills.
+**Left out on purpose:** Omagatoki skills and race Magatsuhi skills (Fairy Banquet, Sea of Stars, Eternal Prayer, Waters of Youth, Twilight Wave, Accursed Poison, Soul Drain, Freikugel EX) are parked with Magatsuhi. Group skills like Frost Storm, Feline Fury and Bouncy Body need several demons and Magatsuhi, so they're parked too. Humble Blessing didn't turn up with an effect, so it waits. Guardian Angels and Fairies' Game are group skills.
 
 ## Passive skills
 

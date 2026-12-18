@@ -112,7 +112,8 @@ export function showLevelUp({ account, data, save, onDone }) {
           </div>
           ${raw((st.demonResults || []).map(r => `<div class="panel col"><div><b>${esc(r.name)}</b> is now level ${r.level}.</div>
             <div class="mono small">Growth: ${r.growth.map(g => `d20 ${g.roll} → +1 ${g.stat}`).join(', ') || '–'}</div>
-            ${r.learned.map(n => `<div class="applied">✓ Learned ${esc(n)}</div>`).join('')}</div>`).join(''))}
+            ${r.learned.map(n => `<div class="applied">✓ Learned ${esc(n)}</div>`).join('')}
+            ${r.choose ? '<div class="applied">Inspiring Leader: pick its new skill on the New skill screen</div>' : ''}</div>`).join(''))}
           <button class="btn primary" data-act="finish">${(account.pendingLevels || 0) > 1 ? 'Next level' : 'Done'}</button>`;
         break;
       }
@@ -128,9 +129,11 @@ export function showLevelUp({ account, data, save, onDone }) {
     st.demonResults = [];
     st.waiting = [];
     for (const d of demonsToLevel(account)) {
-      const r = levelUpDemon(d, data);
-      st.demonResults.push({ name: d.name, level: d.level, growth: r.growth, learned: r.learned });
+      const r = levelUpDemon(d, data, account);
+      st.demonResults.push({ name: d.name, level: d.level, growth: r.growth, learned: r.learned, choose: r.offers.length > 0 });
       for (const s of r.waiting) st.waiting.push({ id: d.id, skill: s });
+      // Inspiring Leader: the list skill or a random one, picked on the New skill screen
+      if (r.offers.length) account.skillOffers = [...(account.skillOffers || []), ...r.offers];
     }
     st.stage = st.waiting.length ? 'demonReplace' : 'summary';
   };

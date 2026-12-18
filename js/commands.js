@@ -344,12 +344,14 @@ export function applyCommand(account, text, data) {
       const d = account.demons.find(x => x && (x.name.toLowerCase() === w || (x.demon || '').toLowerCase() === w));
       if (!d) { out.log.push(`Nobody called ${args.demon}.`); break; }
       const learned = [], waiting = [];
+      let choose = 0;
       for (let i = 0; i < args.n; i++) {
-        const r = levelUpDemon(d, data);
+        const r = levelUpDemon(d, data, account);
         learned.push(...r.learned);
+        if (r.offers.length) { account.skillOffers = [...(account.skillOffers || []), ...r.offers]; choose += r.offers.length; }
         for (const sk of r.waiting) { account.skillOffers = [...(account.skillOffers || []), { id: d.id, skill: sk }]; waiting.push(sk); }
       }
-      out.popups.push(`${d.name} is now level ${d.level}.${learned.length ? ` Learned: ${learned.join(', ')}.` : ''}${waiting.length ? ` No free slot for ${waiting.join(', ')}: pick what to replace on the New skill screen.` : ''}`);
+      out.popups.push(`${d.name} is now level ${d.level}.${learned.length ? ` Learned: ${learned.join(', ')}.` : ''}${waiting.length ? ` No free slot for ${waiting.join(', ')}: pick what to replace on the New skill screen.` : ''}${choose ? ` Inspiring Leader: choose ${choose > 1 ? `${choose} skills` : 'its new skill'} on the New skill screen.` : ''}`);
       break;
     }
     case 'item': {

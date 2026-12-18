@@ -350,8 +350,22 @@ export function levelUpCharacter(c, freeStat, data) {
   return { loopStat, gains };
 }
 
-/** Demon: +1 level with growth rolls; tries to learn that level's skills. Returns {growth, learned, waiting}. */
-export function levelUpDemon(d, data) {
+/**
+ * Inspiring Leader (Orthrus): at each level-up the player may take 1 random skill instead of the one the list gives.
+ * Drawn like a character's offers: the active or the passive slot at random, never the wildcard.
+ */
+export const hasInspiringLeader = d => (d.skills || []).some(n => n.toLowerCase() === 'inspiring leader');
+function randomSkillFor(d, data, account) {
+  const slots = buildOffers(d, data, account, d.level).filter(o => o.slot !== 'Wildcard');
+  return pick(slots)?.name || null;
+}
+
+/**
+ * Demon: +1 level with growth rolls; tries to learn that level's skills. Returns {growth, learned, waiting, offers}.
+ * With Inspiring Leader nothing is learned here: `offers` holds the list skill and the random one to choose between
+ * ({id, skill, alt}), for the New skill screen.
+ */
+export function levelUpDemon(d, data, account = null) {
   const card = data.demons.get((d.demon || d.name).toLowerCase());
   const growth = [];
   const gains = withGrowth(d, data, () => {
@@ -361,13 +375,21 @@ export function levelUpDemon(d, data) {
       if (card?.growth?.length) { const g = rollGrowth(card); if (g.stat) { d.stats[g.stat]++; growth.push(g); } }
     }
   });
-  const learned = [], waiting = [];
-  for (const e of (card?.skillsByLevel || []).filter(x => x.level === d.level)) {
-    const r = learnSkill(d, e.skill, data);
-    if (r.done && !r.already) learned.push(r.replaced ? `${e.skill} (replaces ${r.replaced})` : e.skill);
-    if (r.full) waiting.push(e.skill);
+  const learned = [], waiting = [], offers = [];
+  const entries = (card?.skillsByLevel || []).filter(x => x.level === d.level);
+  if (hasInspiringLeader(d)) {
+    let alt = randomSkillFor(d, data, account);
+    if (entries.some(e => e.skill === alt)) alt = null;
+    entries.forEach((e, i) => offers.push({ id: d.id, skill: e.skill, ...(i === 0 && alt ? { alt } : {}) }));
+    if (!entries.length && alt) offers.push({ id: d.id, skill: alt });
+  } else {
+    for (const e of entries) {
+      const r = learnSkill(d, e.skill, data);
+      if (r.done && !r.already) learned.push(r.replaced ? `${e.skill} (replaces ${r.replaced})` : e.skill);
+      if (r.full) waiting.push(e.skill);
+    }
   }
-  return { growth, learned, waiting, gains };
+  return { growth, learned, waiting, offers, gains };
 }
 
 /** Demons that level with the owner this time: those below the owner's (new) level. */
