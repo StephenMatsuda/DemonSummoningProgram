@@ -83,6 +83,7 @@ Each card is converted from the demon's stats in SMT V. Zhu Tun She, Unicorn, Ha
 | Power | 13 | Divine | 9 / 10 / 7 / 6 / 6 | 92 / 45 | St 1–4 · Vi 5–9 · Ma 10–13 · Ag 14–16 · Lu 17–20 |
 | Virtue | 14 | Divine | 8 / 11 / 11 / 5 / 5 | 99 / 55 | St 1–4 · Vi 5–10 · Ma 11–15 · Ag 16–18 · Lu 19–20 |
 | Hayataro | 14 | Holy | 9 / 8 / 6 / 10 / 7 | 90 / 45 | St 1–4 · Vi 5–8 · Ma 9–11 · Ag 12–16 · Lu 17–20 |
+| Black Frost | 15 | Night | 10 / 10 / 8 / 7 / 7 | 100 / 51 | St 1–5 · Vi 6–10 · Ma 11–14 · Ag 15–17 · Lu 18–20 |
 | Lahmu | 16 | Vile | 8 / 9 / 12 / 7 / 8 | 101 / 61 | St 1–4 · Vi 5–8 · Ma 9–14 · Ag 15–17 · Lu 18–20 |
 | Dominion | 17 | Divine | 6 / 8 / 12 / 9 / 11 | 102 / 63 | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–15 · Lu 16–20 |
 | Anansi | 17 | Genma | 6 / 7 / 13 / 8 / 12 | 99 / 65 | St 1–3 · Vi 4–6 · Ma 7–12 · Ag 13–15 · Lu 16–20 |
@@ -190,6 +191,7 @@ Each card is converted from the demon's stats in SMT V. Zhu Tun She, Unicorn, Ha
 | Tzitzimitl | Weak Fire; Null Light, Dark | Weak Confusion, Mirage; Null Seal |
 | Messiah | Weak Dark; Resist Phys; Null Light | Null Charm, Poison |
 | Satanael | Resist Phys; Drain Fire, Light, Dark | – |
+| Black Frost | Weak Light; Resist Fire; Null Ice; Repel Dark | Weak Mirage |
 
 ### Basic attacks
 
@@ -199,7 +201,7 @@ Every demon's basic attack uses the physical type it's most associated with. Dam
 | --- | --- |
 | Slash | Preta, Neko Shogun, Daemon, Cait Sith, Angel, Turdak, Archangel, Andras, Incubus, Naga, Mothman, Ose, Principality, Yakshini, Koppa Tengu, Nekomata, Power, Cherub, Seraph, Camazotz, Hermes, Rakshasa, Ogun, Wendigo, Flauros, Ose Hallel, Flauros Hallel, Tzitzimitl, Messiah |
 | Thrust | Zhu Tun She, Onmoraki, Unicorn, Halphas, Tsuchigumo, Bicorn, Shiisaa, Makami, Berith, Matador, Feng Huang, Inugami, Eligor, Hayataro, Robin Hood, Anansi, Satanael |
-| Bludgeon | Slime, Pixie, Kodama, Mandrake, Sandman, Erthys, Aeros, Aquans, Flaemis, Agathion, Mermaid, Fortuna, Apsaras, Leanan Sidhe, Ippon-Datara, Legion, Pyro Jack, Ame-no-Uzume, Oni, Kikuri-Hime, Jack Frost, Daisoujou, Kelpie, King Frost, Hell Biker, Virtue, Dominion, Throne, Mother Harlot, Trumpeter, Beelzebub, Nyami Nyami, Lucia, Loa, Thoth, Quetzalcoatl, Lahmu, Onyankopon, Manitou |
+| Bludgeon | Slime, Pixie, Kodama, Mandrake, Sandman, Erthys, Aeros, Aquans, Flaemis, Agathion, Mermaid, Fortuna, Apsaras, Leanan Sidhe, Ippon-Datara, Legion, Pyro Jack, Ame-no-Uzume, Oni, Kikuri-Hime, Jack Frost, Daisoujou, Kelpie, King Frost, Hell Biker, Virtue, Dominion, Throne, Mother Harlot, Trumpeter, Beelzebub, Nyami Nyami, Lucia, Loa, Thoth, Quetzalcoatl, Lahmu, Onyankopon, Manitou, Black Frost |
 
 ### Unique skill shapes
 
@@ -267,7 +269,7 @@ This is SMT V's own race chart, taken from the Megaten Fusion Tool's data and cu
 | Femme | Mermaid (4), Leanan Sidhe (6), Yakshini (10), Lucia (6) | **Brute** ← Lady, Night, Haunt, Foul · **Divine** ← Raptor · **Drake** ← Snake · **Fallen** ← Wargod, Brute, Dragon · **Foul** ← Drake · **Haunt** ← Yoma · **Holy** ← Avatar · **Jirae** ← Holy · **Lady** ← Fairy, Fiend, Fallen · **Megami** ← Herald, Avian, Divine, Enigma · **Night** ← Beast · **Jaki** ← Tyrant, Vile · **Snake** ← Deity · **Kunitsu**\* ← Jirae, Genma · **no result** ← Megami, Wilder | Aquans | up: Erthys, Aquans, Flaemis · down: Aeros |
 | Brute | Daemon (3), Ippon-Datara (6), Oni (8) | **Beast** ← Wilder · **Fairy** ← Herald, Jirae · **Fallen** ← Wargod, Femme · **Femme** ← Megami, Fairy, Beast, Night · **Foul** ← Haunt · **Haunt** ← Raptor, Fiend, Drake, Foul · **Jirae** ← Divine, Deity · **Night** ← Fallen · **Dragon** ← Snake · **Genma** ← Avian · **Jaki** ← Yoma, Holy, Tyrant, Vile · **Kishin**\* ← Lady, Genma, Enigma · **Kunitsu**\* ← Avatar, Dragon | Aquans | up: Erthys, Aquans, Flaemis · down: Aeros |
 | Fallen | Halphas (4), Andras (6), Berith (8), Ose (9), Eligor (13), Flauros (17) | **Beast** ← Holy · **Brute** ← Night · **Divine** ← Foul · **Drake** ← Tyrant · **Fairy** ← Yoma · **Femme** ← Lady · **Foul** ← Megami · **Jirae** ← Beast · **Lady** ← Wargod, Femme · **Night** ← Fairy, Brute · **Raptor** ← Avian, Wilder, Drake, Vile · **Snake** ← Avatar, Dragon · **Tyrant** ← Herald, Raptor, Fiend · **Yoma** ← Haunt · **Dragon** ← Jirae, Snake · **Vile** ← Genma · **Avian** ← Enigma · **Fury**\* ← Deity · **no result** ← Divine | Flaemis | up: Aeros, Flaemis · down: Erthys, Aquans |
-| Night | Sandman (3), Incubus (8) | **Beast** ← Wargod, Avatar · **Brute** ← Wilder, Femme, Fallen · **Divine** ← Yoma, Fairy · **Fairy** ← Jirae · **Fallen** ← Herald · **Femme** ← Megami, Fiend, Lady, Brute, Drake · **Jirae** ← Holy · **Megami** ← Divine, Raptor, Enigma · **Raptor** ← Avian · **Wargod** ← Beast · **Yoma** ← Snake, Tyrant, Haunt, Foul · **Foul** ← Dragon · **Lady** ← Deity, Genma · **Tyrant** ← Vile | Erthys | up: Aeros · down: Erthys, Aquans, Flaemis |
+| Night | Sandman (3), Incubus (8), Black Frost (15) | **Beast** ← Wargod, Avatar · **Brute** ← Wilder, Femme, Fallen · **Divine** ← Yoma, Fairy · **Fairy** ← Jirae · **Fallen** ← Herald · **Femme** ← Megami, Fiend, Lady, Brute, Drake · **Jirae** ← Holy · **Megami** ← Divine, Raptor, Enigma · **Raptor** ← Avian · **Wargod** ← Beast · **Yoma** ← Snake, Tyrant, Haunt, Foul · **Foul** ← Dragon · **Lady** ← Deity, Genma · **Tyrant** ← Vile | Erthys | up: Aeros · down: Erthys, Aquans, Flaemis |
 | Snake | Naga (9) | **Avian** ← Fairy · **Beast** ← Foul, Deity · **Drake** ← Fiend, Wilder, Femme, Tyrant, Haunt, Vile · **Fallen** ← Herald, Divine, Jirae, Dragon · **Femme** ← Lady · **Night** ← Yoma · **Wargod** ← Megami, Genma · **Wilder** ← Beast, Drake · **Yoma** ← Night · **Dragon** ← Avatar, Holy, Brute, Fallen · **Vile** ← Raptor · **Avatar** ← Enigma · **Kishin**\* ← Wargod · **Kunitsu**\* ← Avian | Flaemis | up: Aquans, Flaemis · down: Erthys, Aeros |
 | Tyrant | King Frost (11)†, Beelzebub (32), Satanael (33)† | **Drake** ← Wilder, Fallen, Snake · **Haunt** ← Fairy, Foul · **Night** ← Jirae · **Wilder** ← Beast, Drake · **Yoma** ← Night · **Jaki** ← Femme, Brute, Haunt, Vile · **Vile** ← Divine, Yoma, Raptor, Fiend · **no result** ← Herald, Megami, Avian, Wargod, Avatar, Holy, Lady, Dragon, Deity, Genma, Enigma | Flaemis | up: Flaemis · down: Erthys, Aeros, Aquans |
 | Drake | Zhu Tun She (3) | **Avian** ← Fiend, Wilder · **Beast** ← Raptor · **Femme** ← Fairy, Night · **Foul** ← Beast, Femme, Haunt · **Haunt** ← Brute, Foul · **Night** ← Yoma · **Raptor** ← Divine, Fallen · **Wilder** ← Snake, Tyrant, Vile · **Jaki** ← Jirae · **no result** ← Herald, Megami, Avian, Wargod, Avatar, Holy, Lady, Dragon, Deity, Genma, Enigma | Flaemis | up: Erthys, Flaemis · down: Aeros, Aquans |
@@ -293,5 +295,6 @@ A special fusion uses 3 or 4 specific demons at a fusion site. The result still 
 | Mother Harlot (22) | Pale Rider, Ishtar, Legion | Recruit only until Pale Rider and Ishtar are on the roster |
 | Trumpeter (25) | Mother Harlot, Abaddon, Camael | Recruit only until Abaddon and Camael are on the roster |
 | Hayataro (14) | Inugami, Take-Minakata | Recruit only until Take-Minakata is on the roster. This is SMT V's recipe, which uses 2 demons |
+| Black Frost (15) | King Frost, Baphomet, Loa | Recruit only until Baphomet is on the roster. This is SMT V's recipe |
 | Messiah (30) | – | Recruit only |
 | Satanael (33) | – | Recruit only |

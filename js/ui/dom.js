@@ -163,7 +163,7 @@ const PIC_FRAMES = {
   'naga': [0.38, 0.5, 1], 'nekomata': [0.5, 0.2, 1], 'oni': [0.5, 0.32, 1], 'ose': [0.55, 0.5, 1], 'yakshini': [0.5, 0.25, 1],
   'power': [0.5, 0.3, 1], 'principality': [0.45, 0.25, 1],
   'anansi': [0.5, 0.2, 1], 'camazotz': [0.5, 0.65, 1], 'flauros': [0.5, 0.2, 1], 'flauros-hallel': [0.55, 0.3, 1], 'hermes': [0.4, 0.5, 1],
-  'lahmu': [0.55, 0.45, 1], 'matador': [0.47, 0.25, 0.55], 'loa': [0.5, 0.3, 1], 'lucia': [0.4, 0.4, 1], 'manitou': [0.5, 0.25, 1], 'messiah': [0.5, 0.3, 1], 'nyami-nyami': [0.5, 0.2, 1],
+  'lahmu': [0.55, 0.45, 1], 'matador': [0.47, 0.25, 0.55], 'black-frost': [0.48, 0.38, 0.85], 'loa': [0.5, 0.3, 1], 'lucia': [0.4, 0.4, 1], 'manitou': [0.5, 0.25, 1], 'messiah': [0.5, 0.3, 1], 'nyami-nyami': [0.5, 0.2, 1],
   'ogun': [0.5, 0.35, 1], 'onyankopon': [0.5, 0.25, 1], 'ose-hallel': [0.4, 0.25, 1], 'quetzalcoatl': [0.5, 0.4, 1], 'rakshasa': [0.5, 0.27, 1],
   'robin-hood': [0.35, 0.3, 1], 'satanael': [0.4, 0.5, 1], 'thoth': [0.5, 0.25, 1], 'tzitzimitl': [0.5, 0.22, 1], 'wendigo': [0.5, 0.25, 1],
 };

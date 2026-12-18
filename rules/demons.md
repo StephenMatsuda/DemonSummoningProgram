@@ -74,6 +74,7 @@ The roster: 50 early-game demons, 14 picked for later and 21 added after that. T
 | 13 | Power | Divine | Frontline Adaptability | – |
 | 14 | Virtue | Divine | Blessed Melody (borrowed) | – |
 | 14 | Hayataro | Holy | Lightning Speed | Carnage Fang, Sun's Radiance, Witness Me |
+| 15 | Black Frost | Night | Twilit Melody | – |
 | 16 | Lahmu | Vile | Divine Decree | Silt of Ruin, Purple Smoke |
 | 17 | Dominion | Divine | Scales of Dominion | – |
 | 17 | Anansi | Genma | Wisdom Unleashed | What Comes After Four |
@@ -100,7 +101,7 @@ SMT wording translates the same way every time: "increases damage" steps the dic
 
 | Innate | Demons | Effect here |
 | --- | --- | --- |
-| \[Element\] Melody (Fiery, Gusting, Thunderous, Blessed, Twilit) | Onmoraki, Feng Huang, Kodama, Koppa Tengu, Agathion, Angel, Principality, Virtue, Legion | While on the field, allies' hits on that element's weakness step their dice up 1 |
+| \[Element\] Melody (Fiery, Gusting, Thunderous, Blessed, Twilit) | Onmoraki, Feng Huang, Kodama, Koppa Tengu, Agathion, Angel, Principality, Virtue, Legion, Black Frost | While on the field, allies' hits on that element's weakness step their dice up 1 |
 | Critical Melody | Bicorn | While on the field, allies' physical crits roll the dice one extra time |
 | Restorative Melody | Kelpie | While on the field, allies' healing skills cost half MP, rounded up |
 | Divine Benevolence | Kikuri-Hime | While on the field, allies' support skills cost half MP, rounded up |
@@ -265,3 +266,4 @@ Each demon starts with more skills the higher its base level: 2 below level 5, 3
 | Tzitzimitl | **25** Makajamaon, Mudobarion, Bufubarion, Impaler's Animus, Glacial Blast, Mamudobarion, Debilitate\* · **26** High Dark Pleroma\* · **27** Mabufubarion\* · **28** High Ice Pleroma\* · **29** Megidolaon\* |
 | Messiah | **30** Crucifixion, Mediarahan, Samarecarm, Megidolaon, Luster Candy, Kyrie Eleison, God's Hand, Hamabarion |
 | Satanael | **33** Megido Ark, Akashic Arts, Trisagion, High Almighty Pleroma, Megidolaon, Riot Gun, Debilitate, One-shot Kill |
+| Black Frost | **15** Ice Dracostrike, Atter, Black Dracostrike, Matarunda, Blinding Strike · **16** Endure · **17** Dark Block · **18** Ice Pleroma\* · **19** Dark Pleroma\* · **20** Bufudyne\* · **21** Attergandr\* · **22** Ice Tiamatstrike\* · **23** Black Tiamatstrike\* · **24** Dark Break\* · **25** High Ice Pleroma\* · **26** Mabufudyne\* · **27** Atterdyne\* · **28** High Dark Pleroma\* · **29** Ice Age\* |
