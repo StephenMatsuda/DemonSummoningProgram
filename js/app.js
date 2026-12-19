@@ -2,9 +2,9 @@
 
 import { loadRules } from './rules/parse.js';
 import { listAccounts, loadAccount, saveAccount, hasBooted, markBooted } from './store.js';
-import { createCharacter, createAccount, renameOldSkills, catchUpNamedBuild } from './model.js';
+import { createCharacter, createAccount, renameOldSkills, catchUpNamedBuild, ensureWeapons } from './model.js';
 import { unlockFor } from './commands.js';
-import { registerCustomSkills } from './rules/parse.js';
+import { registerCustomSkills, registerCustomWeapons } from './rules/parse.js';
 import { playBoot } from './ui/boot.js';
 import { showLogin, NAME_MAX } from './ui/login.js';
 import { showLoginV3, wantsV3 } from './ui/login-v3.js'; // test start screen, ?look=3 only
@@ -56,6 +56,9 @@ function login() {
       if (!acc) { toast(`No save for ${name} on this phone.`); return; }
       app.account = renameOldSkills(acc);
       registerCustomSkills(app.data, acc.customSkills); // skills the GM made up for this account
+      registerCustomWeapons(app.data, acc.customWeapons);
+      ensureWeapons(app.account, app.data); // saves from before weapons get the one for their attack
+      saveAccount(app.account);
       await playBoot({ rosterCount: app.data.rosterCount, name: acc.name, allowSkip: true });
       enter();
     },

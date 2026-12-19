@@ -12,6 +12,8 @@ Every skill has its own dice formula. Physical skills add St, magic adds Ma, and
 | --- | --- | --- | --- | --- |
 | Attack | The character's weapon type, or the type on the demon card | 1 foe | 1d6 + St, can crit. With a gun: 1d4 + St, Ranged | 0 |
 
+A character's weapon replaces these dice and number of attacks (Core Rules: Weapons).
+
 ## Physical skills
 
 Every skill here comes from SMT V, plus the Gun skills from SMT IV, which count as Thrust, and the tier 4 skills (see below). SMT doesn't split physical damage, so each skill is sorted into Slash, Thrust or Strike by what it does.

@@ -42,7 +42,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   const heal = !!skill.heal;
   const damaging = !!skill.damage && !extras.flags.noDamage;
   const ranged = basicAttack ? !!attacker.gunAttack : !!skill.gun;
-  const ctx = { skill, element, weak: target.affinity === 'Weak' && element !== 'Almighty', target, attacker, heal, basicAttack, ranged, multiHit: !skill.hits?.fixed || skill.hits.fixed > 1, ailmentRoll: false };
+  const weapon = basicAttack ? attacker.weapon : null; // an equipped weapon (or unarmed) sets the dice and attacks
+  const ctx = { skill, element, weak: target.affinity === 'Weak' && element !== 'Almighty', target, attacker, heal, basicAttack, ranged, multiHit: (h => !h?.fixed || h.fixed > 1)(weapon?.hits || skill.hits), ailmentRoll: false };
   // Mods that apply to this use
   const active = allMods.filter(m => {
     if (m.convertTo) return false;
@@ -149,7 +150,8 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
 
   // ---------- dice ----------
   let { count, size } = skill.damage;
-  if (basicAttack && attacker.gunAttack) { count = 1; size = 4; } // a gun basic attack rolls 1d4 + St (Skills tab: Attack)
+  if (weapon) ({ count, size } = weapon);
+  else if (basicAttack && attacker.gunAttack) { count = 1; size = 4; } // a gun basic attack rolls 1d4 + St (Skills tab: Attack)
   if (extras.flags.lowHpDice && attacker.hp != null && attacker.maxHp && attacker.hp < attacker.maxHp / 2) { ({ count, size } = extras.flags.lowHpDice); line('Damage', `Below half HP: ${count}d${size}`, ''); }
   const hpTiers = /(\d+)d(\d+) above half (your|the target's) hp; (\d+)d(\d+) at full hp/i.exec(skill.damageText || '') || (/counted by the target's hp/i.test(skill.damageText || '') ? 'target' : null);
   if (hpTiers) {
@@ -172,7 +174,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   }
   const zealot = active.find(m => m.zealot);
   const critRollsMod = active.find(m => m.critRolls);
-  const hitsInfo = skill.hits || { fixed: 1 };
+  const hitsInfo = weapon?.hits || skill.hits || { fixed: 1 };
   const statName = skill.damage?.stat || (stStrike ? 'St' : 'Ma'); // a unique skill can add any stat
   const statValue = attacker.stats[statName];
 

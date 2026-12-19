@@ -17,7 +17,7 @@ import { resolveSkill } from '../engine/resolve.js';
 import { rollDie } from '../engine/dice.js';
 import { innateEffects, passiveEffects, skillExtras } from '../engine/effects.js';
 import { getInnate } from '../rules/parse.js';
-import { maxHp, passivesOf, innateOf, allCombatants } from '../model.js';
+import { maxHp, passivesOf, innateOf, allCombatants, attackWeapon } from '../model.js';
 import { supportEffect, applySupport, changeHp, changeMp } from '../apply.js';
 
 const cap = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : '');
@@ -48,7 +48,7 @@ function attackerOf(c, data) {
   return {
     name: c.name, level: c.level, stats: c.stats, buffs: c.buffs, ailments: c.ailments, ongoing: c.ongoing,
     passives: passivesOf(c, data), innate: innateOf(c, data), hp: c.hp, maxHp: maxHp(c, data), attackType: c.attackType,
-    gunAttack: !!c.gunAttack,
+    gunAttack: !!c.gunAttack, weapon: attackWeapon(c, data),
   };
 }
 
@@ -95,7 +95,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const header = html`
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><b class="mono">${raw(nameWithIcon(skill.basicAttack ? { ...skill, element: skill.element || c.attackType } : skill))}</b>
-        <div class="note">${raw(colorElements([skill.basicAttack ? `${c.attackType || ''} basic attack` : cap(skill.kind), skill.element, typeof skill.tier === 'number' ? `tier ${skill.tier}` : skill.unique ? 'unique' : '', skill.mp != null ? `${cost} MP` : '', reachLine(skill, data, c)].filter(Boolean).join(' · ')))}</div></div>
+        <div class="note">${raw(colorElements([skill.basicAttack ? `${c.attackType || ''} basic attack${attackWeapon(c, data) ? ` (${attackWeapon(c, data).name})` : ''}` : cap(skill.kind), skill.element, typeof skill.tier === 'number' ? `tier ${skill.tier}` : skill.unique ? 'unique' : '', skill.mp != null ? `${cost} MP` : '', reachLine(skill, data, c)].filter(Boolean).join(' · ')))}</div></div>
       <button class="btn mini" data-close aria-label="Close">✕</button>
     </div>
     ${raw(`<div>${colorElements(summarize(skill, data))}</div>`)}

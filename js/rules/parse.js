@@ -819,6 +819,51 @@ export function registerCustomSkills(data, defs) {
   for (const d of defs || []) addCustomSkill(data, d);
 }
 
+// ---------- weapons (Core Rules: Weapons) ----------
+// A weapon is also a bag item (1 space each), so /item gives it and the bag lists it.
+
+/** Adds one weapon from its table cells. Returns the weapon, or null when the damage isn't understood. */
+function addWeapon(data, o, custom = false) {
+  const name = String(o.name || '').trim();
+  const dmg = /^(\d+)d(\d+)/.exec(String(o.damage || '').trim());
+  const type = PHYS.find(p => new RegExp(`^${p}\\b`, 'i').test(String(o.type || '')));
+  if (!name || !dmg || !type) return null;
+  const skill = o.skill && !/^[–—-]?$/.test(String(o.skill).trim()) ? String(o.skill).trim() : null;
+  const w = { name, type, gun: /\(gun\)/i.test(o.type), count: +dmg[1], size: +dmg[2], hits: parseHits(String(o.attacks || '1')), skill, custom };
+  const times = w.hits.fixed === 1 ? '' : `, ${w.hits.text} attacks`;
+  const effect = `${w.type} weapon${w.gun ? ' (gun, Ranged)' : ' (Melee)'}: ${w.count}d${w.size} + St${times}.${w.skill ? ` Gives the skill ${w.skill} while equipped.` : ''}`;
+  data.weapons.set(name.toLowerCase(), w);
+  data.items.set(name.toLowerCase(), { name, effect, group: 'Weapon', price: 0, lootOnly: true, element: null, weapon: true });
+  return w;
+}
+
+function parseWeapons(blocks, data) {
+  for (const b of blocks.filter(b => b.type === 'table' && b.headers[0] === 'Weapon')) {
+    for (const o of rowsAsObjects(b)) addWeapon(data, { name: o['Weapon'], type: o['Type'], damage: o['Damage'], attacks: o['Attacks'], skill: o['Skill'] });
+  }
+}
+
+/** A weapon made in the GM's weapon maker: {name, type, gun, dCount, dSize, attacks, skill}. Returns {weapon} or {error}. */
+export function addCustomWeapon(data, def) {
+  const clean = v => String(v ?? '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const name = clean(def?.name).replace(/[()]/g, '');
+  if (!name) return { error: 'Give the weapon a name.' };
+  const before = data.weapons.get(name.toLowerCase());
+  if ((before && !before.custom) || (!before && data.items.has(name.toLowerCase()))) return { error: `"${name}" is already in the rules.` };
+  if (!PHYS.includes(def.type)) return { error: 'Pick a damage type.' };
+  const skill = clean(def.skill);
+  if (skill && !data.skills.has(skill.toLowerCase())) return { error: `No skill called "${skill}".` };
+  const attacks = clean(def.attacks) || '1';
+  if (parseHits(attacks).unclear) return { error: `The attacks aren't understood: "${attacks}". Write 1, 3, d4 or d4, max 3.` };
+  const w = addWeapon(data, { name, type: `${def.type}${def.gun ? ' (gun)' : ''}`, damage: `${parseInt(def.dCount, 10) || 1}d${parseInt(def.dSize, 10) || 6}`, attacks, skill: skill ? data.skills.get(skill.toLowerCase()).name : null }, true);
+  return w ? { weapon: w } : { error: "The app couldn't read that weapon." };
+}
+
+/** Puts every GM-made weapon saved on an account (or in the GM's own list) into the rules data. */
+export function registerCustomWeapons(data, defs) {
+  for (const def of defs || []) addCustomWeapon(data, def);
+}
+
 export async function loadRules(fetchText) {
   const texts = {};
   for (const [k, path] of Object.entries(RULE_FILES)) texts[k] = await fetchText(path);
@@ -829,7 +874,7 @@ export function buildData(texts) {
   const blocks = Object.fromEntries(Object.entries(texts).map(([k, t]) => [k, parseMarkdown(t || '')]));
   const issues = [];
   const data = {
-    skills: new Map(), demons: new Map(), innates: new Map(), innateFamilies: new Map(), items: new Map(), origins: new Map(), essences: {}, fusionChart: new Map(),
+    skills: new Map(), demons: new Map(), innates: new Map(), innateFamilies: new Map(), items: new Map(), weapons: new Map(), origins: new Map(), essences: {}, fusionChart: new Map(),
     shapes: new Map(), gmAilments: [], issues,
   };
   parseSkillTables(blocks.skills, data, issues, { file: 'Skills tab' });
@@ -843,6 +888,7 @@ export function buildData(texts) {
   parseDemons(blocks.demons, blocks.cards, data, issues);
   parseGmDemons(blocks.gm, data, issues);
   parseItems(blocks.core, data);
+  parseWeapons(blocks.core, data);
   parseOrigins(blocks.core, data);
   parseOrigins(blocks.gm, data); // Marie's level 25 template
   parseGmExtras(blocks.gm, data);

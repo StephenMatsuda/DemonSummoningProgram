@@ -19,7 +19,68 @@ export function slotsFor(level) {
 }
 
 export function skillObjects(c, data) {
-  return (c.skills || []).map(n => data.skills.get(n.toLowerCase())).filter(Boolean);
+  const own = (c.skills || []).map(n => data.skills.get(n.toLowerCase())).filter(Boolean);
+  // The equipped weapon's skill: there while it is held, without a skill slot
+  const w = weaponSkill(c, data);
+  return w && !own.includes(w) ? [...own, w] : own;
+}
+
+// ---------- weapons (Core Rules: Weapons) ----------
+
+// Templates that attack with their body (by origin and attack type; Mr. Black is an Animal with claws): that attack
+// needs no bag space and is always there
+const NATURAL = { fiend: { Strike: 'Fists' }, demon: { Slash: 'Claws' }, animal: { Thrust: 'Bite', Slash: 'Claws' } };
+export const UNARMED = { name: 'Unarmed', type: 'Strike', gun: false, count: 1, size: 4, hits: { fixed: 1, text: '1' }, skill: null };
+export const commonWeapon = (type, gun) => (gun ? 'Common Pistol' : { Slash: 'Common Sword', Thrust: 'Common Spear', Strike: 'Common Bat' }[type] || 'Common Bat');
+
+export const equippedWeapon = (c, data) => (c.weapon ? data.weapons?.get(c.weapon.toLowerCase()) || null : null);
+export function weaponSkill(c, data) {
+  const w = equippedWeapon(c, data);
+  return w?.skill ? data.skills.get(w.skill.toLowerCase()) || null : null;
+}
+/** What the basic attack rolls with: the weapon, unarmed, or null (natural attack or a demon: the Skills tab's Attack). */
+export function attackWeapon(c, data) {
+  if (c.kind !== 'character') return null;
+  return equippedWeapon(c, data) || (c.natural || c.weapon === undefined ? null : UNARMED);
+}
+
+/** Gives a new or older character its weapon fields. Returns the Common weapon's name when it has to go into the bag. */
+function armCharacter(c) {
+  if (c.weapon !== undefined) return null;
+  const label = !c.gunAttack && NATURAL[String(c.origin).toLowerCase()]?.[c.attackType];
+  if (label) { c.natural = { type: c.attackType, label }; c.weapon = null; return null; }
+  c.weapon = commonWeapon(c.attackType, c.gunAttack);
+  return c.weapon;
+}
+
+/** Saves from before weapons: the character gets the Common weapon of its attack, in the bag and equipped. */
+export function ensureWeapons(account, data) {
+  const name = armCharacter(account.character);
+  if (name) account.bag.items[name] = (account.bag.items[name] || 0) + 1;
+  syncWeapon(account, data);
+  return account;
+}
+
+/** The weapons in the bag, plus the natural attack: what the character can switch between. */
+export function weaponChoices(account, data) {
+  const carried = Object.keys(account.bag.items).filter(n => account.bag.items[n] > 0 && data.weapons?.has(n.toLowerCase())).sort((a, b) => a.localeCompare(b));
+  return account.character.natural ? [null, ...carried] : carried;
+}
+
+/** Equips a carried weapon (null: the natural attack, or unarmed). The attack type follows the weapon. */
+export function equipWeapon(account, data, name) {
+  const c = account.character;
+  const w = name ? data.weapons.get(name.toLowerCase()) : null;
+  c.weapon = w ? w.name : null;
+  c.attackType = w ? w.type : c.natural?.type || UNARMED.type;
+  c.gunAttack = !!w?.gun;
+}
+
+/** A weapon that left the bag (or is unknown to this phone's rules) can't stay equipped. */
+export function syncWeapon(account, data) {
+  const c = account.character, choices = weaponChoices(account, data);
+  const ok = c.weapon ? choices.includes(c.weapon) : c.natural || !choices.length;
+  if (!ok) equipWeapon(account, data, choices[0] ?? null);
 }
 export function passivesOf(c, data) {
   return skillObjects(c, data).filter(s => s.kind === 'passive');
@@ -110,6 +171,7 @@ export function createCharacter({ name, origin, boundDemon, stats, weak, resists
     skills: skills.slice(0, slotsFor(level)), innate: innate || og.innate, attackType: attackType || og.attack, gunAttack: attackType ? !!gunAttack : og.gunAttack,
     baseAffinities, baseAilments: {}, loop, ...freshState(),
   };
+  armCharacter(c);
   c.hp = maxHp(c, data); c.mp = maxMp(c, data);
   return c;
 }
@@ -151,7 +213,7 @@ export function createDemon(data, demonName, level, namedSkills = null) {
 export function createAccount(name, character) {
   return {
     name, version: 0, character, demons: [null, null, null, null, null, null], slotsOpen: 2,
-    bag: { capacity: 5, items: {} }, macca: 0, field: 'character', unlocked: {}, inbox: [], doneCommands: [],
+    bag: { capacity: 5, items: character.weapon ? { [character.weapon]: 1 } : {} }, macca: 0, field: 'character', unlocked: {}, inbox: [], doneCommands: [],
   };
 }
 

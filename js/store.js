@@ -42,5 +42,9 @@ export function markBooted() { set(KEY_BOOTED, '1'); }
 // The GM's own list of made-up unique skills. Kept on the GM's phone only; each one travels to a player inside the
 // command that offers it, and the player's save keeps its own copy (account.customSkills).
 const KEY_GM_SKILLS = 'comp.gmSkills';
+const KEY_GM_WEAPONS = 'comp.gmWeapons';
 export function loadGmSkills() { try { return JSON.parse((get(KEY_GM_SKILLS) || '[]').replace(/Bludgeon/g, 'Strike')); } catch { return []; } } // Bludgeon is Strike now
 export function saveGmSkills(list) { return set(KEY_GM_SKILLS, JSON.stringify(list)); }
+// Weapons the GM made up (weapon maker)
+export function loadGmWeapons() { try { return JSON.parse(get(KEY_GM_WEAPONS) || '[]'); } catch { return []; } }
+export function saveGmWeapons(list) { return set(KEY_GM_WEAPONS, JSON.stringify(list)); }

@@ -6,7 +6,7 @@
 // tools/update-sw.ps1 refreshes the file list and the version; a new version makes phones update.
 
 // @version-start
-const VERSION = 'comp-2026-12-19-1141';
+const VERSION = 'comp-2026-12-19-1146';
 // @version-end
 
 // @files-start
@@ -113,6 +113,7 @@ const FILES = [
   'js/ui/rain.js',
   'js/ui/skillmaker.js',
   'js/ui/skillpanel.js',
+  'js/ui/weaponmaker.js',
   'manifest.webmanifest',
   'rules/cards.md',
   'rules/core-rules.md',

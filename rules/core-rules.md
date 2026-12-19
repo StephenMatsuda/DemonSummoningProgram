@@ -101,7 +101,7 @@ Characters and demons share one stat block, so a demon card and a character shee
 - **HP** = 10 + (Vi × 3) + (Level × 4)
 - **MP** = 5 + (Ma × 2) + (Level × 2)
 
-**Building a character at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The character picks 1 weakness and 2 resists from Slash, Thrust, Strike, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks the basic attack: SLASH, THRUST or STRIKE (1d6 + St, Melee), or a gun (THRUST, 1d4 + St, Ranged). The templates don't set it. A level-1 character with Vi 3 has 23 HP.
+**Building a character at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The character picks 1 weakness and 2 resists from Slash, Thrust, Strike, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks a weapon: a Common Sword, Common Spear, Common Bat or Common Pistol (see Weapons). A level-1 character with Vi 3 has 23 HP.
 
 **Origin:** each player picks Human, Nahobino, Fiend (a demon-human hybrid), Demon or Animal. Origin is flavor only and gives no mechanical benefit. A Nahobino names the demon fused with them, any name they like; now and then the app shows that name in place of theirs. Animal is allowed but tough: animals can't really talk, so negotiating is mostly out for them. Wherever these rules say character, they mean a player character, whatever the origin, never a demon. A basic build for each origin follows below.
 
@@ -299,6 +299,27 @@ Each one raises a stat by 1 for good, as SMT V's incenses do. Incenses are for d
 | Balm of Life | Revive a Dying character or a knocked-out demon at full HP |
 
 **Rest:** a long rest is 8 hours of sleep, at most once a day, as in D&D. Everyone gets back all their HP and MP, ailments end, and knocked-out demons are revived at full HP. A Dying character can't wait for a rest: it still needs a revive before the end of the next enemy round.
+
+## Weapons
+
+A character's basic attack is made with a weapon, or with fists, claws or a bite.
+
+- **Weapons take bag space,** 1 each, equipped or not. Switching weapons is free.
+- **Attacks:** a weapon can make several attacks per use, each rolled to hit on its own. Basic attacks cost no MP.
+- **Weapon skill:** a weapon can give one skill. You can use it while the weapon is equipped. It takes no skill slot and costs its normal MP.
+- **Fists, claws and bite** (the Fiend, Demon and Animal templates and Mr. Black) need no bag space and are always there: 1d6 + St.
+- **Unarmed:** without a weapon or a natural attack, the basic attack is STRIKE for 1d4 + St, Melee.
+
+| Weapon | Type | Damage | Attacks | Skill |
+| --- | --- | --- | --- | --- |
+| Common Sword | Slash | 1d6 + St | 1 | – |
+| Common Bat | Strike | 1d6 + St | 1 | – |
+| Common Spear | Thrust | 1d6 + St | 1 | – |
+| Common Pistol | Thrust (gun) | 1d4 + St | 1 | – |
+| Fine Sword | Slash | 1d8 + St | 1 | – |
+| Fine Bat | Strike | 1d8 + St | 1 | – |
+| Fine Spear | Thrust | 1d8 + St | 1 | – |
+| Fine Pistol | Thrust (gun) | 1d6 + St | 1 | – |
 
 ## Press Turn
 

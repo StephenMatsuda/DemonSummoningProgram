@@ -10,12 +10,12 @@
 //   /deleteaccount "player"   (admin screen asks first, then the mailbox moves the account to its Deleted tab)
 //   /unlock "player" psy|nuclear|all
 
-import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount, cleanBag, addDemon, renameOldSkills } from './model.js';
+import { createDemon, slotsFor, allCombatants, maxHp, maxMp, bagCount, cleanBag, addDemon, renameOldSkills, ensureWeapons } from './model.js';
 import { rest, changeHp, changeMp } from './apply.js';
 import { levelUpDemon } from './levelup.js';
 import { parseEssence } from './essences.js';
 import { HIDDEN_ELEMENTS } from './rules/constants.js';
-import { addCustomSkill, registerCustomSkills } from './rules/parse.js';
+import { addCustomSkill, registerCustomSkills, addCustomWeapon, registerCustomWeapons } from './rules/parse.js';
 
 export const HELP = [
   ['/level "player" [n]', 'Gives n levels, or 1'],
@@ -42,7 +42,7 @@ export const HELP = [
   ['/help', 'Lists all commands'],
 ];
 
-const NEEDS_PLAYER = ['addskill', 'level', 'demon', 'demonlevel', 'fusion', 'fusiondemon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'gm', 'get', 'set', 'msg', 'deleteaccount', 'unlock'];
+const NEEDS_PLAYER = ['addskill', 'addweapon', 'level', 'demon', 'demonlevel', 'fusion', 'fusiondemon', 'remove', 'item', 'take', 'macca', 'hp', 'mp', 'skill', 'slot', 'bag', 'rest', 'gm', 'get', 'set', 'msg', 'deleteaccount', 'unlock'];
 
 /** Splits '/cmd "player" rest' into parts. */
 export function splitCommand(text) {
@@ -80,7 +80,7 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
   text = String(text).replace(/\bbludgeon\b/gi, 'Strike'); // the damage type's old name still works
   const s = splitCommand(text);
   if (!s) return { ok: false, error: 'Commands start with / — type /help for the list.' };
-  const known = HELP.some(([h]) => h.startsWith(`/${s.name} `) || h === `/${s.name}`) || ['hp', 'mp', 'fusiondemon', 'addskill'].includes(s.name);
+  const known = HELP.some(([h]) => h.startsWith(`/${s.name} `) || h === `/${s.name}`) || ['hp', 'mp', 'fusiondemon', 'addskill', 'addweapon'].includes(s.name);
   if (!known) return { ok: false, error: `Unknown command /${s.name}. Type /help.` };
   if (NEEDS_PLAYER.includes(s.name)) {
     if (!s.player) return { ok: false, error: `Put the player's name in quotes: /${s.name} "Name" …` };
@@ -234,6 +234,11 @@ export function parseCommand(text, data, { players = null, saves = {} } = {}) {
     }
     case 'rest': args.who = r || null; if (!whoOk(args.who)) return { ok: false, error: `${s.player} has nobody called ${args.who}.` }; markBoth(args.who); break;
     case 'get': break;
+    case 'addweapon': {
+      try { args.def = JSON.parse(r); } catch { return { ok: false, error: '/addweapon needs the weapon as JSON. Use the weapon maker on the GM screen.' }; }
+      if (!args.def?.name) return { ok: false, error: 'The weapon has no name.' };
+      break;
+    }
     case 'addskill': {
       // Sent by the GM screen just before /skill, so the player's phone knows a skill the rules don't list
       try { args.def = JSON.parse(r); } catch { return { ok: false, error: '/addskill needs the skill as JSON. Use the skill maker on the GM screen.' }; }
@@ -389,6 +394,12 @@ export function applyCommand(account, text, data) {
       account.customSkills = [...(account.customSkills || []).filter(d => d.name.toLowerCase() !== args.def.name.toLowerCase()), args.def];
       break;
     }
+    case 'addweapon': {
+      const made = addCustomWeapon(data, args.def);
+      if (made.error) { out.log.push(`Couldn't add ${args.def.name}: ${made.error}`); break; }
+      account.customWeapons = [...(account.customWeapons || []).filter(d => d.name.toLowerCase() !== args.def.name.toLowerCase()), args.def];
+      break;
+    }
     case 'skill': {
       const c = findWho(account, args.who);
       if (!c) { out.log.push(`Nobody called ${args.who}.`); break; }
@@ -435,6 +446,8 @@ export function applyCommand(account, text, data) {
       Object.assign(account, args.save, { name: keepName, version: Math.max(v, args.save.version || 0) });
       renameOldSkills(account);
       registerCustomSkills(data, account.customSkills);
+      registerCustomWeapons(data, account.customWeapons);
+      ensureWeapons(account, data);
       out.popups.push('The GM updated your save.');
       break;
     }

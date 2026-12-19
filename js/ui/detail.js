@@ -4,7 +4,7 @@
 
 import { shortReach } from '../engine/reach.js';
 import { mount, html, raw, esc, demonPic, characterPic, dialog, toast, colorElements, elIconInline, skillName, flickerName } from './dom.js';
-import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants } from '../model.js';
+import { maxHp, maxMp, slotsFor, affinities, innateOf, passivesOf, skillObjects, allCombatants, attackWeapon, weaponSkill, weaponChoices, equipWeapon, syncWeapon } from '../model.js';
 import { STATS, BAR_ELEMENTS, AILMENTS, HIDDEN_AILMENT_ELEMENT, HIDDEN_AILMENTS, ELEMENTAL_AILMENTS } from '../rules/constants.js';
 import { changeHp, changeMp, rest, ONGOING_LABEL } from '../apply.js';
 import { renderSkillPanel } from './skillpanel.js';
@@ -27,6 +27,10 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
   const lastSheet = { key: null, y: 0 };
   const render = () => {
     const keepScroll = !firstRender; firstRender = false;
+    if (isChar) syncWeapon(account, data); // a weapon that left the bag can't stay equipped
+    const held = isChar ? attackWeapon(c, data) : null; // null: a demon, or fists / claws / bite
+    const fromWeapon = isChar ? weaponSkill(c, data) : null;
+    const canSwitch = isChar && weaponChoices(account, data).length > 1;
     const hpMax = maxHp(c, data), mpMax = maxMp(c, data);
     const aff = affinities(c, data);
     const innate = innateOf(c, data);
@@ -66,13 +70,16 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
           ${endTurn ? raw(`<button class="btn" data-act="endTurn" style="margin-top:8px">End of turn, no damage: +${endTurn.stages} ${endTurn.kind === 'Accuracy' ? 'Acc/Eva' : endTurn.kind} stage</button>`) : ''}
         </div>
 
-        <div class="label" style="margin:14px 0 6px">Skills ${skills.length}/${slots}</div>
+        <div class="label" style="margin:14px 0 6px">Skills ${skills.length - (fromWeapon && !c.skills.includes(fromWeapon.name) ? 1 : 0)}/${slots}</div>
         <div class="skill-list">
+          <div class="attack-row">
           <button class="skill-row ${view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''}" data-act="skill" data-n="Attack">
-            <span>${raw(elIconInline(c.attackType))}Attack</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · ${c.gunAttack ? '1d4' : '1d6'} + St`))}</small></button>
+            <span>${raw(elIconInline(c.attackType))}${held ? held.name : c.natural?.label || 'Attack'}</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · ${held ? `${held.count}d${held.size}` : c.gunAttack ? '1d4' : '1d6'} + St${held && held.hits.fixed !== 1 ? ` · ${held.hits.text} attacks` : ''}`))}</small></button>
+          ${raw(canSwitch ? '<button class="btn weapon-switch" data-act="swap" aria-label="Switch weapon">⇄</button>' : '')}
+          </div>
           ${raw(skills.map(s => `<button class="skill-row ${view.mode === 'skill' && view.skill === s.name ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
-            <span>${skillName(s)}</span><small>${colorElements(tag(s, data, c))}</small></button>`).join(''))}
-          ${raw(Array.from({ length: Math.max(0, slots - skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}
+            <span>${skillName(s)}</span><small>${s === fromWeapon && !c.skills.includes(s.name) ? 'Weapon · ' : ''}${colorElements(tag(s, data, c))}</small></button>`).join(''))}
+          ${raw(Array.from({ length: Math.max(0, slots - c.skills.length) }, () => '<div class="skill-row empty">Empty slot</div>').join(''))}
         </div>
 
         ${raw(grid())}
@@ -224,6 +231,14 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
       view.check.result = rollCheck(c, data, view.stat, view.check.on);
       if (view.check.result.usedCriticalEye) { delete c.ongoing.criticalEye; save(); }
       render();
+    },
+    // The switch next to the basic attack: on to the next weapon in the bag (and fists, claws or bite)
+    swap: () => {
+      const choices = weaponChoices(account, data);
+      equipWeapon(account, data, choices[(choices.indexOf(c.weapon) + 1) % choices.length]);
+      view.mode = 'grid';
+      save(); render();
+      toast(`${c.name} now uses ${c.weapon || c.natural?.label || 'bare hands'}.`);
     },
     skill: el => {
       const n = el.dataset.n;

@@ -14,10 +14,10 @@ const POINTS = 8, MAX_STAT = 5;
 const STAT_NAMES = { St: 'Strength', Vi: 'Vitality', Ma: 'Magic', Ag: 'Agility', Lu: 'Luck' };
 // Basic attack: the player picks one; nothing comes from the origin. A gun is Ranged but rolls a smaller die.
 const ATTACKS = [
-  { type: 'Slash', gun: false, label: 'SLASH', text: '1d6 + St · Melee' },
-  { type: 'Thrust', gun: false, label: 'THRUST', text: '1d6 + St · Melee' },
-  { type: 'Strike', gun: false, label: 'STRIKE', text: '1d6 + St · Melee' },
-  { type: 'Thrust', gun: true, label: 'Gun (THRUST)', text: '1d4 + St · Ranged' },
+  { type: 'Slash', gun: false, label: 'Common Sword', text: 'SLASH · 1d6 + St · Melee' },
+  { type: 'Thrust', gun: false, label: 'Common Spear', text: 'THRUST · 1d6 + St · Melee' },
+  { type: 'Strike', gun: false, label: 'Common Bat', text: 'STRIKE · 1d6 + St · Melee' },
+  { type: 'Thrust', gun: true, label: 'Common Pistol', text: 'THRUST · 1d4 + St · Ranged' },
 ];
 const KINDS = [['physical', 'Physical'], ['magic', 'Magic'], ['ailment', 'Ailment'], ['support', 'Support'], ['recovery', 'Recovery'], ['passive', 'Passive']];
 

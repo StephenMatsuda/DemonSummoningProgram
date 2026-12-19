@@ -215,6 +215,10 @@ input, select { font: inherit; }
 .skill-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; min-height: 44px; cursor: pointer; text-align: left; font: 600 14px var(--sans); }
 .skill-row small { font: 12px var(--mono); color: var(--dim); white-space: nowrap; }
 .skill-row.on { border-color: var(--accent); background: var(--accent-soft); }
+/* The basic attack and its weapon switch */
+.attack-row { display: flex; gap: 5px; }
+.attack-row .skill-row { flex: 1; min-width: 0; }
+.weapon-switch { min-width: 48px; font-size: 20px; }
 .skill-row.empty { color: var(--line); border-style: dashed; cursor: default; font-weight: 400; }
 .cond-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .cond { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-height: 46px; padding: 6px; font: 600 12px var(--mono); cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; }

@@ -5,12 +5,14 @@ import { mount, html, raw, esc, dialog, toast } from './dom.js';
 import { listPlayers, postCommand, deleteAccount } from '../mailbox.js';
 import { parseCommand, HELP, aimAtDemon } from '../commands.js';
 import { maxHp, maxMp, bagLabel, itemCount } from '../model.js';
-import { loadGmSkills } from '../store.js';
-import { registerCustomSkills } from '../rules/parse.js';
+import { loadGmSkills, loadGmWeapons } from '../store.js';
+import { registerCustomSkills, registerCustomWeapons } from '../rules/parse.js';
 import { showSkillMaker } from './skillmaker.js';
+import { showWeaponMaker } from './weaponmaker.js';
 
 export function showAdmin({ data, adminCode, onExit }) {
   registerCustomSkills(data, loadGmSkills()); // the GM's own made-up skills, so /skill accepts them
+  registerCustomWeapons(data, loadGmWeapons()); // and weapons, so /item accepts them
   const view = { players: [], saves: {}, open: null, log: [], loading: true, editor: null, history: [], hIdx: -1 };
   const print = (text, cls = '') => { view.log.push({ text, cls }); if (view.log.length > 200) view.log.shift(); };
 
@@ -50,7 +52,7 @@ export function showAdmin({ data, adminCode, onExit }) {
   const render = () => {
     mount(html`
       <div class="screen admin">
-        <div class="topbar"><h1>GM</h1><button class="btn" data-act="skills">Skills</button><button class="btn" data-act="refresh">Refresh</button><button class="btn ghost" data-act="exit">Exit</button></div>
+        <div class="topbar"><h1>GM</h1><button class="btn" data-act="skills">Skills</button><button class="btn" data-act="weapons">Weapons</button><button class="btn" data-act="refresh">Refresh</button><button class="btn ghost" data-act="exit">Exit</button></div>
         ${view.loading ? raw('<div class="note">Loading the mailbox…</div>') : ''}
         <div class="col">${raw(view.players.map(file).join('') || (view.loading ? '' : '<div class="note">No players have synced yet.</div>'))}</div>
         ${view.editor ? raw(editorHtml()) : ''}
@@ -142,6 +144,13 @@ export function showAdmin({ data, adminCode, onExit }) {
       const made = name === 'skill' ? data.skills.get(args.skill.toLowerCase()) : null;
       const def = made?.custom ? loadGmSkills().find(d => d.name.toLowerCase() === made.name.toLowerCase()) : null;
       if (def) await postCommand(adminCode, player, `/addskill "${player}" ${JSON.stringify(def)}`);
+      // The same for a weapon made in the weapon maker, and for a made-up skill that weapon gives
+      const weapon = name === 'item' ? loadGmWeapons().find(d => d.name.toLowerCase() === String(args.item).toLowerCase()) : null;
+      if (weapon) {
+        const own = loadGmSkills().find(d => d.name.toLowerCase() === String(weapon.skill || '').toLowerCase());
+        if (own) await postCommand(adminCode, player, `/addskill "${player}" ${JSON.stringify(own)}`);
+        await postCommand(adminCode, player, `/addweapon "${player}" ${JSON.stringify(weapon)}`);
+      }
       await postCommand(adminCode, player, text);
       print(`Queued for ${player}. It arrives at their next sync.`, 'ok');
       document.getElementById('term-input').value = '';
@@ -152,6 +161,11 @@ export function showAdmin({ data, adminCode, onExit }) {
   const actions = {
     exit: () => onExit(),
     refresh: () => load(),
+    weapons: () => showWeaponMaker({
+      data, players: () => view.players.map(p => p.name),
+      onBack: () => render(),
+      onGive: text => { render(); send(text); },
+    }),
     skills: () => showSkillMaker({
       data, players: () => view.players.map(p => p.name),
       onBack: () => render(),
