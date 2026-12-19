@@ -255,6 +255,17 @@ These are the extra SMT V skills our demons learn. "Unique" means only that demo
 | Purple Smoke (unique: Lahmu) | Strike | 1 foe | 1d8 per hit + St | 3 | 8 | Secondary Confusion | unique |
 | Severing Bite (unique: Flauros) | Slash | 1 foe | 6d8 + St | 1 | 12 | +2 crit range | unique |
 | Akashic Arts (unique: Satanael) | Slash | 1 foe | 8d8 + St | 1 | 20 | +2 crit range | unique |
+| Panic Needle | Thrust | 1 foe | 2d4 + St | 1 | 4 | Secondary Confusion | 1 |
+| Piercing Hit | Thrust | 1 foe | 3d8 + St | 1 | 8 | Pierce | 2 |
+| Headshot | Thrust | A random foe per hit | 1d6 per hit + St | d4 | 6 | −5 to hit | 2 |
+| Muscle Punch | Strike | 1 foe | 4d8 + St; 6d8 above half your HP; 9d8 at full HP | 1 | 12 | – | 3 |
+| Madness Nails | Slash | All foes | 3d6 + St | 1 | 8 | – | 2 |
+| Yabusame Shot | Thrust | All foes | 2d8 + St | 1 | 12 | Pierce | 3 |
+| Mist Rush | Strike | A random foe per hit | 1d6 per hit + St | d4, min 2 | 10 | Secondary Mirage | 2 |
+| Astral Sainstrike (unique: Artemis) | Thrust | A random foe per hit | 1d4 per hit | 15 | 30 | – | unique |
+| Mac an Luin (unique: Fionn mac Cumhaill) | Slash | 1 foe | 9d8 + St | 1 | 20 | Crits roll the dice three times | unique |
+| Frenzied Chomp (unique: Hydra) | Thrust | 1 foe | 3d8 + St | 1 | 10 | Secondary ailment, medium chance. Roll d3 for which: 1 Poison · 2 Confusion · 3 Charm | unique |
+| Eat Whole (unique: Hydra) | Thrust | 1 foe | 3d8 + St | 1 | 8 | You heal that much HP | unique |
 
 ### Magic
 
@@ -277,6 +288,23 @@ These are the extra SMT V skills our demons learn. "Unique" means only that demo
 | Glacial Dragon Spiral (unique: Nyami Nyami) | Ice | 1 foe | 3d8 + Ma | 1 | 12 | Pierce | unique |
 | What Comes After Four (unique: Anansi) | Dark | 1 foe | 4d8 + Ma | 1 | 22 | Instakill, high chance | unique |
 | Glacial Blast (unique: Tzitzimitl) | Ice | A random foe per hit | 2d8 per hit + Ma | d4 + 1 | 30 | – | unique |
+| Shock | Elec | A random foe per hit | 1d4 per hit + Ma | d4 + 1 | 8 | – | 2 |
+| Ragnarok | Fire | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 20 | – | 3 |
+| Narukami | Elec | 1 foe | 4d8 + Ma | 1 | 15 | Pierce | 3 |
+| Deadly Wind | Force | 1 foe | 4d8 + Ma | 1 | 15 | Pierce | 3 |
+| Floral Gust | Force | A random foe per hit | 1d6 per hit + Ma | d4 + 1 | 20 | – | 3 |
+| FoxFire Rain (unique: Chironnupu) | Fire | All foes | 3d6 + Ma | 1 | 12 | – | unique |
+| Heat Haze Shot (unique: Aitvaras) | Fire | 1 foe | 2d8 + Ma | 1 | 8 | Secondary Mirage | unique |
+| Hellish Brand (unique: Adramelech) | Fire | All foes | 4d6 + Ma | 1 | 18 | Removes the targets' buffs | unique |
+| Raging HellFire (unique: Inanna) | Fire | 1 foe | 8d8 + Ma | 1 | 22 | – | unique |
+| Raging Blizzard (unique: Inanna) | Ice | 1 foe | 8d8 + Ma | 1 | 22 | – | unique |
+| Raging Lightning (unique: Inanna) | Elec | 1 foe | 8d8 + Ma | 1 | 22 | – | unique |
+| Raging Tempest (unique: Inanna) | Force | 1 foe | 8d8 + Ma | 1 | 22 | – | unique |
+| Eternal Blizzard (unique: Sukuna-Hikona) | Ice | A random foe per hit | 1d4 per hit + Ma | d4 + 2 | 18 | – | unique |
+| Hellish Spurt (unique: Anahita) | Ice | All foes | 3d6 + Ma | 1 | 12 | – | unique |
+| Souffle D'eclair (unique: Loup-garou) | Elec | 1 foe | 8d8 + Ma | 1 | 22 | – | unique |
+| Die For Me! (unique: Alice) | Dark | A random foe per hit | 4d8 + Ma | 1 | 18 | Instakill, medium chance | unique |
+| Toxic Breath (unique: Hydra) | Dark | All foes | 2d6 + Ma | 1 | 18 | Instakill, low chance. Secondary Poison | unique |
 
 ### Almighty, ailment and support
 
@@ -299,6 +327,16 @@ These are the extra SMT V skills our demons learn. "Unique" means only that demo
 | Donum Gladi (unique: Onyankopon) | Support | 1 ally | Their next physical attack deals double damage | 8 | unique |
 | Impaler's Animus (unique: Tzitzimitl) | Support | Self | Your next attack has Pierce and rolls its damage dice one extra time | 15 | unique |
 | Crucifixion (unique: Messiah) | Recovery | All allies | Heal to full HP and cure all ailments and debuffs, for every ally on the field. Costs all your max HP: you drop to 0 HP, and your character switches in at once and gets the same | 0 | unique |
+| Energy Drain | Almighty | 1 foe | 2d6 + Ma damage, drained as both HP and MP | 6 | 2 |
+| Freikugel | Almighty | 1 foe | 8d8 + Ma damage. Can crit | 30 | 4 |
+| Toxic Fluid | Ailment | 1 foe | Inflicts Poison, medium chance. Also casts Rakunda on the target | 7 | 1 |
+| Dream Vortex | Ailment | All foes | Tries Sleep and Mirage on every foe, rolled separately | 10 | 2 |
+| Raging Force (unique: Zaou-Gongen) | Almighty | All foes | 4d6 + Ma, secondary Seal | 30 | unique |
+| Sanguine Drain (unique: Manananggal) | Almighty | All foes | 1d8 + Ma damage, and you heal that much HP. Also casts Tarunda on all foes | 15 | unique |
+| Humble Blessing (unique: Angel) | Recovery | All allies | Heal every ally on the field 2d6 + Ma | 6 | unique |
+| Ancient Mother's Love (unique: Danu) | Recovery | All allies | Heal every ally on the field 6d8 + Ma. Cure all ailments. Remove all debuffs | 40 | unique |
+| Eleusinian Harvest (unique: Demeter) | Recovery | All allies | Heal every ally on the field to full HP and cure all ailments | 50 | unique |
+| Vigilant Cheer (unique: Chironnupu) | Support | All allies | Defense +2 stages. Accuracy and Evasion +2 stages | 20 | unique |
 
 ### Passives
 
@@ -306,8 +344,9 @@ These are the extra SMT V skills our demons learn. "Unique" means only that demo
 | --- | --- | --- |
 | Boon Boost EX | Your buffs and debuffs last 2 rounds longer | 3 |
 | Inspiring Leader (unique: Orthrus) | At each level-up, you can take 1 random skill instead of the skill your list gives at that level. It is an active or a passive, picked at random, and is drawn like a character's level-up offer, with no wildcard | unique |
+| Hellish Mask | Rolls to inflict an ailment on you get −5, and an instakill against you needs 1 higher on the die | 3 |
 
-**Left out on purpose:** Omagatoki skills and race Magatsuhi skills (Fairy Banquet, Sea of Stars, Eternal Prayer, Waters of Youth, Twilight Wave, Accursed Poison, Soul Drain, Freikugel EX) are parked with Magatsuhi. Group skills like Frost Storm, Feline Fury and Bouncy Body need several demons and Magatsuhi, so they're parked too. Humble Blessing didn't turn up with an effect, so it waits. Guardian Angels and Fairies' Game are group skills.
+**Left out on purpose:** Omagatoki skills and race Magatsuhi skills (Fairy Banquet, Sea of Stars, Eternal Prayer, Waters of Youth, Twilight Wave, Accursed Poison, Soul Drain, Freikugel EX) are parked with Magatsuhi. Group skills like Frost Storm, Feline Fury and Bouncy Body need several demons and Magatsuhi, so they're parked too. Guardian Angels and Fairies' Game are group skills.
 
 ## Passive skills
 
