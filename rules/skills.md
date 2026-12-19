@@ -14,11 +14,11 @@ Every skill has its own dice formula. Physical skills add St, magic adds Ma, and
 
 ## Physical skills
 
-Every skill here comes from SMT V, plus the Gun skills from SMT IV, which count as Thrust, and the tier 4 skills (see below). SMT doesn't split physical damage, so each skill is sorted into Slash, Thrust or Bludgeon by what it does.
+Every skill here comes from SMT V, plus the Gun skills from SMT IV, which count as Thrust, and the tier 4 skills (see below). SMT doesn't split physical damage, so each skill is sorted into Slash, Thrust or Strike by what it does.
 
 - **Slash sweeps:** its all-foes skills cost the same MP as single-target ones.
 - **Thrust finds openings:** every Thrust skill has +1 crit range.
-- **Bludgeon hits hardest:** it rolls the most dice.
+- **Strike hits hardest:** it rolls the most dice.
 
 **Physical dice:** physical skills roll more dice than magic of the same tier, most of all the ones with no extra effect. No physical skill uses d12s, so buffs and debuffs rarely need the above-d12 rule.
 
@@ -65,13 +65,13 @@ SMT effects translate like this: "high crit rate" is +1 crit range, "high damage
 | Steel Needle | 1 foe | 1d4 per hit + St | d4 | 7 | +1 crit range | 2 |
 | Myriad Arrows (Gun) | A random foe per hit | 1d4 per hit + St | d4, min 2 | 6 | – | 2 |
 | Hammer of Justice | 1 foe | 5d8 + St | 1 | 14 | Afterwards the target counts as Weak to Thrust for the next Thrust hit, until the end of your side's next round. Null, Repel and Drain still work | 3 |
-| Mania Bullet (Gun) | 1 foe | 5d8 + St | 1 | 14 | Afterwards the target counts as Weak to Slash, Thrust and Bludgeon for the next physical hit, until the end of your side's next round. Null, Repel and Drain still work | 3 |
+| Mania Bullet (Gun) | 1 foe | 5d8 + St | 1 | 14 | Afterwards the target counts as Weak to Slash, Thrust and Strike for the next physical hit, until the end of your side's next round. Null, Repel and Drain still work | 3 |
 | Toxic Sting | 1 foe | 2d4 + St | 1 | 4 | Secondary Poison | 1 |
 | Dream Needle | 1 foe | 2d4 + St | 1 | 4 | Secondary Sleep | 1 |
 | Madness Needle | 1 foe | 2d4 + St | 1 | 4 | Secondary Confusion | 1 |
 | Venom Chaser | 1 foe | 2d4 + St | 1 | 5 | Dice rolled twice if the target is Poisoned (extra damage) | 1 |
 
-### Bludgeon (the most dice)
+### Strike (the most dice)
 
 | Skill | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -244,15 +244,15 @@ These are the extra SMT V skills our demons learn. "Unique" means only that demo
 | Bestial Bite | Thrust | 1 foe | 2d4 + St | 1 | 2 | Crits roll the dice three times | 1 |
 | Needle Spray | Thrust | 1 foe | 1d4 per hit + St | d4 | 5 | +1 crit range | 1 |
 | Pierce Armor | Thrust | 1 foe | 1d4 per hit + St | d4, max 3 | 5 | Also casts Rakunda on the target | 1 |
-| Berserker God | Bludgeon | 1 foe | 2d6 + St | 1 | 4 | +1 crit range | 1 |
-| Blinding Strike | Bludgeon | 1 foe | 2d6 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
-| Beatdown | Bludgeon | 1 foe | 2d6 + St; 3d8 above half your HP; 6d8 at full HP | 1 | 5 | – | 3 |
-| Buchikamashi | Bludgeon | 1 foe | 2d6 + St; 3d8 above half the target's HP; 6d8 at full HP | 1 | 5 | – | 3 |
-| Puncture Punch | Bludgeon | 1 foe | 3d8 + St | 1 | 6 | Pierce | 2 |
-| Crusher Onslaught | Bludgeon | All foes | 3d6 + St | 1 | 6 | −5 to hit | 2 |
-| Hell Spin (unique: Hell Biker) | Bludgeon | All foes | 6d8 + St | 1 | 15 | – | unique |
+| Berserker God | Strike | 1 foe | 2d6 + St | 1 | 4 | +1 crit range | 1 |
+| Blinding Strike | Strike | 1 foe | 2d6 + St | 1 | 5 | Also casts Sukunda on the target | 1 |
+| Beatdown | Strike | 1 foe | 2d6 + St; 3d8 above half your HP; 6d8 at full HP | 1 | 5 | – | 3 |
+| Buchikamashi | Strike | 1 foe | 2d6 + St; 3d8 above half the target's HP; 6d8 at full HP | 1 | 5 | – | 3 |
+| Puncture Punch | Strike | 1 foe | 3d8 + St | 1 | 6 | Pierce | 2 |
+| Crusher Onslaught | Strike | All foes | 3d6 + St | 1 | 6 | −5 to hit | 2 |
+| Hell Spin (unique: Hell Biker) | Strike | All foes | 6d8 + St | 1 | 15 | – | unique |
 | Carnage Fang (unique: Hayataro) | Thrust | 1 foe | 5d8 + St | 1 | 12 | Crits roll the dice three times | unique |
-| Purple Smoke (unique: Lahmu) | Bludgeon | 1 foe | 1d8 per hit + St | 3 | 8 | Secondary Confusion | unique |
+| Purple Smoke (unique: Lahmu) | Strike | 1 foe | 1d8 per hit + St | 3 | 8 | Secondary Confusion | unique |
 | Severing Bite (unique: Flauros) | Slash | 1 foe | 6d8 + St | 1 | 12 | +2 crit range | unique |
 | Akashic Arts (unique: Satanael) | Slash | 1 foe | 8d8 + St | 1 | 20 | +2 crit range | unique |
 
@@ -311,7 +311,7 @@ These are the extra SMT V skills our demons learn. "Unique" means only that demo
 
 ## Passive skills
 
-Passives use a skill slot and are always on, and a higher tier replaces a lower one. Every passive comes from SMT V, except the single-type physical ones (Slash, Thrust and Bludgeon), which are homebrew. Phys passives cover all three physical types, sit one tier above the single-type ones and replace them. There are no Gun passives: Gun skills count as Thrust.
+Passives use a skill slot and are always on, and a higher tier replaces a lower one. Every passive comes from SMT V, except the single-type physical ones (Slash, Thrust and Strike), which are homebrew. Phys passives cover all three physical types, sit one tier above the single-type ones and replace them. There are no Gun passives: Gun skills count as Thrust.
 
 ### Boosts
 
@@ -319,10 +319,10 @@ Pleroma adds a share of the damage dice's highest possible roll instead of chang
 
 | Skill | Effect | Tier |
 | --- | --- | --- |
-| \[Element\] Pleroma | Each hit adds ¼ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty | 2 |
-| High \[Element\] Pleroma | Each hit adds ½ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty | 3 |
-| Phys Pleroma | Each hit of a Slash, Thrust or Bludgeon skill adds ¼ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Replaces Slash, Thrust and Bludgeon Pleroma | 3 |
-| High Phys Pleroma | Each hit of a Slash, Thrust or Bludgeon skill adds ½ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Replaces High Slash, Thrust and Bludgeon Pleroma | 4 |
+| \[Element\] Pleroma | Each hit adds ¼ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Exists for Slash, Thrust, Strike, Fire, Ice, Elec, Force, Light, Dark and Almighty | 2 |
+| High \[Element\] Pleroma | Each hit adds ½ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Exists for Slash, Thrust, Strike, Fire, Ice, Elec, Force, Light, Dark and Almighty | 3 |
+| Phys Pleroma | Each hit of a Slash, Thrust or Strike skill adds ¼ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Replaces Slash, Thrust and Strike Pleroma | 3 |
+| High Phys Pleroma | Each hit of a Slash, Thrust or Strike skill adds ½ of its damage dice's highest possible roll, rounded down, once for every time the dice are rolled. Replaces High Slash, Thrust and Strike Pleroma | 4 |
 | Heal Pleroma / High Heal Pleroma | Adds ¼ or ½ of the healing dice's highest possible roll, rounded down, once for every time the dice are rolled | 2 / 3 |
 | Bloody Glee | +1 crit range | 2 |
 | Murderous Glee | +2 crit range | 3 |
@@ -344,8 +344,8 @@ Pleroma adds a share of the damage dice's highest possible roll instead of chang
 
 | Skill | Effect | Tier |
 | --- | --- | --- |
-| Resist / Null / Repel / Drain \[Element\] | Gives you that affinity. Exists for Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark | 1 / 2 / 4 / 4 |
-| Resist / Null / Repel / Drain Phys | Gives you that affinity for Slash, Thrust and Bludgeon together, and replaces the single-type versions | 2 / 3 / 4 / 4 |
+| Resist / Null / Repel / Drain \[Element\] | Gives you that affinity. Exists for Slash, Thrust, Strike, Fire, Ice, Elec, Force, Light and Dark | 1 / 2 / 4 / 4 |
+| Resist / Null / Repel / Drain Phys | Gives you that affinity for Slash, Thrust and Strike together, and replaces the single-type versions | 2 / 3 / 4 / 4 |
 | Resist \[Ailment\] | Rolls to inflict that ailment on you get −5. Exists for Poison, Sleep, Confusion, Charm, Seal and Mirage | 1 |
 | Resist Burn / Shock / Freeze | Rolls to inflict that ailment on you get −5 | 1 |
 | Null Charm | Charm can't affect you | 2 |
@@ -403,12 +403,12 @@ Qi lets a melee fighter strike from a distance. A combatant can hold several Qi 
 
 ### Heavy Weight (homebrew)
 
-Heavy Weight turns a single-target Bludgeon strike into a cone. The cone works like any AoE (Core Rules: Combat map). Heavy Weight Champion replaces Heavy Weight Powerhouse.
+Heavy Weight turns a single-target Strike skill into a cone. The cone works like any AoE (Core Rules: Combat map). Heavy Weight Champion replaces Heavy Weight Powerhouse.
 
 | Skill | Effect | Tier |
 | --- | --- | --- |
-| Heavy Weight Powerhouse | Your single-target Bludgeon skills become a Cone 2 | 2 |
-| Heavy Weight Champion | Your single-target Bludgeon skills become a Cone 4 | 3 |
+| Heavy Weight Powerhouse | Your single-target Strike skills become a Cone 2 | 2 |
+| Heavy Weight Champion | Your single-target Strike skills become a Cone 4 | 3 |
 
 ## Dracostrikes, Raptorstrikes and homebrew skills
 
@@ -459,15 +459,15 @@ The arrows are Thrust (Gun), so they're Ranged and get Thrust's +1 crit range. R
 
 ### Conjured weapons (homebrew)
 
-Ranged magic that deals Thrust or Bludgeon damage. They use Ma and count as magic: Concentrate doubles them and Makarakarn repels them. Unlike other magic, they can crit. They don't get Thrust's +1 crit range or Bludgeon's bigger dice, and Thrust or Bludgeon Pleroma doesn't add to them.
+Ranged magic that deals Thrust or Strike damage. They use Ma and count as magic: Concentrate doubles them and Makarakarn repels them. Unlike other magic, they can crit. They don't get Thrust's +1 crit range or Strike's bigger dice, and Thrust or Strike Pleroma doesn't add to them.
 
 | Skill | Type | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cast Dagger | Thrust (magic) | 1 foe | 1d8 + Ma | 1 | 3 | Ranged. Can crit | 1 |
 | Summon Dagger | Thrust (magic) | 1 foe | 2d8 + Ma | 1 | 6 | Ranged. Can crit | 2 |
 | Conjure Dagger | Thrust (magic) | 1 foe | 4d8 + Ma | 1 | 12 | Ranged. Can crit | 3 |
-| Cast Hammer | Bludgeon (magic) | 1 foe | 1d8 + Ma | 1 | 3 | Ranged. Can crit | 1 |
-| Conjure Hammer | Bludgeon (magic) | 1 foe | 4d8 + Ma | 1 | 12 | Ranged. Can crit | 3 |
+| Cast Hammer | Strike (magic) | 1 foe | 1d8 + Ma | 1 | 3 | Ranged. Can crit | 1 |
+| Conjure Hammer | Strike (magic) | 1 foe | 4d8 + Ma | 1 | 12 | Ranged. Can crit | 3 |
 
 **Who learns Qi, conjured weapons and Heavy Weight:** Cast Dagger goes to Pixie, Conjure Dagger to Leanan Sidhe, Heavy Weight Powerhouse and Heavy Weight Champion to Ippon-Datara, Jian Qi to Ose, and Divine Jian Qi to Archangel. Each one replaced an extra (\*) at the same level on the Demons tab.
 
@@ -486,7 +486,7 @@ Two playstyles that work in any fight. Implants make a foe Weak and suit Vi buil
 | Skill | Effect | Target | MP | Tier |
 | --- | --- | --- | --- | --- |
 | Makinesis | Random weakness, rolled on the d20: Fire, Ice, Elec or Force | 1 foe | 3 | 1 |
-| Tetrakinesis | Random weakness, rolled on the d20: Slash, Thrust or Bludgeon | 1 foe | 4 | 1 |
+| Tetrakinesis | Random weakness, rolled on the d20: Slash, Thrust or Strike | 1 foe | 4 | 1 |
 | Axiakinesis | Random weakness, rolled on the d20: Light or Dark | 1 foe | 4 | 2 |
 | Thermakinesis | Random weakness, rolled on the d20: Fire or Ice | 1 foe | 4 | 2 |
 | Kairoskinesis | Random weakness, rolled on the d20: Elec or Force | 1 foe | 4 | 2 |
@@ -498,7 +498,7 @@ Two playstyles that work in any fight. Implants make a foe Weak and suit Vi buil
 | Skotokinesis | Weakness to Dark | 1 foe | 6 | 3 |
 | Xiphokinesis | Weakness to Slash | 1 foe | 6 | 3 |
 | Dorykinesis | Weakness to Thrust | 1 foe | 6 | 3 |
-| Rhopalokinesis | Weakness to Bludgeon | 1 foe | 6 | 3 |
+| Rhopalokinesis | Weakness to Strike | 1 foe | 6 | 3 |
 | Greater Pyrokinesis | Weakness to Fire on everyone inside | Foes in a circle 3 | 10 | 4 |
 | Greater Cryokinesis | Weakness to Ice on everyone inside | Foes in a circle 3 | 10 | 4 |
 | Greater Electrokinesis | Weakness to Elec on everyone inside | Foes in a circle 3 | 10 | 4 |
@@ -507,8 +507,8 @@ Two playstyles that work in any fight. Implants make a foe Weak and suit Vi buil
 | Greater Skotokinesis | Weakness to Dark on everyone inside | Foes in a circle 3 | 10 | 4 |
 | Greater Xiphokinesis | Weakness to Slash on everyone inside | Foes in a circle 3 | 10 | 4 |
 | Greater Dorykinesis | Weakness to Thrust on everyone inside | Foes in a circle 3 | 10 | 4 |
-| Greater Rhopalokinesis | Weakness to Bludgeon on everyone inside | Foes in a circle 3 | 10 | 4 |
-| Pankinesis | Weakness to an element you pick: Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light or Dark. It lasts for every hit of that element until the end of the current round | 1 foe | 20 | 4 |
+| Greater Rhopalokinesis | Weakness to Strike on everyone inside | Foes in a circle 3 | 10 | 4 |
+| Pankinesis | Weakness to an element you pick: Slash, Thrust, Strike, Fire, Ice, Elec, Force, Light or Dark. It lasts for every hit of that element until the end of the current round | 1 foe | 20 | 4 |
 
 **Why one hit:** a weakness hit flips an icon instead of spending it, so a weakness that lasted two rounds would give a party of four about 14 weak hits for one icon. A one-hit implant pays back its own icon and adds one doubled hit. Pankinesis, lasting the current round, turns about 6 hits of a four-player round into weak hits: about twice the damage on that foe for that round.
 
@@ -529,7 +529,7 @@ The tier 3 and 4 names come from Greek: Skoto- is darkness, Xipho- a sword, Dory
 
 | Skill | Type | Target | Damage | Hits | MP | Extra | Tier |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Palm Strike | Bludgeon | 1 foe | 2d6 + St | 1 | 5 | When it hits, reveals the target's weaknesses | 1 |
+| Palm Strike | Strike | 1 foe | 2d6 + St | 1 | 5 | When it hits, reveals the target's weaknesses | 1 |
 | Pressure Point | Thrust | 1 foe | 3d8 + St | 1 | 7 | When it hits, reveals the target's whole affinity chart | 2 |
 
 ### Reading passives

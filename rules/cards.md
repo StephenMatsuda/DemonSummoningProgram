@@ -7,7 +7,7 @@ Every roster demon's card and the fusion charts. Skills and innates are on the D
 Each card is converted from the demon's stats in SMT V. Zhu Tun She, Unicorn, Halphas and Cherub come from SMT V: Vengeance, Virtue from Nocturne and Seraph from Strange Journey. Camazotz, Ogun and Wendigo come from SMT IV; Hermes, Lucia, Robin Hood, Ose Hallel, Flauros Hallel, Manitou, Messiah and Satanael were made for this game. A card's stats total 12 + 2 × its level, split in the same proportions as the demon's stats in its game. Its d20 growth table uses those proportions too. HP is 10 + Vi × 3 + level × 4, MP is 5 + Ma × 2 + level × 2, and Evasion is 5 + Ag.
 
 - **Growth:** whenever the demon gains a level, roll its growth d20 twice and add 1 to each stat rolled. That comes to 2 points a level, the same pace as the stat budget.
-- **Phys** stands for Slash, Thrust and Bludgeon together.
+- **Phys** stands for Slash, Thrust and Strike together.
 - **Ailments** use SMT V's six: Charm, Seal, Confusion, Poison, Sleep and Mirage. Anything a card doesn't list is neutral. Burning, Shock and Frozen aren't listed: they follow the card's Fire, Elec and Ice affinity (Null, Repel or Drain gives Null, Resist gives Resist, Weak or neutral gives neutral), unless the GM overrides it.
 - **Personality** isn't fixed on the card. The GM picks one or rolls a d6 each time the party meets the demon.
 
@@ -203,7 +203,7 @@ Every demon's basic attack uses the physical type it's most associated with. Dam
 | --- | --- |
 | Slash | Preta, Neko Shogun, Daemon, Cait Sith, Angel, Turdak, Archangel, Andras, Incubus, Naga, Mothman, Ose, Principality, Yakshini, Koppa Tengu, Nekomata, Power, Cherub, Seraph, Camazotz, Hermes, Rakshasa, Ogun, Wendigo, Flauros, Ose Hallel, Flauros Hallel, Tzitzimitl, Messiah, Orthrus |
 | Thrust | Zhu Tun She, Onmoraki, Unicorn, Halphas, Tsuchigumo, Bicorn, Shiisaa, Makami, Berith, Matador, Feng Huang, Inugami, Eligor, Hayataro, Robin Hood, Anansi, Satanael |
-| Bludgeon | Slime, Pixie, Kodama, Mandrake, Sandman, Erthys, Aeros, Aquans, Flaemis, Agathion, Mermaid, Fortuna, Apsaras, Leanan Sidhe, Ippon-Datara, Legion, Pyro Jack, Ame-no-Uzume, Oni, Kikuri-Hime, Jack Frost, Daisoujou, Kelpie, King Frost, Hell Biker, Virtue, Dominion, Throne, Mother Harlot, Trumpeter, Beelzebub, Nyami Nyami, Lucia, Loa, Thoth, Quetzalcoatl, Lahmu, Onyankopon, Manitou, Black Frost |
+| Strike | Slime, Pixie, Kodama, Mandrake, Sandman, Erthys, Aeros, Aquans, Flaemis, Agathion, Mermaid, Fortuna, Apsaras, Leanan Sidhe, Ippon-Datara, Legion, Pyro Jack, Ame-no-Uzume, Oni, Kikuri-Hime, Jack Frost, Daisoujou, Kelpie, King Frost, Hell Biker, Virtue, Dominion, Throne, Mother Harlot, Trumpeter, Beelzebub, Nyami Nyami, Lucia, Loa, Thoth, Quetzalcoatl, Lahmu, Onyankopon, Manitou, Black Frost |
 
 ### Unique skill shapes
 

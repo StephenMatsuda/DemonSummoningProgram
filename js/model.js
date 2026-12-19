@@ -187,7 +187,27 @@ export function cleanBag(account) {
 // Skills the rules renamed: a save that still has the old name gets the new one when the account is opened or
 // replaced by /set, so the skill isn't lost. Old name (lowercase) → new name.
 const RENAMED_SKILLS = { 'crimson moon sword art': 'Crimson Sword', 'roar': 'Fierce Roar' }; // 2026-12-04 shorter for level-up cards; Roar is Fierce Roar in SMT V (2026-12-18)
+/**
+ * The Bludgeon damage type is called Strike since 2026-12-19. Moves anything saved under the old name over (affinities,
+ * attack type, skill names, made-up skills), in place. The player's own notes are left as written.
+ */
+export function renameOldElement(v) {
+  const word = s => s.replace(/BLUDGEON/g, 'STRIKE').replace(/Bludgeon/g, 'Strike').replace(/bludgeon/g, 'strike');
+  if (typeof v === 'string') return word(v);
+  if (Array.isArray(v)) v.forEach((x, i) => { v[i] = renameOldElement(x); });
+  else if (v && typeof v === 'object') {
+    for (const k of Object.keys(v)) {
+      if (k === 'notes') continue;
+      const value = renameOldElement(v[k]), key = word(k);
+      if (key !== k) delete v[k];
+      v[key] = value;
+    }
+  }
+  return v;
+}
+
 export function renameOldSkills(account) {
+  renameOldElement(account);
   const fix = n => RENAMED_SKILLS[String(n).toLowerCase()] || n;
   for (const c of allCombatants(account)) if (Array.isArray(c.skills)) c.skills = c.skills.map(fix);
   for (const o of account.skillOffers || []) if (o.skill) o.skill = fix(o.skill);

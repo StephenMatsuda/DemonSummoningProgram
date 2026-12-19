@@ -2,9 +2,9 @@
 
 export const STATS = ['St', 'Vi', 'Ma', 'Ag', 'Lu'];
 
-export const PHYS = ['Slash', 'Thrust', 'Bludgeon'];
+export const PHYS = ['Slash', 'Thrust', 'Strike'];
 // The 9 boxes on the player's element bar, in order.
-export const BAR_ELEMENTS = ['Slash', 'Thrust', 'Bludgeon', 'Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark'];
+export const BAR_ELEMENTS = ['Slash', 'Thrust', 'Strike', 'Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark'];
 // Hidden elements: shown only once the GM gives an account something that mentions them.
 export const HIDDEN_ELEMENTS = ['Psy', 'Nuclear'];
 export const ELEMENTS = [...BAR_ELEMENTS, 'Almighty', ...HIDDEN_ELEMENTS];

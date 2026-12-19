@@ -175,7 +175,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
     const row = info.get(a);
     const E = e.toUpperCase();
     const notes = [];
-    if (['Slash', 'Thrust', 'Bludgeon'].includes(e) && info.physical) notes.push(info.physical);
+    if (['Slash', 'Thrust', 'Strike'].includes(e) && info.physical) notes.push(info.physical);
     if (['Light', 'Dark'].includes(e) && info.lightDark) notes.push(info.lightDark);
     const ailment = Object.entries(ELEMENTAL_AILMENTS).find(([, el]) => el === e)?.[0];
     if (ailment) notes.push(`${E} spells can inflict ${ailment}. "More" under Conditions says what it does.`);
@@ -324,7 +324,7 @@ function artBlock(c, isChar, aff, elements, hiddenSlots, view) {
 
 /** Element icon: the image file if present, else a short label. */
 function elIcon(e) {
-  const short = { Slash: 'Sla', Thrust: 'Thr', Bludgeon: 'Blu', Fire: 'Fir', Ice: 'Ice', Elec: 'Ele', Force: 'For', Light: 'Lig', Dark: 'Dar', Psy: 'Psy', Nuclear: 'Nuc' }[e] || e;
+  const short = { Slash: 'Sla', Thrust: 'Thr', Strike: 'Str', Fire: 'Fir', Ice: 'Ice', Elec: 'Ele', Force: 'For', Light: 'Lig', Dark: 'Dar', Psy: 'Psy', Nuclear: 'Nuc' }[e] || e;
   return `<span class="el-ph">${short}<img src="images/elements/${e.toLowerCase()}.png" alt="" style="visibility:hidden" onload="this.style.visibility='visible';this.parentNode.classList.add('has-img')" onerror="this.remove()"></span>`;
 }
 

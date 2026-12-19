@@ -16,7 +16,7 @@ const STAT_NAMES = { St: 'Strength', Vi: 'Vitality', Ma: 'Magic', Ag: 'Agility',
 const ATTACKS = [
   { type: 'Slash', gun: false, label: 'SLASH', text: '1d6 + St · Melee' },
   { type: 'Thrust', gun: false, label: 'THRUST', text: '1d6 + St · Melee' },
-  { type: 'Bludgeon', gun: false, label: 'BLUDGEON', text: '1d6 + St · Melee' },
+  { type: 'Strike', gun: false, label: 'STRIKE', text: '1d6 + St · Melee' },
   { type: 'Thrust', gun: true, label: 'Gun (THRUST)', text: '1d4 + St · Ranged' },
 ];
 const KINDS = [['physical', 'Physical'], ['magic', 'Magic'], ['ailment', 'Ailment'], ['support', 'Support'], ['recovery', 'Recovery'], ['passive', 'Passive']];

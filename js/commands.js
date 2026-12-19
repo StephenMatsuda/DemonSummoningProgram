@@ -77,6 +77,7 @@ function matchSuffix(text, map) {
  * Returns {ok, error, cmd} where cmd = {name, player, args}.
  */
 export function parseCommand(text, data, { players = null, saves = {} } = {}) {
+  text = String(text).replace(/\bbludgeon\b/gi, 'Strike'); // the damage type's old name still works
   const s = splitCommand(text);
   if (!s) return { ok: false, error: 'Commands start with / — type /help for the list.' };
   const known = HELP.some(([h]) => h.startsWith(`/${s.name} `) || h === `/${s.name}`) || ['hp', 'mp', 'fusiondemon', 'addskill'].includes(s.name);

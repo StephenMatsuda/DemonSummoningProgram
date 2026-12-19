@@ -38,7 +38,7 @@ export function supportEffect(skill) {
   if (/Repels the next non-Almighty physical hit/.test(t)) e.ongoing.push('tetrakarn');
   if (/Repels the next non-Almighty magic hit/.test(t)) e.ongoing.push('makarakarn');
   // A Wall names its element in its skill name (Fire Wall); a unique one can say it in the text instead
-  if (/Raises the ally's affinity/.test(t)) e.wall = /affinity to (Slash|Thrust|Bludgeon|Fire|Ice|Elec|Force|Light|Dark)\b/.exec(t)?.[1] || name.split(' ')[0];
+  if (/Raises the ally's affinity/.test(t)) e.wall = /affinity to (Slash|Thrust|Strike|Fire|Ice|Elec|Force|Light|Dark)\b/.exec(t)?.[1] || name.split(' ')[0];
   if (/cure all ailments|cure its ailments|cure every ailment/i.test(t)) e.cure = true;
   if (/\bRevive .* at half/i.test(t)) e.revive = 'half';
   if (/\bRevive .* at full/i.test(t)) e.revive = 'full';

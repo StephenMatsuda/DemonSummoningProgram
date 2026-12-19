@@ -64,7 +64,7 @@ Only skills add to checks. All their bonuses stack. Affinities from a demon card
 | Resist Burn / Shock / Freeze | +5 to Vi checks against heat / electric shocks / cold |
 | Resist Elemental / Mental / Detrimental | The bonuses of the three ailments it covers, added together (Resist Mental: +5 to all Vi checks and +10 to negotiation checks) |
 | Null, Repel or Drain of any of the above (Null Charm included) | +10 to the same checks instead of +5 |
-| Pleromas | +5 to Ma checks about that element or type, High Pleromas +10. Phys Pleroma covers Slash, Thrust and Bludgeon. Heal Pleroma / High: +5 / +10 to Ma checks about medicine |
+| Pleromas | +5 to Ma checks about that element or type, High Pleromas +10. Phys Pleroma covers Slash, Thrust and Strike. Heal Pleroma / High: +5 / +10 to Ma checks about medicine |
 | Auto-Tarukaja / Rakukaja / Sukukaja | +1 to St / Vi / Ag checks. Auto-Mataru / Maraku / Masuku: +2 |
 | Auto-Tarunda, Auto-Rakunda, Auto-Sukunda | +5 each to Ma checks to intimidate someone |
 | Light Life Aid, Light Mana Aid, Life Aid, Mana Aid | +5 to Ma checks about medicine. Victory Cry: +10 |
@@ -101,7 +101,7 @@ Characters and demons share one stat block, so a demon card and a character shee
 - **HP** = 10 + (Vi × 3) + (Level × 4)
 - **MP** = 5 + (Ma × 2) + (Level × 2)
 
-**Building a character at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The character picks 1 weakness and 2 resists from Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks the basic attack: SLASH, THRUST or BLUDGEON (1d6 + St, Melee), or a gun (THRUST, 1d4 + St, Ranged). The templates don't set it. A level-1 character with Vi 3 has 23 HP.
+**Building a character at level 1:** every stat starts at 1. Add 8 points, with no stat above 5. The character picks 1 weakness and 2 resists from Slash, Thrust, Strike, Fire, Ice, Elec, Force, Light and Dark, all three different, and starts with any 2 skills of tier 1 or 2. The player also picks the basic attack: SLASH, THRUST or STRIKE (1d6 + St, Melee), or a gun (THRUST, 1d4 + St, Ranged). The templates don't set it. A level-1 character with Vi 3 has 23 HP.
 
 **Origin:** each player picks Human, Nahobino, Fiend (a demon-human hybrid), Demon or Animal. Origin is flavor only and gives no mechanical benefit. A Nahobino names the demon fused with them, any name they like; now and then the app shows that name in place of theirs. Animal is allowed but tough: animals can't really talk, so negotiating is mostly out for them. Wherever these rules say character, they mean a player character, whatever the origin, never a demon. A basic build for each origin follows below.
 
@@ -112,9 +112,9 @@ Each template is a ready level-1 build: the stat spread already uses the 8 point
 | Template | Origin | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Starting skills | Innate | Plays as |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Hero | Human | 2 / 3 / 2 / 3 / 3 | 23 / 11 | Thrust (gun) | Needle Shot, Dia | **Indomitable Human Spirit:** once per fight, a hit that would drop you to 0 HP leaves you at 1 HP, and you gain Attack +2 stages | Support gunner and the party's talker |
-| Wizard | Human | 1 / 4 / 4 / 2 / 2 | 26 / 15 | Bludgeon (staff) | Any one of Agi, Bufu, Zio or Zan, plus Makinesis | **Marked for Ruin:** when you make a foe Weak with an implant or Lost Wall, your next attack of that element rolls its dice one extra time, stacking with weakness and crits. You hold one mark at a time: a new one replaces it, and it ends with the fight | Caster who opens weaknesses and strikes them |
+| Wizard | Human | 1 / 4 / 4 / 2 / 2 | 26 / 15 | Strike (staff) | Any one of Agi, Bufu, Zio or Zan, plus Makinesis | **Marked for Ruin:** when you make a foe Weak with an implant or Lost Wall, your next attack of that element rolls its dice one extra time, stacking with weakness and crits. You hold one mark at a time: a new one replaces it, and it ends with the fight | Caster who opens weaknesses and strikes them |
 | Nahobino | Nahobino | 3 / 3 / 3 / 2 / 2 | 23 / 13 | Slash (blade) | Gram Slice, Agi | **Sacrifice to the New God:** when you switch one of your demons out for your character, the character takes over that demon's buff and debuff stages with their remaining rounds, and the demon loses them | All-rounder that fills gaps |
-| Fiend | Fiend | 5 / 3 / 1 / 2 / 2 | 23 / 9 | Bludgeon (fists) | Leg Breaker, Rakukaja | **Dealings with the End:** whenever an enemy dies, regain 1d4 HP and 1d4 MP and gain Defense +1 stage | Front-line bruiser |
+| Fiend | Fiend | 5 / 3 / 1 / 2 / 2 | 23 / 9 | Strike (fists) | Leg Breaker, Rakukaja | **Dealings with the End:** whenever an enemy dies, regain 1d4 HP and 1d4 MP and gain Defense +1 stage | Front-line bruiser |
 | Demon | Demon | 1 / 2 / 5 / 2 / 3 | 20 / 17 | Slash (claws) | Any one of Agi, Bufu, Zio, Zan, Hama or Mudo, plus Tarunda | **Bizarro Eye:** your magic attack rolls use d20 + Lu instead of d20 + Ag. The target's Evasion stays 5 + Ag | Caster |
 | Animal | Animal | 2 / 2 / 1 / 5 / 3 | 20 / 9 | Thrust (bite) | Bouncing Claw, Sukukaja | **Brutal Mauler:** when your physical attack misses, the target still takes damage equal to your St. It can't crit, and the miss costs only 1 icon instead of 2 | Fast skirmisher that can't negotiate |
 
@@ -125,7 +125,7 @@ Each template is a ready level-1 build: the stat spread already uses the 8 point
 | Hero | Dark | Thrust, Light |
 | Wizard | Slash | Fire, Elec |
 | Nahobino | Elec | Slash, Fire |
-| Fiend | Light | Bludgeon, Dark |
+| Fiend | Light | Strike, Dark |
 | Demon | Thrust | Dark, Ice |
 | Animal | Fire | Ice, Force |
 
@@ -138,16 +138,16 @@ Four players' own characters have ready level-5 builds. The app offers each one 
 | Template | Origin | Level | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Skills | Innate | Plays as |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Mr. Black | Animal | 5 | 3 / 3 / 5 / 5 / 5 | 39 / 25 | Slash (claws) | Kirke Potion, Makinesis, Force Pleroma, Mudo, Scratch Dance | Paw-to-Paw Combat | Tony's talking cat: a Force and Dark caster who implants weaknesses |
-| Tony | Human | 5 | 3 / 5 / 4 / 7 / 2 | 45 / 23 | Bludgeon | Taunt, Sukukaja, Dia, Counter, Leg Breaker | Expert Pizza Carrier | Evasive pizza boy who draws the hits and patches up the party |
+| Tony | Human | 5 | 3 / 5 / 4 / 7 / 2 | 45 / 23 | Strike | Taunt, Sukukaja, Dia, Counter, Leg Breaker | Expert Pizza Carrier | Evasive pizza boy who draws the hits and patches up the party |
 | Mina | Nahobino | 5 | 5 / 3 / 2 / 4 / 7 | 39 / 19 | Thrust (gun) | Fire Raptorstrike, Ice Raptorstrike, Storm Raptorstrike, Wind Raptorstrike, White Raptorstrike | Rainbow Feathers | Lucky striker with a Raptorstrike for every element but Dark |
-| Edmund Graves | Nahobino (Puck) | 5 | 2 / 3 / 7 / 2 / 7 | 39 / 29 | Bludgeon (walking stick) | Tarot Reading, Agi, Hama, Fogna, Tarunda | Bizarro Eye | Old antiques dealer and occult scholar who reads foes, then blinds and weakens them |
+| Edmund Graves | Nahobino (Puck) | 5 | 2 / 3 / 7 / 2 / 7 | 39 / 29 | Strike (walking stick) | Tarot Reading, Agi, Hama, Fogna, Tarunda | Bizarro Eye | Old antiques dealer and occult scholar who reads foes, then blinds and weakens them |
 
 | Template | Weak | Resist |
 | --- | --- | --- |
 | Mr. Black | Light | Dark, Force |
 | Tony | Dark | Force, Ice |
 | Mina | Dark | Fire, Elec |
-| Edmund Graves | Bludgeon | Light, Dark |
+| Edmund Graves | Strike | Light, Dark |
 
 **Levelling:** the GM awards levels at milestones. Each level a character gets 2 stat points: +1 to a stat of their choice, and +1 that goes round a fixed loop: St, then Vi, Ma, Ag, Lu, then St again. So the first level-up's loop point goes to St, the next to Vi, and so on. There is no stat cap.
 
@@ -167,7 +167,7 @@ Damage is the skill's dice + St or Ma. Weaknesses and crits roll the dice again 
 \text{Damage} = n \times \text{skill dice} + \text{St or Ma}, \qquad n = 1 \text{ normal},\; 2 \text{ weak or crit},\; 3 \text{ both}
 ```
 
-**Elements:** Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark and Almighty. Slash, Thrust and Bludgeon are the physical elements: each has its own affinity, and all three use St, can crit and work with Charge. Gun skills from SMT IV count as Thrust. Pierce is a skill keyword, as in SMT V: a Pierce hit ignores Resist, Null and Drain, but Repel still works. Light and Dark deal damage, as in SMT V. Almighty ignores all affinities.
+**Elements:** Slash, Thrust, Strike, Fire, Ice, Elec, Force, Light, Dark and Almighty. Slash, Thrust and Strike are the physical elements: each has its own affinity, and all three use St, can crit and work with Charge. Gun skills from SMT IV count as Thrust. Pierce is a skill keyword, as in SMT V: a Pierce hit ignores Resist, Null and Drain, but Repel still works. Light and Dark deal damage, as in SMT V. Almighty ignores all affinities.
 
 | Affinity | Damage | Press Turn result |
 | --- | --- | --- |
@@ -360,7 +360,7 @@ Fights can use a square grid, kept light. One field is about 1.5 m, and a diagon
 | Circle, placed on any field you can see | Fire, Almighty | Circle 1 | Circle 2 | Circle 3 | Circle 4 |
 | Cone, starting next to you | Force, Ice, Dark | 3 long | 4 long | 6 long | 8 long |
 | Wide line, 2 fields wide, starting next to you | Elec, Light, Thrust | 6 long | 8 long | 10 long | 12 long |
-| Radius, centred on you | Bludgeon, Slash | Radius 1 | Radius 2 | Radius 3 | Radius 4 |
+| Radius, centred on you | Strike, Slash | Radius 1 | Radius 2 | Radius 3 | Radius 4 |
 
 - A circle can be placed on any field you can see, while a radius is always centred on you. Size 1 covers a 3 × 3 square for both. A cone is as wide at its end as it is long.
 - Almighty uses one size up, because it has no single-target version: Megido is circle 2, Megidola 3 and Megidolaon 4.
@@ -394,8 +394,8 @@ An ailment lands on d20 + Lu + skill bonus vs. 10 + the target's Lu. A target We
 | Ailment | Inflicted by | Effect | Takes extra damage from |
 | --- | --- | --- | --- |
 | Burning | Fire | Takes Fire damage at the start of each of its side's rounds (dice below). Fire affinity applies: Weak rolls the dice twice, Resist halves, Null takes none, Drain heals | Force |
-| Shock | Elec | Can't act. It recovers by itself after it has missed one turn. A melee attacker that hits it rolls d20, and on 16+ is Shocked too | Physical (Slash, Thrust, Bludgeon) |
-| Frozen | Ice | Can't act, and its Evasion drops to 5. It thaws by itself after it has missed one turn | Physical (Slash, Thrust, Bludgeon) |
+| Shock | Elec | Can't act. It recovers by itself after it has missed one turn. A melee attacker that hits it rolls d20, and on 16+ is Shocked too | Physical (Slash, Thrust, Strike) |
+| Frozen | Ice | Can't act, and its Evasion drops to 5. It thaws by itself after it has missed one turn | Physical (Slash, Thrust, Strike) |
 
 **Extra damage:** when one of the listed attacks hits a target with that ailment, the hit rolls its dice one extra time, stacking with weakness and crits. It counts as a weakness hit for Press Turn (half icon). Hysterical Slap does the same against a Charmed target and Venom Chaser against a Poisoned one.
 
@@ -520,7 +520,7 @@ The player's own skills take and give back MP automatically.
 - **Notes:** a button in the party screen's bottom-right corner (it stays there while scrolling) opens the player's own notes: as many as they like, each with a title. Notes stay on that phone only. The GM never sees them, and they are not part of the save the GM can fetch. Deleting a character keeps its notes; a character made again with the same name gets them back.
 - **Detail screen:** the same for the character and each demon. Back button top left, rest button top right. Resting refills only that one character, so the GM can handle edge cases. Under the name sits its own HP and MP panel, then the picture and the 5 stats, the element bar, the innate, the skill list (all slots, one under the other) and a grid of condition boxes, 3 wide: the 3 buff stages first, then the 12 ailments, then the ongoing effects from skills (Charge, Concentrate, Taunt, Tetrakarn, Makarakarn, and Breaks and Walls with their element). Active conditions light up and move to the top. Each condition box has an "i" in its corner that opens what that condition does. Tapping a skill, a stat or an element box opens its panel as a sheet over the screen; tapping outside it closes it. An element box shows what its affinity does when that element hits.
 - **Skill panel:** tapping a skill swaps the grid for the skill's panel: what to roll, against which element or ailment, the bonus breakdown and the Use button.
-- **Element bar:** 9 boxes (Slash, Thrust, Bludgeon, Fire, Ice, Elec, Force, Light, Dark), with room on the right for one more element later. Almighty gets no box, since nothing resists it.
+- **Element bar:** 9 boxes (Slash, Thrust, Strike, Fire, Ice, Elec, Force, Light, Dark), with room on the right for one more element later. Almighty gets no box, since nothing resists it.
 - **Pictures:** every demon and element has an image slot for the official SMT V: Vengeance art and icons, added by the GM. Placeholders show until then. Players drop in a PNG or JPG for their own character.
 
 **Admin side** (behind the GM code)

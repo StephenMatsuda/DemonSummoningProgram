@@ -152,7 +152,7 @@ function passiveSummary(s) {
   const p = passiveEffects(s);
   const name = s.name;
   let m;
-  if ((m = /^(High )?(\w+) Pleroma$/.exec(name))) return `Adds ${m[1] ? 'half' : 'a quarter'} of the dice's highest roll to ${m[2] === 'Heal' ? 'healing' : m[2] === 'Phys' ? 'physical damage (slash, thrust and bludgeon)' : `${m[2].toLowerCase()} damage`}.`;
+  if ((m = /^(High )?(\w+) Pleroma$/.exec(name))) return `Adds ${m[1] ? 'half' : 'a quarter'} of the dice's highest roll to ${m[2] === 'Heal' ? 'healing' : m[2] === 'Phys' ? 'physical damage (slash, thrust and strike)' : `${m[2].toLowerCase()} damage`}.`;
   if (p.stats.hpPerLevel) return `Max HP + ${p.stats.hpPerLevel === 1 ? '' : `${p.stats.hpPerLevel} × `}your level.`;
   if (p.stats.mpPerLevel) return `Max MP + ${p.stats.mpPerLevel === 1 ? '' : `${p.stats.mpPerLevel} × `}your level.`;
   if (p.stats.poisonSteps) return `Your poison dice are ${p.stats.poisonSteps} size${p.stats.poisonSteps > 1 ? 's' : ''} bigger.`;
@@ -160,7 +160,7 @@ function passiveSummary(s) {
   if (els.length) {
     const [aff] = els[0];
     const verb = { Resist: 'Resists', Null: 'Nulls', Repel: 'Repels', Drain: 'Drains' }[p.defense.elements[aff]];
-    const list = els.length === 3 ? 'slash, thrust and bludgeon' : aff.toLowerCase();
+    const list = els.length === 3 ? 'slash, thrust and strike' : aff.toLowerCase();
     return `${verb} ${list}.`;
   }
   const ails = Object.entries(p.defense.ailments);
@@ -211,14 +211,14 @@ export function ownEffect(s) {
   const subject = aff ? words.slice(1).join(' ') : words[0];
   // Resist / Null / Repel / Drain [Element] or Phys
   if (aff && /^Gives you that affinity/.test(t)) {
-    if (subject === 'Phys') t = t.replace(/^Gives you that affinity for Slash, Thrust and Bludgeon together, and/, `Your Slash, Thrust and Bludgeon affinities become ${aff}. It`);
+    if (subject === 'Phys') t = t.replace(/^Gives you that affinity for Slash, Thrust and Strike together, and/, `Your Slash, Thrust and Strike affinities become ${aff}. It`);
     else t = t.replace(/^Gives you that affinity/, `Your ${subject} affinity becomes ${aff}`);
   }
   if (aff && AILMENT_GROUP.test(subject)) t = t.replace(/any ailment of that group/, `any ${subject.toLowerCase()} ailment`).replace(/No ailment of that group/, `No ${subject.toLowerCase()} ailment`);
   else if (aff) t = t.replace(/[Tt]hat ailment/g, subject.toLowerCase());
   if (/ Pleroma$/.test(s.name) && s.element) t = t.replace(/dice the skill rolled/, `dice a ${s.element} skill rolled`);
   // Only family members named after their element ("Fire Block", "Ice Break"); Lost Wall picks one when cast
-  const named = s.element || (/^(Fire|Ice|Elec|Force|Light|Dark|Psy|Nuclear|Slash|Thrust|Bludgeon|Almighty)$/.test(words[0]) ? words[0] : null);
+  const named = s.element || (/^(Fire|Ice|Elec|Force|Light|Dark|Psy|Nuclear|Slash|Thrust|Strike|Almighty)$/.test(words[0]) ? words[0] : null);
   if (named) t = t.replace(/every hit of that element/, `every ${named} hit`).replace(/that element/g, named);
   // "¼ or ½", "1 or 2 sizes": the one that belongs to this skill of the pair
   if (s.variantIndex != null) t = t.replace(/(¼|\d) or (½|\d)(?= )/, (all, a, b) => [a, b][s.variantIndex] ?? all);

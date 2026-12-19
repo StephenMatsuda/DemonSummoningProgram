@@ -12,7 +12,7 @@ import { d20 } from './dice.js';
 import { statCategories } from '../levelup.js';
 
 const ELEMENT_TOPIC = {
-  Slash: 'swords and blades', Thrust: 'spears, guns and arrows', Bludgeon: 'blunt weapons and brawling',
+  Slash: 'swords and blades', Thrust: 'spears, guns and arrows', Strike: 'blunt weapons and brawling',
   Fire: 'fire', Ice: 'ice and cold', Elec: 'electricity and machines', Force: 'wind and weather',
   Light: 'holy things', Dark: 'curses and the dead', Psy: 'the mind', Nuclear: 'radiation', Almighty: 'raw magic',
 };
@@ -51,8 +51,8 @@ for (const el of Object.keys(ELEMENT_TOPIC)) {
   PASSIVE_CHECKS[`${el} Pleroma`] = [['Ma', 5, ...topic(el)]];
   PASSIVE_CHECKS[`High ${el} Pleroma`] = [['Ma', 10, ...topic(el)]];
 }
-PASSIVE_CHECKS['Phys Pleroma'] = ['Slash', 'Thrust', 'Bludgeon'].map(el => ['Ma', 5, ...topic(el)]);
-PASSIVE_CHECKS['High Phys Pleroma'] = ['Slash', 'Thrust', 'Bludgeon'].map(el => ['Ma', 10, ...topic(el)]);
+PASSIVE_CHECKS['Phys Pleroma'] = ['Slash', 'Thrust', 'Strike'].map(el => ['Ma', 5, ...topic(el)]);
+PASSIVE_CHECKS['High Phys Pleroma'] = ['Slash', 'Thrust', 'Strike'].map(el => ['Ma', 10, ...topic(el)]);
 
 /**
  * Bonuses for a check with `stat`. Returns [{key, label, value, auto}] — auto ones always count,

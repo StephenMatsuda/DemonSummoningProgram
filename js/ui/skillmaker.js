@@ -76,7 +76,7 @@ const ODDS = {
 // the ones the app only shows as text, for you to settle at the table. `first` clauses must open the text (a heal does).
 const STAGE_STATS = ['Attack', 'Defense', 'Accuracy and Evasion', 'All three'];
 const SIX = ['Fire', 'Ice', 'Elec', 'Force', 'Light', 'Dark'];
-const BLOCKABLE = ['Physical', 'Slash', 'Thrust', 'Bludgeon', ...SIX];
+const BLOCKABLE = ['Physical', 'Slash', 'Thrust', 'Strike', ...SIX];
 const nd = s => `${s.count || 1}d${s.size || 8}`;
 const whom = f => (/all allies/i.test(f.target) ? 'every ally on the field' : /self/i.test(f.target) ? 'yourself' : '1 ally');
 const SUP_TARGETS = ['1 foe', 'All foes', '1 ally', 'All allies', 'Self'];

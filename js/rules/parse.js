@@ -554,7 +554,7 @@ function parseGmDemons(blocks, data, issues) {
     const [hp, mp] = (f['hp / mp / evasion'] || '').split('/').map(num);
     const growthOrder = (f['growth order'] || '').split(',').map(s => s.trim()).filter(s => STATS.includes(s));
     const growth = parseGrowth(f['growth (d20)'] || '');
-    const affText = (f['affinities'] || '').replace(/\bSlash, Thrust and Bludgeon\b/, 'Phys');
+    const affText = (f['affinities'] || '').replace(/\bSlash, Thrust and Strike\b/, 'Phys');
     const d = {
       name, level: num(lvl), race: race.replace(/\s*\(placeholder\)/, ''), innate: null, uniques: [],
       stats: Object.keys(stats).length === 5 ? stats : null, hp, mp, growth, growthOrder,
@@ -699,7 +699,7 @@ function parseConditions(core, gm, data) {
     }
     if (b.type !== 'text') continue;
     const t = stripBold(b.text.trim());
-    const phys = /Slash, Thrust and Bludgeon are the physical elements: ([^.]+)\./.exec(t);
+    const phys = /Slash, Thrust and Strike are the physical elements: ([^.]+)\./.exec(t);
     // "each has its own affinity, and all three use St, can crit and work with Charge" -> "it uses St, can crit and works with Charge"
     if (phys) aff.physical = `A physical element: ${phys[1].replace(/^each has its own affinity, and all three /, 'it ').replace(/\buse St\b/, 'uses St').replace(/\bwork with\b/, 'works with')}.`;
     const pierce = /(Pierce is a skill keyword[^.]*\.)/.exec(t);

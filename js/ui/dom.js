@@ -75,9 +75,10 @@ export function placeholderPic(name, cls = 'pic') {
 // ---------- element icons and colours in skill names and texts ----------
 
 // Every damage type a text can name (and the words that mean the same), mapped to its element.
-const EL_ALIASES = { slash: 'Slash', thrust: 'Thrust', bludgeon: 'Bludgeon', fire: 'Fire', ice: 'Ice', elec: 'Elec', electric: 'Elec',
+const EL_ALIASES = { slash: 'Slash', thrust: 'Thrust', strike: 'Strike', bludgeon: 'Strike', fire: 'Fire', ice: 'Ice', elec: 'Elec', electric: 'Elec',
   force: 'Force', light: 'Light', dark: 'Dark', almighty: 'Almighty', psy: 'Psy', psychic: 'Psy', nuclear: 'Nuclear', nuke: 'Nuclear' };
-const EL_RE = /\b(slash|thrust|bludgeon|fire|ice|elec|electric|force|light|dark|almighty|psy|psychic|nuclear|nuke)\b/gi;
+// Not the damage type: the skill names Palm Strike and Blinding Strike. "Bludgeon" is its old name.
+const EL_RE = /\b(slash|thrust|(?<!(?:palm|blinding) )strike|bludgeon|fire|ice|elec|electric|force|light|dark|almighty|psy|psychic|nuclear|nuke)\b/gi;
 
 /** The element's icon, small, for in front of a name (removed if the picture is missing). */
 export function elIconInline(element) {
@@ -96,7 +97,7 @@ export function colorElements(text, { keepNames = false } = {}) {
     // Not a damage type: "friendly fire", "Light Life Aid", "Light Mana Aid"
     if (/friendly\s$/i.test(before) || (/^light$/i.test(w) && /^\s+(Life|Mana)\s+Aid/i.test(after))) return w;
     const inName = keepNames && (/^\s+(Breath|Pleroma|Block|Break|Wall|Boost|Dracostrike|Raptorstrike|Shard|Gale|Age|Reign)\b/.test(after) || /\b(Resist|Null|Repel|Drain|High)\s$/.test(before));
-    const shown = inName ? w : (EL_ALIASES[w.toLowerCase()] === 'Elec' && /^electric$/i.test(w) ? 'ELECTRIC' : w.toUpperCase());
+    const shown = inName ? w : /^bludgeon$/i.test(w) ? 'STRIKE' : (EL_ALIASES[w.toLowerCase()] === 'Elec' && /^electric$/i.test(w) ? 'ELECTRIC' : w.toUpperCase());
     return `<span class="el-word el-${EL_ALIASES[w.toLowerCase()].toLowerCase()}">${shown}</span>`;
   });
 }

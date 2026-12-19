@@ -48,7 +48,7 @@ Nuclear joins as a hidden element, the same way Psychic is: GM only, kept out of
 
 These rules name Psy or Nuclear, so they live here instead of the player docs.
 
-- **AoE shapes:** all-foes Psy skills are a circle (with Fire and Almighty), 1 to 4 by tier. All-foes Nuclear skills are a radius (with Bludgeon and Slash), 1 to 4 by tier.
+- **AoE shapes:** all-foes Psy skills are a circle (with Fire and Almighty), 1 to 4 by tier. All-foes Nuclear skills are a radius (with Strike and Slash), 1 to 4 by tier.
 - **Psy and Nuclear Break and Wall:** a Psy or Nuclear Break makes 1 foe's Resist to that element count as neutral (Null, Repel and Drain still work). A Psy or Nuclear Wall raises 1 ally's affinity to that element one step: Weak becomes neutral, neutral becomes Resist. Both always land, last 3 of the affected side's rounds, cost 4 MP and are tier 2.
 
 ## Madness
@@ -84,7 +84,7 @@ Hastur is a level 28 Psy caster who spreads Madness, both when he attacks and wh
 | HP / MP / Evasion | 158 / 89 / 13 |
 | Growth (d20) | St 1–3 · Vi 4–7 · Ma 8–12 · Ag 13–15 · Lu 16–20 |
 | Affinities | Weak Fire · Repel Force · Null Dark · Null Psy, which Drain Psy upgrades |
-| Basic attack | Bludgeon, 1d6 + St, Melee |
+| Basic attack | Strike, 1d6 + St, Melee |
 | Personality | Proud (placeholder) |
 
 **Innate – Whisperer of Darkness:** when an attack hits you, roll d20. On 11+ (medium chance) the attacker gets Madness (1d6). An attacker that Resists ailments gives −5 to that roll, and one that Nulls them is safe.
@@ -112,9 +112,9 @@ Shiki-Ouji is a level 10 Psy caster that seals and debuffs. It's built from its 
 | Stats | St 4 · Vi 4 · Ma 7 · Ag 6 · Lu 6, total 27, split like its SMT V stats |
 | HP / MP / Evasion | 62 / 39 / 11 |
 | Growth (d20) | St 1–3 · Vi 4–6 · Ma 7–11 · Ag 12–16 · Lu 17–20 |
-| Affinities | Resist Slash, Thrust and Bludgeon · Resist Light · Resist Dark · Weak Fire · Weak Force · Psy neutral |
+| Affinities | Resist Slash, Thrust and Strike · Resist Light · Resist Dark · Weak Fire · Weak Force · Psy neutral |
 | Ailments | Weak to Confusion only, as in SMT V |
-| Basic attack | Bludgeon, 1d6 + St, Melee |
+| Basic attack | Strike, 1d6 + St, Melee |
 | Personality | Wise (placeholder) |
 
 **Innate – Ward Off Evil:** while on the field, allies get +5 on shake-off rolls.
@@ -134,7 +134,7 @@ Krishna is a level 10 Elec, Force and Nuclear caster whose Nuclear technicals sp
 | HP / MP / Evasion | 65 / 39 / 9 |
 | Growth (d20) | St 1–6 · Vi 7–9 · Ma 10–14 · Ag 15–16 · Lu 17–20 |
 | Affinities | Resist Light · Weak Dark |
-| Basic attack | Bludgeon, 1d6 + St, Melee |
+| Basic attack | Strike, 1d6 + St, Melee |
 | Personality | Proud (placeholder) |
 
 **Innate – Salvation's Flute:** your Nuclear hits that deal the extra damage on a Burning, Shocked or Frozen target also inflict Cancer, medium chance.
@@ -151,7 +151,7 @@ Her 61 stat points are the 13 of creation plus 24 level-ups. Each level-up gave 
 
 | Template | Origin | Level | St / Vi / Ma / Ag / Lu | HP / MP | Basic attack | Skills | Innate | Plays as |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Marie | Human | 25 | 6 / 7 / 28 / 7 / 13 | 131 / 111 | Bludgeon | Fat Man, Auto-Röntgen, Atomic Flare, Cosmic Flare, Freidyne, High Nuclear Pleroma, Concentrate, Diarahan | **Transhumanism:** at the end of each of your side's rounds, heal 20% of your max HP, rounded down (26 HP at 131 max HP) | Nuclear glass cannon who reads a foe and drops the bomb |
+| Marie | Human | 25 | 6 / 7 / 28 / 7 / 13 | 131 / 111 | Strike | Fat Man, Auto-Röntgen, Atomic Flare, Cosmic Flare, Freidyne, High Nuclear Pleroma, Concentrate, Diarahan | **Transhumanism:** at the end of each of your side's rounds, heal 20% of your max HP, rounded down (26 HP at 131 max HP) | Nuclear glass cannon who reads a foe and drops the bomb |
 
 | Template | Weak | Resist |
 | --- | --- | --- |

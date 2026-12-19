@@ -147,14 +147,14 @@ export function passiveEffects(skill) {
     if (/^heal$/i.test(m[2])) out.mods.push({ source: name, label, pleroma: frac, when: ctx => ctx.heal });
     else {
       const els = coveredElements(m[2]);
-      // Slash, Thrust and Bludgeon Pleroma only add to physical hits: a conjured Thrust dagger is magic.
+      // Slash, Thrust and Strike Pleroma only add to physical hits: a conjured Thrust dagger is magic.
       out.mods.push({ source: name, label, pleroma: frac, when: ctx => !ctx.heal && els.includes(hitElement(ctx)) && (!PHYS.includes(hitElement(ctx)) || isPhysicalHit(ctx)) });
     }
     return out;
   }
   // Qi: single-target melee skills of one physical type used at range, hitting another affinity. Since 1 Dec also the
   // skills of that type that hit random adjacent foes: at range their hits go to random foes the user can see.
-  if ((m = /^Your single-target melee (Slash|Thrust|Bludgeon) skills, (your \1 skills that hit random adjacent foes, )?and your basic attack if it's \1, can be used at range\. Used at range, the hit deals (Force|Light|Dark) damage/.exec(effect))) {
+  if ((m = /^Your single-target melee (Slash|Thrust|Strike) skills, (your \1 skills that hit random adjacent foes, )?and your basic attack if it's \1, can be used at range\. Used at range, the hit deals (Force|Light|Dark) damage/.exec(effect))) {
     const type = m[1], random = !!m[2], as = m[3];
     out.mods.push({
       source: name, kind: 'switch', label: `Use it at range: ${as} damage`, affinityAs: as,

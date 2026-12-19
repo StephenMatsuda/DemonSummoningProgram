@@ -14,7 +14,7 @@ const SHAPES = [
   { elements: ['Fire', 'Almighty', 'Psy'], text: tier => `Circle ${[1, 2, 3, 4][tier - 1]}` },
   { elements: ['Force', 'Ice', 'Dark'], text: tier => `Cone ${[3, 4, 6, 8][tier - 1]}` },
   { elements: ['Elec', 'Light', 'Thrust'], text: tier => `Wide line ${[6, 8, 10, 12][tier - 1]}` },
-  { elements: ['Bludgeon', 'Slash', 'Nuclear'], text: tier => `Radius ${[1, 2, 3, 4][tier - 1]}` },
+  { elements: ['Strike', 'Slash', 'Nuclear'], text: tier => `Radius ${[1, 2, 3, 4][tier - 1]}` },
 ];
 const TETRA_MAKARA = /^(Tetrakarn|Makarakarn|Tetraja|Tetra Break|Makara Break)$/i;
 
@@ -43,8 +43,8 @@ export function reachOf(s, data, c = null) {
   // Gun skills are Ranged, Burning Barrage included: its hits go to random foes you can see (Core Rules).
   // All-foes gun skills are AoE like every all-foes skill: Thrust's wide line by tier.
   if (s.gun && !all) return random ? 'Ranged, random foes' : 'Ranged';
-  // Heavy Weight (Skills tab): single-target BLUDGEON skills become a cone, Champion's beats Powerhouse's
-  if (!all && !random && s.element === 'Bludgeon' && c?.skills) {
+  // Heavy Weight (Skills tab): single-target STRIKE skills become a cone, Champion's beats Powerhouse's
+  if (!all && !random && s.element === 'Strike' && c?.skills) {
     if (c.skills.includes('Heavy Weight Champion')) return 'Cone 4';
     if (c.skills.includes('Heavy Weight Powerhouse')) return 'Cone 2';
   }
