@@ -20,6 +20,12 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   const out = { skill: skill.name, lines: [], hits: [], damage: null, heal: null, ailments: [], notes: [], post: [], mpCost: skill.mp || 0, reference: [] };
   const line = (group, label, value) => out.lines.push({ group, label, value });
 
+  // A weapon with a shape turns the basic attack into an attack of that shape (all foes inside, or random ones)
+  const shape = skill.basicAttack ? attacker.weapon?.shape || '' : '';
+  if (shape && !/^(Melee|Ranged)/.test(shape)) {
+    const random = /random/i.test(shape);
+    skill = { ...skill, allFoes: !random, random, weaponShape: shape, target: random ? 'A random foe per hit' : 'All foes' };
+  }
   const extras = skillExtras(skill);
   const own = innateEffects(attacker.innate);
   const passive = (attacker.passives || []).map(passiveEffects);
@@ -41,7 +47,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   const stStrike = physical || extras.flags.stStrike;
   const heal = !!skill.heal;
   const damaging = !!skill.damage && !extras.flags.noDamage;
-  const ranged = basicAttack ? !!attacker.gunAttack : !!skill.gun;
+  const ranged = basicAttack ? !!attacker.gunAttack || /^Ranged/.test(shape) : !!skill.gun;
   const weapon = basicAttack ? attacker.weapon : null; // an equipped weapon (or unarmed) sets the dice and attacks
   const ctx = { skill, element, weak: target.affinity === 'Weak' && element !== 'Almighty', target, attacker, heal, basicAttack, ranged, multiHit: (h => !h?.fixed || h.fixed > 1)(weapon?.hits || skill.hits), ailmentRoll: false };
   // Mods that apply to this use
@@ -381,7 +387,7 @@ function odds(need, autoFrom) {
 function randomWhere(skill, qi = null) {
   if (!(skill.random || /random/i.test(skill.target || ''))) return '';
   if (skill.gun || qi) return ' Each hit goes to a random foe you can see.';
-  return skill.kind === 'physical' ? ' Each hit goes to a random adjacent foe.' : ' Each hit goes to a random foe inside the shape.';
+  return skill.kind === 'physical' && !skill.weaponShape ? ' Each hit goes to a random adjacent foe.' : ' Each hit goes to a random foe inside the shape.';
 }
 
 function critRollCount(base, weak, critRollsMod, zealot, active) {

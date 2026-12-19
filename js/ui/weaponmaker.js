@@ -2,11 +2,13 @@
 // (/item). The definition travels with it (/addweapon), and the player's save keeps it. Core Rules: Weapons.
 
 import { mount, esc, dialog, toast, colorElements } from './dom.js';
-import { addCustomWeapon } from '../rules/parse.js';
+import { addCustomWeapon, CUSTOM_SHAPES, shapeIsSized } from '../rules/parse.js';
 import { PHYS } from '../rules/constants.js';
 import { loadGmWeapons, saveGmWeapons } from '../store.js';
 
-const blank = () => ({ name: '', type: 'Slash', gun: false, dCount: '1', dSize: '8', attacks: '1', skill: '' });
+// A weapon reaches like a skill does; "ignores the map" is for support skills only
+const SHAPES = CUSTOM_SHAPES.filter(s => !/ignores/.test(s));
+const blank = () => ({ name: '', type: 'Slash', gun: false, dCount: '1', dSize: '8', attacks: '1', skill: '', shapeType: 'Melee', shapeSize: '2', shapeRandom: false });
 
 export function showWeaponMaker({ data, players, onBack, onGive }) {
   let list = loadGmWeapons();
@@ -28,7 +30,7 @@ export function showWeaponMaker({ data, players, onBack, onGive }) {
     return `<div class="small"><b>The app reads it as:</b> ${colorElements(dataLine(r.weapon))}</div>`;
   };
 
-  const dataLine = w => `${w.type}${w.gun ? ' (gun)' : ''} · ${w.gun ? 'Ranged' : 'Melee'} · ${w.count}d${w.size} + St${w.hits.fixed === 1 ? '' : ` · ${w.hits.text} attacks`}${w.skill ? ` · gives ${w.skill}` : ''} · 1 bag space`;
+  const dataLine = w => `${w.type}${w.gun ? ' (gun)' : ''} · ${w.shape} · ${w.count}d${w.size} + St${w.hits.fixed === 1 ? '' : ` · ${w.hits.text} attacks`}${w.skill ? ` · gives ${w.skill}` : ''} · 1 bag space`;
 
   const txt = (key, label, ph, extra = '') => `<label class="small">${label}<input class="field small" data-in="field" data-k="${key}" value="${esc(form[key])}" placeholder="${esc(ph)}" autocomplete="off" ${extra}></label>`;
 
@@ -38,14 +40,19 @@ export function showWeaponMaker({ data, players, onBack, onGive }) {
       <div class="topbar"><h1>Weapon maker</h1><button class="btn ghost" data-act="back">Back</button></div>
       <div class="note">Make a weapon, save it here, then give it to a player. It takes 1 bag space. The common and fine weapons from the rules can be given with /item.</div>
       <div class="col">${list.map((d, i) => `<div class="card"><div class="info"><div class="name">${esc(d.name)}</div>
-          <div class="lvl">${colorElements(`${d.type}${d.gun ? ' (gun)' : ''} · ${d.dCount}d${d.dSize} + St${d.skill ? ` · ${d.skill}` : ''}`)}</div>
+          <div class="lvl">${colorElements(`${d.type}${d.gun ? ' (gun)' : ''} · ${data.weapons.get(d.name.toLowerCase())?.shape || ''} · ${d.dCount}d${d.dSize} + St${d.skill ? ` · ${d.skill}` : ''}`)}</div>
           <div class="row" style="gap:6px;margin-top:6px"><button class="btn mini" data-act="give" data-i="${i}">Give…</button><button class="btn mini" data-act="edit" data-i="${i}">Edit</button><button class="btn mini ghost" data-act="del" data-i="${i}">Delete</button></div></div></div>`).join('')
         || '<div class="note">No weapons saved yet.</div>'}</div>
       <div class="panel col editor">
         <b class="mono">${editing ? `Editing ${esc(editing)}` : 'New weapon'}</b>
         ${txt('name', 'Name', 'Weapon name')}
         <label class="small">Damage type <select class="field small" data-in="field" data-k="type">${PHYS.map(p => `<option ${p === form.type ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
-        <label class="small"><input type="checkbox" data-in="field" data-k="gun" ${form.gun ? 'checked' : ''}> A gun (Ranged)</label>
+        <label class="small"><input type="checkbox" data-in="field" data-k="gun" ${form.gun ? 'checked' : ''}> A gun</label>
+        <div class="row" style="gap:6px;align-items:end;flex-wrap:wrap">
+          <label class="small" style="flex:1">Reach on the map <select class="field small" data-in="field" data-k="shapeType">${SHAPES.map(s => `<option ${s === form.shapeType ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+          ${shapeIsSized(form.shapeType) ? `<label class="small">Size <input class="field tiny" data-in="field" data-k="shapeSize" value="${esc(form.shapeSize)}" inputmode="numeric"></label>
+            <label class="small"><input type="checkbox" data-in="field" data-k="shapeRandom" ${form.shapeRandom ? 'checked' : ''}> random foes inside</label>` : ''}
+        </div>
         <div class="row" style="gap:6px;align-items:end">
           <label class="small">Dice <input class="field tiny" data-in="field" data-k="dCount" value="${esc(form.dCount)}" inputmode="numeric"></label>
           <label class="small">Sides <input class="field tiny" data-in="field" data-k="dSize" value="${esc(form.dSize)}" inputmode="numeric"></label>
@@ -62,7 +69,11 @@ export function showWeaponMaker({ data, players, onBack, onGive }) {
   const actions = {
     back: () => onBack(),
     field: el => {
-      form[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
+      const k = el.dataset.k;
+      form[k] = el.type === 'checkbox' ? el.checked : el.value;
+      // A gun reaches far: swap the plain Melee / Ranged with it, keep a chosen shape
+      if (k === 'gun' && (form.shapeType === 'Melee' || form.shapeType === 'Ranged')) form.shapeType = form.gun ? 'Ranged' : 'Melee';
+      if (k === 'gun' || k === 'shapeType') { render(); return; }
       document.getElementById('weapon-preview').innerHTML = previewHtml();
     },
     save: () => {

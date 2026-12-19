@@ -23,7 +23,10 @@ export function reachOf(s, data, c = null) {
   if (!s || s.kind === 'passive') return '';
   const own = data?.shapes?.get(s.name.toLowerCase());
   if (own) return own.replace(/,\s*1 foe$/i, '');
-  if (s.basicAttack) return c?.gunAttack ? 'Ranged' : 'Melee';
+  if (s.basicAttack) {
+    const held = c?.weapon ? data?.weapons?.get(c.weapon.toLowerCase()) : null; // a weapon can have its own shape
+    return held?.shape ? held.shape.replace(/,\s*1 foe$/i, '') : c?.gunAttack ? 'Ranged' : 'Melee';
+  }
   if (s.stStrike) return 'Melee'; // Raptor-, Draco- and Tiamatstrikes (2026-12-13)
   if (TETRA_MAKARA.test(s.name)) return 'Radius 3';
   const t = (s.target || '').toLowerCase();

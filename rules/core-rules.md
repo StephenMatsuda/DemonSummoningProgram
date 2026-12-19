@@ -306,20 +306,21 @@ A character's basic attack is made with a weapon, or with fists, claws or a bite
 
 - **Weapons take bag space,** 1 each, equipped or not. Switching weapons is free.
 - **Attacks:** a weapon can make several attacks per use, each rolled to hit on its own. Basic attacks cost no MP.
+- **Reach:** a weapon reaches like a skill does: Melee, Ranged, a shape or all foes (Combat map). A shaped weapon rolls to hit and damage for each foe it catches.
 - **Weapon skill:** a weapon can give one skill. You can use it while the weapon is equipped. It takes no skill slot and costs its normal MP.
 - **Fists, claws and bite** (the Fiend, Demon and Animal templates and Mr. Black) need no bag space and are always there: 1d6 + St.
 - **Unarmed:** without a weapon or a natural attack, the basic attack is STRIKE for 1d4 + St, Melee.
 
-| Weapon | Type | Damage | Attacks | Skill |
-| --- | --- | --- | --- | --- |
-| Common Sword | Slash | 1d6 + St | 1 | – |
-| Common Bat | Strike | 1d6 + St | 1 | – |
-| Common Spear | Thrust | 1d6 + St | 1 | – |
-| Common Pistol | Thrust (gun) | 1d4 + St | 1 | – |
-| Fine Sword | Slash | 1d8 + St | 1 | – |
-| Fine Bat | Strike | 1d8 + St | 1 | – |
-| Fine Spear | Thrust | 1d8 + St | 1 | – |
-| Fine Pistol | Thrust (gun) | 1d6 + St | 1 | – |
+| Weapon | Type | Damage | Attacks | Reach | Skill |
+| --- | --- | --- | --- | --- | --- |
+| Common Sword | Slash | 1d6 + St | 1 | Melee | – |
+| Common Bat | Strike | 1d6 + St | 1 | Melee | – |
+| Common Spear | Thrust | 1d6 + St | 1 | Melee | – |
+| Common Pistol | Thrust (gun) | 1d4 + St | 1 | Ranged | – |
+| Fine Sword | Slash | 1d8 + St | 1 | Melee | – |
+| Fine Bat | Strike | 1d8 + St | 1 | Melee | – |
+| Fine Spear | Thrust | 1d8 + St | 1 | Melee | – |
+| Fine Pistol | Thrust (gun) | 1d6 + St | 1 | Ranged | – |
 
 ## Press Turn
 

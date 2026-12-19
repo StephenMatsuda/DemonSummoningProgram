@@ -74,7 +74,7 @@ export function showDetail({ account, data, id, save, onBack, rulesText }) {
         <div class="skill-list">
           <div class="attack-row">
           <button class="skill-row ${view.mode === 'skill' && view.skill === 'Attack' ? 'on' : ''}" data-act="skill" data-n="Attack">
-            <span>${raw(elIconInline(c.attackType))}${held ? held.name : c.natural?.label || 'Attack'}</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${c.gunAttack ? 'Ranged' : 'Melee'} · ${held ? `${held.count}d${held.size}` : c.gunAttack ? '1d4' : '1d6'} + St${held && held.hits.fixed !== 1 ? ` · ${held.hits.text} attacks` : ''}`))}</small></button>
+            <span>${raw(elIconInline(c.attackType))}${held ? held.name : c.natural?.label || 'Attack'}</span><small>${raw(colorElements(`${c.attackType || ''}${c.gunAttack ? ' (gun)' : ''} · ${held ? held.shape : c.gunAttack ? 'Ranged' : 'Melee'} · ${held ? `${held.count}d${held.size}` : c.gunAttack ? '1d4' : '1d6'} + St${held && held.hits.fixed !== 1 ? ` · ${held.hits.text} attacks` : ''}`))}</small></button>
           ${raw(canSwitch ? '<button class="btn weapon-switch" data-act="swap" aria-label="Switch weapon">⇄</button>' : '')}
           </div>
           ${raw(skills.map(s => `<button class="skill-row ${view.mode === 'skill' && view.skill === s.name ? 'on' : ''}" data-act="skill" data-n="${esc(s.name)}">
