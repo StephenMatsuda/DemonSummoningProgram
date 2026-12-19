@@ -13,7 +13,7 @@ function rulesText_(skill) {
   return parts.length ? `<details class="rules-text"><summary class="note">Rules text</summary><div class="small">${parts.join('')}</div></details>` : '';
 }
 import { html, raw, esc, toast, colorElements, skillName as nameWithIcon } from './dom.js';
-import { resolveSkill } from '../engine/resolve.js';
+import { resolveSkill, withWeapon } from '../engine/resolve.js';
 import { rollDie } from '../engine/dice.js';
 import { innateEffects, passiveEffects, skillExtras } from '../engine/effects.js';
 import { getInnate } from '../rules/parse.js';
@@ -92,14 +92,15 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
   const plan = isPassive ? null : resolveSkill({ skill, attacker, target: cleanTarget(t), switches: state.switches, fieldMods, rulesText, mode: 'plan' });
   const cost = plan ? plan.mpCost : 0;
 
+  const shown = withWeapon(skill, attackWeapon(c, data)); // for the basic attack: what the weapon adds
   const header = html`
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><b class="mono">${raw(nameWithIcon(skill.basicAttack ? { ...skill, element: skill.element || c.attackType } : skill))}</b>
         <div class="note">${raw(colorElements([skill.basicAttack ? `${c.attackType || ''} basic attack${attackWeapon(c, data) ? ` (${attackWeapon(c, data).name})` : ''}` : cap(skill.kind), skill.element, typeof skill.tier === 'number' ? `tier ${skill.tier}` : skill.unique ? 'unique' : '', skill.mp != null ? `${cost} MP` : '', reachLine(skill, data, c)].filter(Boolean).join(' · ')))}</div></div>
       <button class="btn mini" data-close aria-label="Close">✕</button>
     </div>
-    ${raw(`<div>${colorElements(summarize(skill, data))}</div>`)}
-    ${raw(rulesText_(skill))}`;
+    ${raw(`<div>${colorElements(summarize(isPassive ? skill : shown, data))}</div>`)}
+    ${raw(rulesText_(isPassive ? skill : shown))}`;
 
   if (isPassive) {
     const pe = passiveEffects(skill);
@@ -114,7 +115,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
       <div class="col" style="margin-top:8px">
         ${skill.damage ? `<div><div class="note">Affinity to ${esc(qiOn ? qiOn.affinityAs : convertOn ? convertOn.convertTo : skill.element || c.attackType || 'this')}</div>${seg('affinity', AFFS, t.affinity, ['Weak', '—', 'Res', 'Null', 'Rpl', 'Drn'])}</div>
         <div><div class="note">Target's Defense stages</div>${seg('defense', [-2, -1, 0, 1, 2], t.defense, ['−2', '−1', '0', '+1', '+2'])}</div>` : ''}
-        ${skill.kind === 'ailment' || /secondary|chance/i.test(skill.extra || '') || ['Fire', 'Ice', 'Elec'].includes(skill.element) ? `<div><div class="note">Target's affinity to the ailment</div>${seg('ailmentAffinity', ['Weak', 'Neutral', 'Resist', 'Null'], t.ailmentAffinity, ['Weak', '—', 'Res', 'Null'])}</div>` : ''}
+        ${skill.kind === 'ailment' || /secondary|chance/i.test(shown.extra || '') || ['Fire', 'Ice', 'Elec'].includes(skill.element) ? `<div><div class="note">Target's affinity to the ailment</div>${seg('ailmentAffinity', ['Weak', 'Neutral', 'Resist', 'Null'], t.ailmentAffinity, ['Weak', '—', 'Res', 'Null'])}</div>` : ''}
         <div><div class="note">Target has</div><div class="chips">${TARGET_AILMENTS.map(a => `<button class="chip ${t.ailments.includes(a) ? 'on' : ''}" data-tail="${a}">${a}</button>`).join('')}</div></div>
         ${/target's hp/i.test(skill.damageText || '') ? `<div><div class="note">Target's HP</div>${seg('hpState', ['below', 'above', 'full'], t.hpState, ['≤ half', '> half', 'full'])}</div>` : ''}
       </div></details>` : '';
@@ -241,7 +242,7 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
     const resolved = resolveSkill({ skill, attacker: attackerOf(c, data), target: cleanTarget(t), switches: state.switches, fieldMods, rulesText, mode: 'roll' });
     const res = roll ? resolved : {
       ...resolved, manual: true, hits: [], damage: null, heal: resolved.heal?.full ? resolved.heal : null, ailments: [], lines: [], implant: null,
-      post: resolved.post.filter(p => p.clear || p.set || p.loseHp),
+      post: resolved.post.filter(p => p.clear || p.set || p.loseHp || p.buff),
       notes: hasDice ? ['Roll at the table with the steps above.'] : [],
     };
     if (!roll) {
@@ -254,6 +255,8 @@ export function renderSkillPanel(el, { c, account, data, skillName, state, rules
     // After-effects on the user
     for (const p of res.post) {
       if (p.clear) delete c.ongoing[p.clear];
+      // A weapon's buff: on the user, or on everyone of ours
+      if (p.buff) for (const who of (p.all ? party : [c])) applied.push(...applySupport(who, { buffs: { [p.buff]: 1 }, ongoing: [] }, data));
       if (p.set) { c.ongoing[p.set] = true; applied.push(`${c.name}: ${p.set === 'charge' ? 'Charge' : 'Concentrate'}`); }
       if (p.gainMp) { changeMp(c, p.gainMp, data); applied.push(`${c.name} regains ${p.gainMp} MP${p.source ? ` (${p.source})` : ''}`); }
       if (p.healHp) { changeHp(c, p.healHp, data); applied.push(`${c.name} heals ${p.healHp} HP`); }

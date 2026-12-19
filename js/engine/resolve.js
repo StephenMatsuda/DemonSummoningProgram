@@ -15,11 +15,15 @@ const TECHNICAL = { Burning: ['Force', 'Nuclear'], Shock: [...PHYS, 'Nuclear'], 
  *            ag, lu (optional), ailments:[], ailmentAffinity:'Neutral'|'Weak'|'Resist'|'Null', hpState:'full'|'above'|'below'}
  * switches: {[modKey]: true | number}   fieldMods: ally innates offered as switches
  */
+/** The basic attack as the held weapon makes it: with the weapon's ailment, drain, buffs and debuffs. */
+export const withWeapon = (skill, weapon) => (skill.basicAttack && weapon?.extra ? { ...skill, extra: [skill.extra, weapon.extra].filter(Boolean).join('. ') } : skill);
+
 export function resolveSkill({ skill, attacker, target = {}, switches = {}, fieldMods = [], rulesText = '', mode = 'roll' }) {
   target = { affinity: 'Neutral', defense: 0, accuracy: 0, ailments: [], ailmentAffinity: 'Neutral', ...target };
   const out = { skill: skill.name, lines: [], hits: [], damage: null, heal: null, ailments: [], notes: [], post: [], mpCost: skill.mp || 0, reference: [] };
   const line = (group, label, value) => out.lines.push({ group, label, value });
 
+  skill = withWeapon(skill, attacker.weapon);
   // A weapon with a shape turns the basic attack into an attack of that shape (all foes inside, or random ones)
   const shape = skill.basicAttack ? attacker.weapon?.shape || '' : '';
   if (shape && !/^(Melee|Ranged)/.test(shape)) {
@@ -352,6 +356,7 @@ export function resolveSkill({ skill, attacker, target = {}, switches = {}, fiel
   if (!stStrike && attacker.ongoing?.concentrate) out.post.push({ clear: 'concentrate' });
   if (physical && attacker.ongoing?.criticalEye) out.post.push({ clear: 'criticalEye' });
   if (extras.flags.after) out.post.push({ set: extras.flags.after });
+  for (const b of extras.flags.selfBuffs || []) out.post.push({ buff: b.kind, all: b.all, source: b.name });
   out.notes.push(...extras.notes);
   if (skill.allFoes) out.notes.push('All foes: roll to hit again for each foe caught in the shape.');
   if (skill.random) out.notes.push('Each hit goes to a random foe inside the shape.');

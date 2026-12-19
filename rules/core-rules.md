@@ -307,6 +307,7 @@ A character's basic attack is made with a weapon, or with fists, claws or a bite
 - **Weapons take bag space,** 1 each, equipped or not. Switching weapons is free.
 - **Attacks:** a weapon can make several attacks per use, each rolled to hit on its own. Basic attacks cost no MP.
 - **Reach:** a weapon reaches like a skill does: Melee, Ranged, a shape or all foes (Combat map). A shaped weapon rolls to hit and damage for each foe it catches.
+- **Element and effects:** a weapon can hit with an element instead of Slash, Thrust or Strike (it still uses St and can crit). It can also inflict an ailment, drain, cast debuffs on what it hits and cast buffs with every attack.
 - **Weapon skill:** a weapon can give one skill. You can use it while the weapon is equipped. It takes no skill slot and costs its normal MP.
 - **Fists, claws and bite** (the Fiend, Demon and Animal templates and Mr. Black) need no bag space and are always there: 1d6 + St.
 - **Unarmed:** without a weapon or a natural attack, the basic attack is STRIKE for 1d4 + St, Melee.

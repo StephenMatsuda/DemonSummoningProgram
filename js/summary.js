@@ -59,7 +59,7 @@ function stageSentence(s, text) {
 
 export function summarize(s, data = null) {
   if (!s) return '';
-  if (s.basicAttack) return 'Your basic attack: low damage of your weapon type. Costs nothing.';
+  if (s.basicAttack) return `Your basic attack: low damage of your weapon type. Costs nothing.${s.extra && /also casts|secondary|chance|heal that much|drained|afterwards/i.test(s.extra) ? ` ${s.extra.replace(/\.$/, '')}.` : ''}`;
   if (s.kind === 'passive') return passiveSummary(s);
   const x = skillExtras(s);
   const parts = [];

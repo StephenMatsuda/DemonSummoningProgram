@@ -43,7 +43,12 @@ export function skillExtras(skill) {
     out.mods.push({ source: src, label: `Dice rolled twice (target ${a})`, extraRolls: 1, when: ctx => ctx.target.ailments.includes(a) });
   }
   if ((m = /only (\d+)d(\d+) while you're below half hp/i.exec(text))) out.flags.lowHpDice = { count: +m[1], size: +m[2] };
-  if ((m = /also casts (\w+) on (the target|all foes)/i.exec(text))) out.notes.push(`Also casts ${m[1]} on ${m[2] === 'the target' ? 'the target' : 'all foes'}`);
+  for (const c of text.matchAll(/also casts (\w+) on (the target|all foes)/gi)) out.notes.push(`Also casts ${c[1]} on ${c[2] === 'the target' ? 'the target' : 'all foes'}`);
+  // A buff cast with the attack, on the user or the whole side (weapons): applied when the attack is used
+  const BUFF_OF = { taru: 'Attack', raku: 'Defense', suku: 'Accuracy' };
+  for (const c of text.matchAll(/also casts (ma)?(taru|raku|suku)kaja on (you|every ally)/gi)) {
+    (out.flags.selfBuffs ||= []).push({ kind: BUFF_OF[c[2].toLowerCase()], all: /every ally/i.test(c[3]), name: `${c[1] ? 'Ma' : ''}${c[1] ? c[2].toLowerCase() : c[2]}kaja` });
+  }
   if ((m = /afterwards ([\w\s-]+?) gets? (charge|concentrate)/i.exec(text))) out.flags.after = m[2].toLowerCase() === 'charge' ? 'charge' : 'concentrate';
   if (/removes the targets' buffs/i.test(text)) out.notes.push("Removes the targets' buffs");
   if (/heal that much hp/i.test(text)) out.flags.drainHp = true;

@@ -826,16 +826,18 @@ export function registerCustomSkills(data, defs) {
 function addWeapon(data, o, custom = false) {
   const name = String(o.name || '').trim();
   const dmg = /^(\d+)d(\d+)/.exec(String(o.damage || '').trim());
-  const type = PHYS.find(p => new RegExp(`^${p}\\b`, 'i').test(String(o.type || '')));
+  const type = ELEMENTS.find(p => new RegExp(`^${p}\\b`, 'i').test(String(o.type || '')));
   if (!name || !dmg || !type) return null;
   const skill = o.skill && !/^[–—-]?$/.test(String(o.skill).trim()) ? String(o.skill).trim() : null;
   const gun = /\(gun\)/i.test(o.type);
   // Reach: "Melee", "Ranged" or a shape the Combat map knows ("Cone 4", "All foes"). None given: by gun or not.
   const reach = String(o.reach || '').trim().replace(/,\s*1 foe$/i, '');
   const shape = reach && !/^[–—-]$/.test(reach) ? reach : gun ? 'Ranged' : 'Melee';
-  const w = { name, type, gun, shape, count: +dmg[1], size: +dmg[2], hits: parseHits(String(o.attacks || '1')), skill, custom };
+  // Extra: ailments, drain, buffs and debuffs, in the same words a skill's Extra uses
+  const extra = String(o.extra || '').trim().replace(/^[–—-]$/, '');
+  const w = { name, type, gun, shape, extra, count: +dmg[1], size: +dmg[2], hits: parseHits(String(o.attacks || '1')), skill, custom };
   const times = w.hits.fixed === 1 ? '' : `, ${w.hits.text} attacks`;
-  const effect = `${w.type} weapon${w.gun ? ' (gun)' : ''}, ${w.shape}: ${w.count}d${w.size} + St${times}.${w.skill ? ` Gives the skill ${w.skill} while equipped.` : ''}`;
+  const effect = `${w.type} weapon${w.gun ? ' (gun)' : ''}, ${w.shape}: ${w.count}d${w.size} + St${times}.${w.extra ? ` ${w.extra}.` : ''}${w.skill ? ` Gives the skill ${w.skill} while equipped.` : ''}`;
   data.weapons.set(name.toLowerCase(), w);
   data.items.set(name.toLowerCase(), { name, effect, group: 'Weapon', price: 0, lootOnly: true, element: null, weapon: true });
   return w;
@@ -843,23 +845,46 @@ function addWeapon(data, o, custom = false) {
 
 function parseWeapons(blocks, data) {
   for (const b of blocks.filter(b => b.type === 'table' && b.headers[0] === 'Weapon')) {
-    for (const o of rowsAsObjects(b)) addWeapon(data, { name: o['Weapon'], type: o['Type'], damage: o['Damage'], attacks: o['Attacks'], reach: o['Reach'], skill: o['Skill'] });
+    for (const o of rowsAsObjects(b)) addWeapon(data, { name: o['Weapon'], type: o['Type'], damage: o['Damage'], attacks: o['Attacks'], reach: o['Reach'], extra: o['Extra'], skill: o['Skill'] });
   }
 }
 
-/** A weapon made in the GM's weapon maker: {name, type, gun, dCount, dSize, attacks, skill, shapeType, shapeSize, shapeRandom}. */
+/** What a made-up weapon can do to the user's side: each casts that buff with every use. */
+export const WEAPON_BUFFS = ['Tarukaja', 'Rakukaja', 'Sukukaja', 'Matarukaja', 'Marakukaja', 'Masukukaja', 'Charge', 'Concentrate'];
+/** Debuffs a weapon puts on what it hits (the GM tracks the foe's stages). */
+export const WEAPON_DEBUFFS = ['Tarunda', 'Rakunda', 'Sukunda', 'Debilitate'];
+export const WEAPON_DRAINS = { hp: 'You heal that much HP', both: 'Drained as both HP and MP' };
+
+/** The weapon maker's effect picks, written in the words the engine reads. */
+export function weaponExtra(def) {
+  const out = [];
+  const ail = def?.ailment;
+  if (ail && [...AILMENTS, ...HIDDEN_AILMENTS].includes(ail)) {
+    const dice = /^\d+d\d+$/i.test(String(def.ailmentDice || '').trim()) ? ` (${def.ailmentDice.trim()})` : '';
+    const chance = ['low', 'medium', 'high'].includes(def.chance) ? def.chance : 'medium';
+    out.push(`${ELEMENTAL_AILMENTS[ail] ? '' : 'Secondary '}${ail}${dice}, ${chance} chance`);
+  }
+  if (WEAPON_DRAINS[def?.drain]) out.push(WEAPON_DRAINS[def.drain]);
+  for (const d of WEAPON_DEBUFFS) if ((def?.debuffs || []).includes(d)) out.push(`Also casts ${d} on the target`);
+  for (const b of WEAPON_BUFFS) if ((def?.buffs || []).includes(b)) {
+    out.push(/^(Charge|Concentrate)$/.test(b) ? `Afterwards you get ${b}` : `Also casts ${b} on ${/^Ma/.test(b) ? 'every ally' : 'you'}`);
+  }
+  return out.join('. ');
+}
+
+/** A weapon made in the GM's weapon maker: {name, type, gun, dCount, dSize, attacks, skill, shapeType, shapeSize, shapeRandom, ailment, chance, ailmentDice, drain, buffs, debuffs}. */
 export function addCustomWeapon(data, def) {
   const clean = v => String(v ?? '').replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
   const name = clean(def?.name).replace(/[()]/g, '');
   if (!name) return { error: 'Give the weapon a name.' };
   const before = data.weapons.get(name.toLowerCase());
   if ((before && !before.custom) || (!before && data.items.has(name.toLowerCase()))) return { error: `"${name}" is already in the rules.` };
-  if (!PHYS.includes(def.type)) return { error: 'Pick a damage type.' };
+  if (!ELEMENTS.includes(def.type)) return { error: 'Pick a damage type.' };
   const skill = clean(def.skill);
   if (skill && !data.skills.has(skill.toLowerCase())) return { error: `No skill called "${skill}".` };
   const attacks = clean(def.attacks) || '1';
   if (parseHits(attacks).unclear) return { error: `The attacks aren't understood: "${attacks}". Write 1, 3, d4 or d4, max 3.` };
-  const w = addWeapon(data, { name, type: `${def.type}${def.gun ? ' (gun)' : ''}`, damage: `${parseInt(def.dCount, 10) || 1}d${parseInt(def.dSize, 10) || 6}`, attacks, reach: customShapeText(def), skill: skill ? data.skills.get(skill.toLowerCase()).name : null }, true);
+  const w = addWeapon(data, { name, type: `${def.type}${def.gun ? ' (gun)' : ''}`, damage: `${parseInt(def.dCount, 10) || 1}d${parseInt(def.dSize, 10) || 6}`, attacks, reach: customShapeText(def), extra: weaponExtra(def), skill: skill ? data.skills.get(skill.toLowerCase()).name : null }, true);
   return w ? { weapon: w } : { error: "The app couldn't read that weapon." };
 }
 
